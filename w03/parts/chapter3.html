@@ -1,0 +1,529 @@
+      <!-- ===================================================================
+           CHAPTER 3: CONSTRAINTLAYOUT & RESPONSIVE UI
+           =================================================================== -->
+      <section id="ch3-constraintlayout" class="chapter-wrapper">
+        <div class="chapter-header">
+          <div class="chapter-meta">
+            <span class="chapter-tag">CHƯƠNG 03</span>
+            <span class="chapter-reading-time">Thời lượng tự học: ~60 phút</span>
+          </div>
+          <h2 class="chapter-title">ConstraintLayout &amp; Thiết Kế Giao Diện Đáp Ứng (Responsive UI)</h2>
+          <p class="chapter-desc">
+            Cuộc cách mạng xóa bỏ cấu trúc lồng layout nhiều cấp trong Android. Làm chủ hệ thống ràng buộc (Constraints), tỷ lệ thiên vị (Bias), chế độ 0dp (match_constraint), thước đo ảo Guideline, rào chắn động đa ngôn ngữ Barrier, chuỗi xích Chains phân bổ không gian, và công cụ mô phỏng trực quan tương tác.
+          </p>
+        </div>
+
+        <!-- Lesson 3.1 -->
+        <article id="lesson-3-1" class="lesson-card">
+          <div class="lesson-header">
+            <span class="lesson-badge">BÀI 3.1</span>
+            <h3 class="lesson-title">Cuộc Cách Mạng Phẳng Hóa Giao Diện (Flat Hierarchy Paradigm)</h3>
+          </div>
+
+          <div class="concept-box">
+            <h4>1. What is ConstraintLayout?</h4>
+            <p>
+              <code>ConstraintLayout</code> (thuộc thư viện AndroidX) là một ViewGroup cực kỳ linh hoạt và hiện đại, cho phép bạn định vị và định kích thước các widget theo cách hoàn toàn tương đối dựa trên một hệ thống phương trình ràng buộc tuyến tính (sử dụng thuật toán <em>Cassowary Linear Constraint Solver</em>).
+            </p>
+          </div>
+
+          <div class="concept-box">
+            <h4>2. Why do we need it?</h4>
+            <p>
+              Trước khi có ConstraintLayout, để tạo một giao diện phức tạp (ảnh bìa, tiêu đề, nút bên phải, 3 cột bên dưới), lập trình viên buộc phải lồng 3-5 cấp <code>LinearLayout</code> và <code>RelativeLayout</code> vào nhau. Như đã học ở Chương 1, điều này gây ra hiện tượng <em>Double Taxation</em> làm giật lag giao diện.
+            </p>
+            <p>
+              ConstraintLayout giải quyết triệt để vấn đề này: <strong>Nó cho phép thiết kế toàn bộ màn hình phức tạp nhất chỉ với DUY NHẤT 1 CẤP LAYOUT GỐC (Flat Hierarchy)</strong>, tăng tốc độ render lên gấp 2-3 lần!
+            </p>
+          </div>
+
+          <div class="concept-box">
+            <h4>3. Quy tắc cốt tử: Ràng buộc tối thiểu 2 trục (Horizontal &amp; Vertical)</h4>
+            <div class="alert-box danger">
+              <strong>Lỗi tai hại nhất trong Android Studio:</strong> Khi bạn kéo thả một View vào ConstraintLayout trong màn hình Design Preview, nó hiển thị đúng vị trí. Nhưng khi chạy ứng dụng lên máy thật, <strong>View bỗng nhiên nhảy vọt lên góc trên cùng bên trái tọa độ [0, 0]!</strong>
+              <br><em>Nguyên nhân:</em> Mọi View trong ConstraintLayout BẮT BUỘC phải có <strong>ít nhất 1 ràng buộc theo chiều ngang (Start hoặc End)</strong> và <strong>ít nhất 1 ràng buộc theo chiều dọc (Top hoặc Bottom)</strong>! Nếu thiếu bất kỳ chiều nào, hệ điều hành sẽ mặc định gán tọa độ của chiều đó bằng 0.
+            </div>
+          </div>
+
+          <div class="task-item">
+            <input type="checkbox" id="task-3-1" class="task-checkbox" data-task-id="ch3-task-1">
+            <label for="task-3-1">Tôi đã hiểu nguyên lý Flat Hierarchy và quy tắc bắt buộc phải có đủ ràng buộc ngang và dọc.</label>
+          </div>
+        </article>
+
+        <!-- Lesson 3.2 -->
+        <article id="lesson-3-2" class="lesson-card">
+          <div class="lesson-header">
+            <span class="lesson-badge">BÀI 3.2</span>
+            <h3 class="lesson-title">Dual Constraints &amp; Tỷ Lệ Thiên Vị Bias (Cơ Chế Hai Lò Xo Kéo)</h3>
+          </div>
+
+          <div class="concept-box">
+            <h4>1. Hiện tượng Căn Giữa bằng Dual Constraints</h4>
+            <p>
+              Khi bạn tạo đồng thời 2 ràng buộc đối lập nhau (ví dụ vừa kéo Start về Start của cha, vừa kéo End về End của cha), hệ thống sẽ coi 2 ràng buộc này như <strong>hai chiếc lò xo kéo có lực kéo bằng nhau</strong>. Kết quả là View sẽ được căn chính xác vào chính giữa màn hình:
+            </p>
+            <div class="code-wrapper">
+              <button class="copy-code-btn" title="Copy code">Copy</button>
+              <pre><code class="language-xml">&lt;!-- Căn giữa chính xác theo chiều ngang --&gt;
+app:layout_constraintStart_toStartOf="parent"
+app:layout_constraintEnd_toEndOf="parent"</code></pre>
+            </div>
+          </div>
+
+          <div class="concept-box">
+            <h4>2. Điều khiển vị trí linh hoạt bằng Bias (Thiên vị lực kéo)</h4>
+            <p>
+              Nếu không muốn View nằm ở giữa (50%), bạn có thể dùng thuộc tính <code>layout_constraintHorizontal_bias</code> hoặc <code>layout_constraintVertical_bias</code> nhận giá trị từ <code>0.0</code> đến <code>1.0</code>:
+            </p>
+            <ul>
+              <li><code>0.0</code>: Lò xo bên Start co hoàn toàn, kéo View dạt sát mép Start (Trái).</li>
+              <li><code>0.5</code>: Cân bằng lò xo (Mặc định - Chính giữa 50%).</li>
+              <li><code>1.0</code>: Lò xo bên End co hoàn toàn, kéo View dạt sát mép End (Phải).</li>
+              <li><code>0.25</code>: View nằm lệch về phía bên trái ở vị trí 25% tổng khoảng trống còn thừa.</li>
+            </ul>
+          </div>
+
+          <div class="task-item">
+            <input type="checkbox" id="task-3-2" class="task-checkbox" data-task-id="ch3-task-2">
+            <label for="task-3-2">Tôi đã nắm rõ cơ chế Dual Constraints lò xo và cách tinh chỉnh tỷ lệ Bias từ 0.0 đến 1.0.</label>
+          </div>
+        </article>
+
+        <!-- Lesson 3.3 -->
+        <article id="lesson-3-3" class="lesson-card">
+          <div class="lesson-header">
+            <span class="lesson-badge">BÀI 3.3</span>
+            <h3 class="lesson-title">Dimension Modes: 0dp (match_constraint) vs wrap_content vs Fixed dp</h3>
+          </div>
+
+          <div class="concept-box">
+            <h4>1. Ba chế độ kích thước trong ConstraintLayout</h4>
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Chế độ kích thước</th>
+                    <th>Giá trị XML</th>
+                    <th>Cơ chế hoạt động</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>Fixed (Cố định)</strong></td>
+                    <td><code>120dp</code>, <code>48dp</code></td>
+                    <td>Kích thước cứng nhắc, không tự co giãn khi màn hình đổi kích thước hoặc xoay ngang.</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Wrap Content</strong></td>
+                    <td><code>wrap_content</code></td>
+                    <td>Chỉ mở rộng vừa đủ để bao bọc nội dung (chữ, icon) bên trong nó.</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Match Constraint (0dp)</strong></td>
+                    <td><code>0dp</code></td>
+                    <td><strong>Chế độ mạnh nhất!</strong> View sẽ tự động giãn ra để khớp trọn khoảng cách giữa các điểm neo ràng buộc (sau khi đã trừ đi lề margin).</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="alert-box warning">
+              <strong>LỆNH CẤM KỸ THUẬT:</strong> Trong <code>ConstraintLayout</code>, thuộc tính <code>android:layout_width="match_parent"</code> và <code>android:layout_height="match_parent"</code> <strong>BỊ KHUYÊN KHÔNG DÙNG</strong> cho các View con! Dùng <code>match_parent</code> sẽ phá vỡ toàn bộ các neo ràng buộc và margin của ConstraintLayout. Hãy luôn thay thế bằng <code>0dp</code> kết hợp với ràng buộc Start-to-Start và End-to-End của parent!
+            </div>
+          </div>
+
+          <div class="task-item">
+            <input type="checkbox" id="task-3-3" class="task-checkbox" data-task-id="ch3-task-3">
+            <label for="task-3-3">Tôi đã ghi nhớ quy tắc thay thế match_parent bằng 0dp (match_constraint) trong ConstraintLayout.</label>
+          </div>
+        </article>
+
+        <!-- Lesson 3.4 -->
+        <article id="lesson-3-4" class="lesson-card">
+          <div class="lesson-header">
+            <span class="lesson-badge">BÀI 3.4</span>
+            <h3 class="lesson-title">Virtual Guides: Thước Đo Ảo Guideline Thiết Kế Responsive Đa Màn Hình</h3>
+          </div>
+
+          <div class="concept-box">
+            <h4>1. Guideline là gì?</h4>
+            <p>
+              <code>Guideline</code> là một thành phần hỗ trợ trực quan (Helper) hoàn toàn vô hình khi ứng dụng chạy (kích thước = 0 và <code>visibility = View.GONE</code>). Nó đóng vai trò là một đường kẻ trục ảo theo chiều dọc (vertical) hoặc ngang (horizontal) để các View khác neo vào.
+            </p>
+          </div>
+
+          <div class="concept-box">
+            <h4>2. Ba cách định vị Guideline</h4>
+            <ul>
+              <li><code>app:layout_constraintGuide_begin="24dp"</code>: Cách cạnh mép đầu (Start/Top) một khoảng cố định 24dp.</li>
+              <li><code>app:layout_constraintGuide_end="24dp"</code>: Cách cạnh mép cuối (End/Bottom) một khoảng cố định 24dp.</li>
+              <li><code>app:layout_constraintGuide_percent="0.33"</code>: <strong>Thiết kế đáp ứng tỷ lệ!</strong> Luôn nằm ở vị trí 33% (1/3) chiều rộng hoặc chiều cao màn hình bất kể thiết bị là điện thoại nhỏ hay máy tính bảng 12 inch!</li>
+            </ul>
+            <div class="code-wrapper">
+              <button class="copy-code-btn" title="Copy code">Copy</button>
+              <pre><code class="language-xml">&lt;androidx.constraintlayout.widget.Guideline
+    android:id="@+id/guideline40Percent"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    app:layout_constraintGuide_percent="0.4" /&gt;
+
+&lt;!-- View này sẽ luôn bắt đầu ở mốc 40% bề ngang màn hình --&gt;
+&lt;TextView
+    android:id="@+id/tvDetails"
+    android:layout_width="0dp"
+    android:layout_height="wrap_content"
+    app:layout_constraintStart_toEndOf="@id/guideline40Percent"
+    app:layout_constraintEnd_toEndOf="parent" /&gt;</code></pre>
+            </div>
+          </div>
+
+          <div class="task-item">
+            <input type="checkbox" id="task-3-4" class="task-checkbox" data-task-id="ch3-task-4">
+            <label for="task-3-4">Tôi đã hiểu cách sử dụng Guideline percent để chia cột tỷ lệ responsive chuẩn xác.</label>
+          </div>
+        </article>
+
+        <!-- Lesson 3.5 -->
+        <article id="lesson-3-5" class="lesson-card">
+          <div class="lesson-header">
+            <span class="lesson-badge">BÀI 3.5</span>
+            <h3 class="lesson-title">Dynamic Barriers: Rào Chắn Động Giải Quyết Bài Toán Đa Ngôn Ngữ</h3>
+          </div>
+
+          <div class="concept-box">
+            <h4>1. Vấn đề thực tế khi làm ứng dụng Quốc tế (i18n)</h4>
+            <p>
+              Hãy tưởng tượng bạn có 2 nhãn text: "Họ và tên" và "Địa chỉ email". Trong tiếng Anh: "Name" (ngắn) và "Email Address" (dài hơn). Nhưng khi dịch sang tiếng Đức hay tiếng Pháp, từ "Họ và tên" có thể trở nên rất dài ("Vollständiger Name"). Nếu bạn neo ô nhập liệu <code>EditText</code> cố định vào sau "Name", khi chuyển ngôn ngữ chữ dài ra sẽ đè bẹp lên ô nhập liệu!
+            </p>
+          </div>
+
+          <div class="concept-box">
+            <h4>2. Giải pháp hoàn hảo: Barrier (Rào chắn tự co giãn)</h4>
+            <p>
+              <code>Barrier</code> là một rào chắn ảo tham chiếu đến <strong>một nhóm nhiều View</strong> (<code>constraint_referenced_ids</code>). Vị trí của Barrier sẽ tự động co giãn ra mép xa nhất của View có chiều rộng hoặc chiều cao lớn nhất trong nhóm:
+            </p>
+            <div class="mermaid">
+flowchart LR
+  subgraph Inputs ["Các Nhãn Văn Bản"]
+    L1["Label 1: 'Họ tên' (Ngắn)"]
+    L2["Label 2: 'Địa chỉ Email đăng ký' (Dài hơn)"]
+  end
+
+  Barrier{"Barrier (barrierDirection='end')\nTự canh theo mép ngoài cùng của Label 2"}
+  ET["EditText Nhập Liệu\n(Neo Start vào Barrier)"]
+
+  L1 -.-> Barrier
+  L2 -.-> Barrier
+  Barrier --> ET
+  style Barrier fill:#fef3c7,stroke:#f59e0b,stroke-width:2px
+  style ET fill:#ecfdf5,stroke:#10b981,stroke-width:2px
+            </div>
+            <div class="code-wrapper">
+              <button class="copy-code-btn" title="Copy code">Copy</button>
+              <pre><code class="language-xml">&lt;androidx.constraintlayout.widget.Barrier
+    android:id="@+id/barrierLabels"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    app:barrierDirection="end"
+    app:constraint_referenced_ids="tvLabelName,tvLabelEmail" /&gt;
+
+&lt;!-- Ô EditText neo vào Barrier, không bao giờ bị chữ đè lên! --&gt;
+&lt;EditText
+    android:id="@+id/edtInput"
+    android:layout_width="0dp"
+    android:layout_height="wrap_content"
+    app:layout_constraintStart_toEndOf="@id/barrierLabels"
+    app:layout_constraintEnd_toEndOf="parent" /&gt;</code></pre>
+            </div>
+          </div>
+
+          <div class="task-item">
+            <input type="checkbox" id="task-3-5" class="task-checkbox" data-task-id="ch3-task-5">
+            <label for="task-3-5">Tôi đã hiểu cơ chế Barrier đa điểm neo để chống tràn layout khi chuyển đổi đa ngôn ngữ.</label>
+          </div>
+        </article>
+
+        <!-- Lesson 3.6 -->
+        <article id="lesson-3-6" class="lesson-card">
+          <div class="lesson-header">
+            <span class="lesson-badge">BÀI 3.6</span>
+            <h3 class="lesson-title">Chains &amp; Dimension Ratios: Xích Mắc Xích &amp; Tỷ Lệ Khung Hình</h3>
+          </div>
+
+          <div class="concept-box">
+            <h4>1. Chains (Chuỗi xích liên kết 2 chiều)</h4>
+            <p>
+              Chuỗi xích (Chain) được hình thành khi 2 hoặc nhiều View có các ràng buộc neo <strong>hai chiều lẫn nhau</strong> (View A neo End vào Start của View B, và View B neo Start vào End của View A). View đầu tiên của chuỗi gọi là <em>Chain Head</em> và có quyền điều khiển phong cách dàn hàng bằng <code>app:layout_constraintHorizontal_chainStyle</code>:
+            </p>
+            <ul>
+              <li><code>spread</code> (Mặc định): Chia đều khoảng trống giữa các View.</li>
+              <li><code>spread_inside</code>: Hai View ở 2 đầu ép sát mép ngoài, không gian thừa dồn vào giữa.</li>
+              <li><code>packed</code>: Gom cụm tất cả các View lại sát nhau ở chính giữa (có thể điều chỉnh vị trí cụm bằng Bias).</li>
+            </ul>
+          </div>
+
+          <div class="concept-box">
+            <h4>2. Dimension Ratio: Khóa tỷ lệ khung hình chuẩn xác</h4>
+            <p>
+              Nếu muốn một ImageView làm khung video tỷ lệ chuẩn 16:9 hoặc ảnh đại diện vuông 1:1 trên mọi màn hình:
+            </p>
+            <div class="code-wrapper">
+              <button class="copy-code-btn" title="Copy code">Copy</button>
+              <pre><code class="language-xml">&lt;ImageView
+    android:id="@+id/ivVideoThumbnail"
+    android:layout_width="match_parent"
+    android:layout_height="0dp"
+    app:layout_constraintDimensionRatio="16:9"
+    app:layout_constraintTop_toTopOf="parent" /&gt;</code></pre>
+            </div>
+          </div>
+
+          <div class="task-item">
+            <input type="checkbox" id="task-3-6" class="task-checkbox" data-task-id="ch3-task-6">
+            <label for="task-3-6">Tôi đã nắm vững 3 kiểu Chain (spread, spread_inside, packed) và thuộc tính dimensionRatio 16:9.</label>
+          </div>
+        </article>
+
+        <!-- Lesson 3.7 -->
+        <article id="lesson-3-7" class="lesson-card">
+          <div class="lesson-header">
+            <span class="lesson-badge">BÀI 3.7</span>
+            <h3 class="lesson-title">Lập Trình Động Với ConstraintSet: Thay Đổi Layout &amp; Hiệu Ứng Bằng Code</h3>
+          </div>
+
+          <div class="concept-box">
+            <h4>1. Tại sao dùng ConstraintSet?</h4>
+            <p>
+              <code>ConstraintSet</code> cho phép bạn lưu trữ, chỉnh sửa và áp dụng toàn bộ các ràng buộc trong ConstraintLayout một cách hoàn toàn linh hoạt bằng mã nguồn Kotlin/Java lúc đang chạy (Runtime), kèm theo hiệu ứng chuyển cảnh mượt mà với <code>TransitionManager</code>.
+            </p>
+            <div class="code-wrapper">
+              <button class="copy-code-btn" title="Copy code">Copy</button>
+              <pre><code class="language-kotlin">val constraintLayout = findViewById&lt;ConstraintLayout&gt;(R.id.rootLayout)
+val set = ConstraintSet()
+
+// 1. Sao chép trạng thái ràng buộc hiện tại
+set.clone(constraintLayout)
+
+// 2. Thay đổi ràng buộc bằng code: Neo btnSubmit xuống đáy màn hình
+set.clear(R.id.btnSubmit, ConstraintSet.TOP)
+set.connect(
+    R.id.btnSubmit, ConstraintSet.BOTTOM,
+    ConstraintSet.PARENT_ID, ConstraintSet.BOTTOM, 32
+)
+
+// 3. Kích hoạt hoạt ảnh chuyển đổi mượt mà trước khi áp dụng
+TransitionManager.beginDelayedTransition(constraintLayout)
+set.applyTo(constraintLayout)</code></pre>
+            </div>
+          </div>
+
+          <div class="task-item">
+            <input type="checkbox" id="task-3-7" class="task-checkbox" data-task-id="ch3-task-7">
+            <label for="task-3-7">Tôi đã hiểu cách dùng ConstraintSet kết hợp TransitionManager để tạo hiệu ứng chuyển động layout.</label>
+          </div>
+        </article>
+
+        <!-- Interactive ConstraintLayout Visualizer Tool -->
+        <div id="cl-playground" class="simulator-card">
+          <div class="simulator-header">
+            <span class="badge-sim">CÔNG CỤ TƯƠNG TÁC</span>
+            <h3 class="simulator-title">Mô Phỏng Trực Quan Ràng Buộc ConstraintLayout (Interactive Visualizer)</h3>
+          </div>
+          <p class="simulator-desc">
+            Trải nghiệm thực tế cách các thuộc tính ràng buộc (Top, Bottom, Start, End), tỷ lệ Bias và chế độ kích thước (0dp match_constraint vs wrap_content) định vị phần tử trong không gian 2 chiều. Xem ngay mã nguồn XML được sinh tự động bên dưới!
+          </p>
+
+          <div class="simulator-body">
+            <!-- Controls Panel -->
+            <div class="sim-controls">
+              <h5 class="sim-panel-title">Bảng Điều Khiển Ràng Buộc:</h5>
+
+              <div class="sim-group">
+                <label class="sim-label">1. Ràng Buộc Trục Ngang (Horizontal):</label>
+                <div class="sim-check-row">
+                  <label><input type="checkbox" id="clChkStart" checked> Start to Start</label>
+                  <label><input type="checkbox" id="clChkEnd" checked> End to End</label>
+                </div>
+                <div class="sim-slider-row">
+                  <span>Horizontal Bias: <strong id="clHBiasVal">0.50</strong></span>
+                  <input type="range" id="clHBias" min="0" max="1" step="0.05" value="0.5">
+                </div>
+              </div>
+
+              <div class="sim-group">
+                <label class="sim-label">2. Ràng Buộc Trục Dọc (Vertical):</label>
+                <div class="sim-check-row">
+                  <label><input type="checkbox" id="clChkTop" checked> Top to Top</label>
+                  <label><input type="checkbox" id="clChkBottom" checked> Bottom to Bottom</label>
+                </div>
+                <div class="sim-slider-row">
+                  <span>Vertical Bias: <strong id="clVBiasVal">0.50</strong></span>
+                  <input type="range" id="clVBias" min="0" max="1" step="0.05" value="0.5">
+                </div>
+              </div>
+
+              <div class="sim-group">
+                <label class="sim-label">3. Chế Độ Kích Thước (Dimensions):</label>
+                <div class="sim-select-row">
+                  <div>
+                    <span class="sub-label">Width:</span>
+                    <select id="clWidthMode" class="sim-select">
+                      <option value="wrap_content">wrap_content</option>
+                      <option value="match_constraint">0dp (match_constraint)</option>
+                      <option value="fixed">160dp (Fixed)</option>
+                    </select>
+                  </div>
+                  <div>
+                    <span class="sub-label">Height:</span>
+                    <select id="clHeightMode" class="sim-select">
+                      <option value="wrap_content">wrap_content</option>
+                      <option value="match_constraint">0dp (match_constraint)</option>
+                      <option value="fixed">80dp (Fixed)</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Canvas Display -->
+            <div class="sim-canvas-panel">
+              <h5 class="sim-panel-title">Màn Hình Mô Phỏng (Canvas):</h5>
+              <div class="sim-canvas-viewport">
+                <div class="sim-guideline-v"></div>
+                <div class="sim-guideline-h"></div>
+                <div id="mockTargetView" class="mock-view">Button</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- XML Output -->
+          <div class="sim-output-box">
+            <span class="output-label">MÃ NGUỒN XML TƯƠNG ỨNG ĐƯỢC SINH TỰ ĐỘNG:</span>
+            <pre><code id="clXmlOutput" class="language-xml">&lt;Button ... /&gt;</code></pre>
+          </div>
+        </div>
+
+        <!-- Lab 03 -->
+        <div id="lab-03" class="lab-card">
+          <div class="lab-header">
+            <span class="lab-badge">LAB THỰC HÀNH 03</span>
+            <h3 class="lab-title">Thiết Kế Thẻ Thông Tin Cá Nhân (Profile Card) Hoàn Toàn Bằng ConstraintLayout</h3>
+          </div>
+
+          <div class="lab-section">
+            <h4>Mục tiêu bài lab:</h4>
+            <p>Áp dụng Flat Hierarchy tạo màn hình Profile gồm: Ảnh bìa tỉ lệ 16:9, Ảnh đại diện tròn đè 50% lên mép dưới của ảnh bìa, Nhãn chức danh và tên dùng Barrier chống tràn, và hàng 3 chỉ số thống kê (Bài viết, Người theo dõi, Đang theo dõi) dùng Horizontal Chain phong cách <code>spread</code>.</p>
+          </div>
+
+          <button class="solution-toggle-btn">
+            <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+            Xem Giải Pháp Chi Tiết XML Profile Card
+          </button>
+          
+          <div class="solution-body">
+            <h5>Mã nguồn tệp XML: <code>res/layout/card_profile.xml</code></h5>
+            <div class="code-wrapper">
+              <button class="copy-code-btn" title="Copy code">Copy</button>
+              <pre><code class="language-xml">&lt;androidx.constraintlayout.widget.ConstraintLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:paddingBottom="24dp"
+    android:background="#FFFFFF"&gt;
+
+    &lt;!-- 1. Ảnh bìa tỷ lệ 16:9 --&gt;
+    &lt;ImageView
+        android:id="@+id/ivCover"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:scaleType="centerCrop"
+        android:src="@drawable/cover_sample"
+        app:layout_constraintDimensionRatio="16:9"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toTopOf="parent" /&gt;
+
+    &lt;!-- 2. Avatar tròn đè 50% lên mép dưới ảnh bìa --&gt;
+    &lt;ImageView
+        android:id="@+id/ivAvatar"
+        android:layout_width="80dp"
+        android:layout_height="80dp"
+        android:layout_marginStart="24dp"
+        android:src="@drawable/avatar_placeholder"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/ivCover"
+        app:layout_constraintBottom_toBottomOf="@id/ivCover" /&gt;
+
+    &lt;!-- 3. Tên người dùng --&gt;
+    &lt;TextView
+        android:id="@+id/tvFullName"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="16dp"
+        android:layout_marginTop="8dp"
+        android:layout_marginEnd="24dp"
+        android:text="Nguyễn Văn A"
+        android:textColor="#0F172A"
+        android:textSize="20sp"
+        android:textStyle="bold"
+        app:layout_constraintStart_toEndOf="@id/ivAvatar"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/ivCover" /&gt;
+
+    &lt;!-- 4. Chuỗi Xích Ngang (Horizontal Chain) hiển thị 3 thông số --&gt;
+    &lt;TextView
+        android:id="@+id/tvStat1"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="24dp"
+        android:gravity="center"
+        android:text="128\nBài viết"
+        app:layout_constraintHorizontal_chainStyle="spread"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toStartOf="@id/tvStat2"
+        app:layout_constraintTop_toBottomOf="@id/tvFullName" /&gt;
+
+    &lt;TextView
+        android:id="@+id/tvStat2"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:gravity="center"
+        android:text="14.2K\nNgười theo dõi"
+        app:layout_constraintStart_toEndOf="@id/tvStat1"
+        app:layout_constraintEnd_toStartOf="@id/tvStat3"
+        app:layout_constraintTop_toTopOf="@id/tvStat1" /&gt;
+
+    &lt;TextView
+        android:id="@+id/tvStat3"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:gravity="center"
+        android:text="356\nĐang theo dõi"
+        app:layout_constraintStart_toEndOf="@id/tvStat2"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toTopOf="@id/tvStat1" /&gt;
+
+&lt;/androidx.constraintlayout.widget.ConstraintLayout&gt;</code></pre>
+            </div>
+          </div>
+        </div>
+
+        <!-- Quiz 03 -->
+        <div id="quiz-03" class="quiz-card" data-correct="2" data-explanation="Trong ConstraintLayout, để các ràng buộc đối đầu và margin hoạt động chuẩn xác, ta không dùng match_parent mà sử dụng 0dp (match_constraint). Khi đó View sẽ giãn đúng bằng khoảng cách giữa 2 neo ràng buộc.">
+          <div class="quiz-header">
+            <span class="badge-quiz">KIỂM TRA NHANH 03</span>
+            <h4 class="quiz-question">Tại sao Google khuyến cáo TUYỆT ĐỐI KHÔNG NÊN sử dụng android:layout_width="match_parent" trên các View con bên trong ConstraintLayout?</h4>
+          </div>
+          <div class="quiz-options">
+            <div class="quiz-option"><span class="opt-letter">A</span> Vì match_parent làm ứng dụng bị lỗi tràn bộ nhớ (Out of Memory).</div>
+            <div class="quiz-option"><span class="opt-letter">B</span> Vì match_parent chỉ hoạt động được trên hệ điều hành Android 4.0 trở xuống.</div>
+            <div class="quiz-option"><span class="opt-letter">C</span> Vì match_parent ép View chiếm toàn bộ chiều rộng của cha, bỏ qua và phá vỡ cơ chế tính toán neo ràng buộc, margin và tỷ lệ thiên vị Bias của ConstraintLayout; do đó phải thay bằng 0dp (match_constraint).</div>
+            <div class="quiz-option"><span class="opt-letter">D</span> Vì match_parent làm chữ bên trong View bị mờ khi xoay màn hình.</div>
+          </div>
+          <button class="quiz-submit-btn">Kiểm Tra Câu Trả Lời</button>
+          <div class="quiz-feedback" style="display: none;"></div>
+        </div>
+
+      </section>

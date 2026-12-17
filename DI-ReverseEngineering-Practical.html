@@ -1,0 +1,1696 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dependency Injection · Reverse Engineering Android · Thực hành — MAD</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#ffffff; --bg-soft:#f6f6f3; --bg-card:#ffffff; --ink:#15161a; --ink-2:#45474f; --ink-3:#7b7d85;
+  --hair:#e4e4df; --border:#15161a;
+  --a:#2b6fe0; --a-soft:#e8f0ff;       /* Part A – DI */
+  --b:#d9480f; --b-soft:#fff0e8;       /* Part B – RE */
+  --c:#2f8a3b; --c-soft:#e7f6e9;       /* Part C – Practical */
+  --yellow:#ffe599;
+  --tip-bg:#eaf3ff; --tip-bd:#2b6fe0; --warn-bg:#fff6e0; --warn-bd:#e2a400;
+  --bad-bg:#fdecec; --bad-bd:#d33b3b; --good-bg:#e7f6e9; --good-bd:#2f8a3b;
+  --code-bg:#1d1f25; --code-ink:#e6e6e6; --code-hl:rgba(255,229,153,.13);
+  --shadow:0 1px 2px rgba(0,0,0,.06),0 4px 14px rgba(0,0,0,.04);
+  --radius:12px;
+}
+:root[data-theme="dark"]{
+  --bg:#0f1014; --bg-soft:#17181e; --bg-card:#15161b; --ink:#eeeeea; --ink-2:#c2c3bd; --ink-3:#8c8d88;
+  --hair:#2a2b32; --border:#d9d9d4;
+  --a:#6ea2ff; --a-soft:#17233b; --b:#ff8a50; --b-soft:#33201a; --c:#62c56f; --c-soft:#17301b;
+  --yellow:#f5d76e;
+  --tip-bg:#16243a; --tip-bd:#5b9bff; --warn-bg:#2d2512; --warn-bd:#c99a1e;
+  --bad-bg:#3a1c1c; --bad-bd:#ff6b6b; --good-bg:#17301b; --good-bd:#62c56f;
+  --code-bg:#121318; --shadow:none;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Be Vietnam Pro",system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.65;font-size:16px;-webkit-font-smoothing:antialiased}
+a{color:var(--a)}
+code,kbd,pre{font-family:"JetBrains Mono",ui-monospace,Consolas,monospace}
+:not(pre)>code{background:var(--bg-soft);border:1px solid var(--hair);border-radius:5px;padding:1px 5px;font-size:.86em}
+kbd{background:var(--bg-soft);border:1px solid var(--hair);border-bottom-width:2px;border-radius:5px;padding:0 5px;font-size:.82em}
+h1,h2,h3,h4{line-height:1.25;letter-spacing:-.01em}
+h2{font-size:1.6rem;margin:2.6rem 0 .8rem}
+h3{font-size:1.2rem;margin:2rem 0 .6rem}
+h4{font-size:1.02rem;margin:1.4rem 0 .4rem}
+p{margin:.6rem 0}
+ul,ol{padding-left:1.4rem}
+li{margin:.25rem 0}
+hr{border:0;border-top:1px solid var(--hair);margin:2.5rem 0}
+button{font:inherit;color:inherit;cursor:pointer}
+
+/* ---------- top bar ---------- */
+.topbar{position:sticky;top:0;z-index:30;background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--hair)}
+.topbar-in{max-width:1280px;margin:0 auto;padding:10px 18px;display:flex;align-items:center;gap:14px}
+.brand{font-weight:800;display:flex;gap:8px;align-items:center;white-space:nowrap;color:var(--ink);text-decoration:none}
+.brand i{width:22px;height:22px;border-radius:6px;background:var(--yellow);border:2px solid var(--border);display:inline-block}
+.read{flex:1;height:6px;background:var(--bg-soft);border-radius:99px;overflow:hidden;min-width:40px}
+.read b{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--a),var(--b),var(--c))}
+.tb-btn{border:1px solid var(--hair);background:var(--bg-card);border-radius:8px;padding:5px 10px;font-size:.85rem;white-space:nowrap}
+.tb-btn:hover{border-color:var(--ink-3)}
+.menu-btn{display:none}
+
+/* ---------- layout ---------- */
+.layout{max-width:1280px;margin:0 auto;display:grid;grid-template-columns:270px minmax(0,1fr);gap:40px;padding:0 18px}
+.toc{position:sticky;top:64px;align-self:start;max-height:calc(100vh - 72px);overflow:auto;padding:22px 4px 40px 0;font-size:.9rem}
+.toc .grp{font-weight:800;font-size:.75rem;text-transform:uppercase;letter-spacing:.08em;margin:18px 0 6px;display:flex;align-items:center;gap:8px}
+.toc .grp::before{content:"";width:10px;height:10px;border-radius:3px;background:var(--dot,var(--ink-3))}
+.toc a{display:block;color:var(--ink-2);text-decoration:none;padding:4px 10px;border-left:2px solid var(--hair);line-height:1.35}
+.toc a:hover{color:var(--ink)}
+.toc a.on{color:var(--ink);border-left-color:var(--dot,var(--a));font-weight:600;background:var(--bg-soft)}
+.toc a.sub{padding-left:22px;font-size:.84rem}
+main{min-width:0;padding:10px 0 120px;max-width:900px}
+
+/* ---------- hero ---------- */
+.hero{padding:36px 0 10px}
+.eyebrow{font-size:.8rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3)}
+.hero h1{font-size:clamp(1.9rem,4.2vw,2.8rem);margin:.3rem 0 .7rem;font-weight:800}
+.hero h1 span{background:linear-gradient(180deg,transparent 62%,var(--yellow) 62%)}
+.lead{font-size:1.08rem;color:var(--ink-2);max-width:760px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}
+.chip{font-size:.8rem;border:1px solid var(--hair);background:var(--bg-soft);border-radius:99px;padding:3px 11px;color:var(--ink-2)}
+.parts{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:24px 0}
+.part-card{border:2px solid var(--border);border-radius:var(--radius);padding:16px;text-decoration:none;color:var(--ink);background:var(--bg-card);box-shadow:4px 4px 0 var(--pc);transition:transform .12s}
+.part-card:hover{transform:translate(-2px,-2px)}
+.part-card b{display:block;font-size:1.05rem;margin:4px 0}
+.part-card small{color:var(--ink-2);display:block;line-height:1.45}
+.part-card .tag{font-size:.72rem;font-weight:800;color:var(--pc);letter-spacing:.08em}
+
+/* ---------- part banner ---------- */
+.part{margin-top:56px}
+.banner{border-radius:var(--radius);padding:26px 26px 22px;background:var(--ps);border:2px solid var(--pc);position:relative;overflow:hidden}
+.banner .num{font-size:.78rem;font-weight:800;letter-spacing:.12em;color:var(--pc)}
+.banner h2{margin:.2rem 0 .4rem;font-size:1.9rem}
+.banner p{margin:0;color:var(--ink-2);max-width:700px}
+.banner::after{content:attr(data-glyph);position:absolute;right:18px;bottom:-18px;font-size:110px;opacity:.12;font-weight:800;line-height:1}
+.pA{--pc:var(--a);--ps:var(--a-soft)} .pB{--pc:var(--b);--ps:var(--b-soft)} .pC{--pc:var(--c);--ps:var(--c-soft)}
+.part h2.sec{display:flex;gap:12px;align-items:baseline}
+.part h2.sec .no{font-size:.95rem;font-weight:800;color:var(--pc);background:var(--ps);border-radius:8px;padding:2px 9px;white-space:nowrap}
+
+/* ---------- callouts ---------- */
+.callout{border-left:4px solid var(--tip-bd);background:var(--tip-bg);border-radius:0 10px 10px 0;padding:12px 16px;margin:16px 0}
+.callout.warn{border-color:var(--warn-bd);background:var(--warn-bg)}
+.callout.bad{border-color:var(--bad-bd);background:var(--bad-bg)}
+.callout.good{border-color:var(--good-bd);background:var(--good-bg)}
+.callout>b:first-child{display:block;margin-bottom:2px}
+.callout p:first-child{margin-top:0}.callout p:last-child{margin-bottom:0}
+.link-course{display:flex;gap:10px;align-items:flex-start;border:1px dashed var(--ink-3);border-radius:10px;padding:10px 14px;margin:14px 0;font-size:.92rem;color:var(--ink-2)}
+.link-course::before{content:"📚";font-size:1.1rem}
+
+/* ---------- tables ---------- */
+.tbl{overflow-x:auto;margin:14px 0;border:1px solid var(--hair);border-radius:10px}
+table{border-collapse:collapse;width:100%;font-size:.92rem}
+th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--hair);vertical-align:top}
+th{background:var(--bg-soft);font-weight:700;white-space:nowrap}
+tr:last-child td{border-bottom:0}
+td code{white-space:nowrap}
+
+/* ---------- code ---------- */
+.code{margin:14px 0;border-radius:10px;overflow:hidden;background:var(--code-bg);color:var(--code-ink);border:1px solid #2c2e36}
+.code-h{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 12px;background:rgba(255,255,255,.04);border-bottom:1px solid #2c2e36;font-size:.78rem;color:#a9abb3}
+.code-h .lang{font-weight:700;text-transform:uppercase;letter-spacing:.06em;font-size:.68rem;border:1px solid #3a3d47;border-radius:5px;padding:0 6px;margin-right:8px;color:#d0d2d9}
+.code-h button{background:transparent;border:1px solid #3a3d47;color:#c9cbd2;border-radius:6px;font-size:.75rem;padding:2px 9px}
+.code-h button:hover{border-color:#8c8f99}
+.code pre{margin:0;padding:12px 0;overflow-x:auto;font-size:.84rem;line-height:1.6}
+.code pre .ln{display:block;padding:0 16px;min-height:1.6em;white-space:pre}
+.code pre .ln.hl{background:var(--code-hl);box-shadow:inset 3px 0 0 #ffd84d}
+.code pre .ln.add{background:rgba(98,197,111,.12);box-shadow:inset 3px 0 0 #62c56f}
+.code pre .ln.del{background:rgba(255,107,107,.12);box-shadow:inset 3px 0 0 #ff6b6b;opacity:.8}
+.t-k{color:#ff8f6b}.t-s{color:#a8d977}.t-c{color:#7f8494;font-style:italic}.t-a{color:#f7c873}.t-n{color:#c39bff}.t-t{color:#6fc2ff}.t-f{color:#7ee0d0}.t-r{color:#ffb4d0}.t-l{color:#f7c873}
+
+/* ---------- misc blocks ---------- */
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.card{border:1px solid var(--hair);border-radius:var(--radius);padding:14px 16px;background:var(--bg-card);box-shadow:var(--shadow)}
+.card h4{margin-top:0}
+.card.bad{border-color:var(--bad-bd)} .card.good{border-color:var(--good-bd)}
+.flow{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:14px 0}
+.flow span{border:1.5px solid var(--border);border-radius:8px;padding:5px 11px;background:var(--bg-card);font-size:.88rem;font-weight:600}
+.flow i{font-style:normal;color:var(--ink-3)}
+.flow i::before{content:"→"}
+.kv{display:grid;grid-template-columns:max-content 1fr;gap:4px 14px;font-size:.92rem}
+.kv dt{font-weight:700}.kv dd{margin:0;color:var(--ink-2)}
+.pill{display:inline-block;font-size:.72rem;font-weight:700;border-radius:99px;padding:1px 8px;vertical-align:middle;border:1px solid currentColor}
+.pill.a{color:var(--a)}.pill.b{color:var(--b)}.pill.c{color:var(--c)}
+details{border:1px solid var(--hair);border-radius:10px;padding:10px 14px;margin:10px 0;background:var(--bg-card)}
+details summary{cursor:pointer;font-weight:600}
+details[open] summary{margin-bottom:6px}
+
+/* ---------- widgets ---------- */
+.widget{border:2px solid var(--border);border-radius:var(--radius);padding:16px;margin:20px 0;background:var(--bg-card);box-shadow:4px 4px 0 var(--pc,var(--a))}
+.widget .w-title{font-weight:800;font-size:.95rem;margin-bottom:10px;display:flex;align-items:center;gap:8px}
+.widget .w-title::before{content:"▶";font-size:.7rem;color:var(--pc,var(--a))}
+.seg{display:inline-flex;border:1px solid var(--hair);border-radius:9px;overflow:hidden;margin:0 8px 8px 0}
+.seg button{border:0;background:var(--bg-soft);padding:6px 12px;font-size:.85rem;border-right:1px solid var(--hair)}
+.seg button:last-child{border-right:0}
+.seg button.on{background:var(--ink);color:var(--bg);font-weight:700}
+
+/* DI swap graph */
+.graph{display:grid;grid-template-columns:1fr;gap:6px;margin-top:8px}
+.gnode{border:2px solid var(--hair);border-radius:10px;padding:8px 12px;background:var(--bg-soft);transition:all .25s;font-size:.9rem}
+.gnode b{font-family:"JetBrains Mono",monospace;font-size:.86rem}
+.gnode small{display:block;color:var(--ink-3)}
+.gnode.changed{border-color:var(--bad-bd);background:var(--bad-bg)}
+.gnode.same{border-color:var(--good-bd);background:var(--good-bg)}
+.gnode.swap{border-color:var(--a);background:var(--a-soft)}
+.garrow{text-align:center;color:var(--ink-3);font-size:.8rem;line-height:1}
+.w-out{margin-top:10px;font-size:.9rem;border-radius:8px;padding:10px 12px;background:var(--bg-soft)}
+
+/* Hilt tree */
+.htree{font-size:.9rem}
+.htree ul{list-style:none;padding-left:22px;margin:0;border-left:1.5px dashed var(--hair)}
+.htree>ul{padding-left:0;border:0}
+.htree li{margin:6px 0}
+.hnode{display:inline-flex;gap:8px;align-items:center;border:1.5px solid var(--border);border-radius:8px;padding:4px 10px;background:var(--bg-card);cursor:pointer}
+.hnode code{border:0;background:transparent;padding:0}
+.hnode .sc{font-size:.72rem;color:var(--a);font-family:"JetBrains Mono",monospace}
+.hnode.on{background:var(--a-soft);border-color:var(--a)}
+
+/* APK explorer */
+.apk{display:grid;grid-template-columns:minmax(220px,300px) 1fr;gap:14px}
+.apk-tree{font-family:"JetBrains Mono",monospace;font-size:.83rem;background:var(--code-bg);color:#d6d7dc;border-radius:10px;padding:10px 0}
+.apk-tree div{padding:3px 14px;cursor:pointer;white-space:nowrap}
+.apk-tree div:hover{background:rgba(255,255,255,.06)}
+.apk-tree div.on{background:rgba(255,138,80,.22);color:#fff}
+.apk-tree .ind1{padding-left:30px}.apk-tree .ind2{padding-left:46px}
+.apk-info{border:1px solid var(--hair);border-radius:10px;padding:12px 16px;background:var(--bg-soft);font-size:.92rem}
+.apk-info h4{margin:0 0 4px;font-family:"JetBrains Mono",monospace;font-size:.92rem}
+
+/* pipeline stepper */
+.pipe{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.pipe button{border:1.5px solid var(--border);background:var(--bg-card);border-radius:8px;padding:6px 10px;font-size:.84rem;font-weight:600}
+.pipe button.on{background:var(--b);color:#fff;border-color:var(--b)}
+.pipe span{color:var(--ink-3)}
+.pipe-info{margin-top:12px;border-radius:10px;padding:12px 14px;background:var(--bg-soft);font-size:.92rem;min-height:88px}
+
+/* kotlin <-> smali */
+.map2{display:grid;grid-template-columns:1fr 1.25fr;gap:10px}
+.map2 pre{margin:0;background:var(--code-bg);color:var(--code-ink);border-radius:10px;padding:10px 0;font-size:.78rem;overflow-x:auto;line-height:1.55}
+.map2 pre span[data-g]{display:block;padding:0 12px;white-space:pre;cursor:default;transition:background .15s}
+.map2 pre span[data-g].on{background:rgba(255,138,80,.25)}
+.map2 .cap{font-size:.75rem;font-weight:700;color:var(--ink-3);margin-bottom:4px;text-transform:uppercase;letter-spacing:.06em}
+
+/* quiz */
+.quiz{margin:22px 0}
+.quiz-h{display:flex;justify-content:space-between;align-items:center;font-weight:800}
+.score{font-size:.85rem;font-weight:700;border-radius:99px;padding:2px 10px;background:var(--bg-soft);border:1px solid var(--hair)}
+.mcq{border:1px solid var(--hair);border-radius:10px;padding:12px 14px;margin:10px 0;background:var(--bg-card)}
+.mcq .q{font-weight:600;margin:0 0 8px}
+.mcq button.opt{display:block;width:100%;text-align:left;border:1px solid var(--hair);background:var(--bg-soft);border-radius:8px;padding:7px 11px;margin:5px 0;font-size:.92rem}
+.mcq button.opt:hover{border-color:var(--ink-3)}
+.mcq button.opt.ok{background:var(--good-bg);border-color:var(--good-bd)}
+.mcq button.opt.no{background:var(--bad-bg);border-color:var(--bad-bd)}
+.mcq .exp{display:none;margin-top:8px;font-size:.9rem;color:var(--ink-2);border-top:1px dashed var(--hair);padding-top:8px}
+.mcq.done .exp{display:block}
+
+/* labs */
+.lab{border:2px solid var(--c);border-radius:var(--radius);margin:26px 0;overflow:hidden;background:var(--bg-card)}
+.lab-h{background:var(--c-soft);padding:14px 18px;border-bottom:1px solid var(--hair)}
+.lab-h .lno{font-size:.75rem;font-weight:800;color:var(--c);letter-spacing:.1em}
+.lab-h h3{margin:.15rem 0 .35rem}
+.lab-meta{display:flex;flex-wrap:wrap;gap:8px;font-size:.8rem}
+.lab-meta span{border:1px solid var(--hair);background:var(--bg-card);border-radius:99px;padding:1px 9px}
+.lab-b{padding:4px 18px 16px}
+.step{display:grid;grid-template-columns:34px 1fr;gap:10px;margin:16px 0}
+.step>.n{width:28px;height:28px;border-radius:50%;background:var(--c);color:#fff;font-weight:800;display:grid;place-items:center;font-size:.85rem;margin-top:2px}
+.step>div>p:first-child{margin-top:2px}
+.verify{border:1.5px solid var(--good-bd);background:var(--good-bg);border-radius:10px;padding:9px 13px;margin:10px 0;font-size:.92rem}
+.verify::before{content:"✔ Kiểm tra: ";font-weight:800;color:var(--good-bd)}
+.checklist{list-style:none;padding:0}
+.checklist li{display:flex;gap:10px;align-items:flex-start;padding:6px 0;border-bottom:1px dashed var(--hair)}
+.checklist input{margin-top:5px;width:17px;height:17px;accent-color:var(--c)}
+.checklist label{cursor:pointer}
+.checklist li.ok label{color:var(--ink-3);text-decoration:line-through}
+.prog{display:flex;align-items:center;gap:10px;font-size:.85rem;font-weight:700;margin:6px 0}
+.prog .bar{flex:1;height:8px;border-radius:99px;background:var(--bg-soft);overflow:hidden}
+.prog .bar b{display:block;height:100%;width:0;background:var(--c);transition:width .3s}
+
+/* r8 toggle */
+.r8 .pane{display:none}.r8 .pane.on{display:block}
+
+footer{border-top:1px solid var(--hair);margin-top:60px;padding-top:20px;color:var(--ink-3);font-size:.88rem}
+
+@media (max-width:980px){
+  .layout{grid-template-columns:1fr}
+  .toc{position:fixed;left:0;top:52px;bottom:0;width:290px;background:var(--bg);z-index:40;padding:16px;border-right:1px solid var(--hair);transform:translateX(-105%);transition:transform .2s;max-height:none}
+  .toc.open{transform:none}
+  .menu-btn{display:inline-block}
+  .parts,.grid3{grid-template-columns:1fr}
+  .grid2,.apk,.map2{grid-template-columns:1fr}
+}
+@media print{.topbar,.toc{display:none}.layout{display:block}.code pre .ln{white-space:pre-wrap}}
+</style>
+</head>
+<body>
+<div class="topbar"><div class="topbar-in">
+  <button class="tb-btn menu-btn" id="menuBtn" aria-label="Mục lục">☰</button>
+  <a class="brand" href="#top"><i></i>MAD · DI &amp; Reverse Engineering</a>
+  <div class="read" title="Tiến độ đọc"><b id="readBar"></b></div>
+  <button class="tb-btn" id="themeBtn" title="Đổi giao diện sáng/tối">◐ Giao diện</button>
+</div></div>
+
+<div class="layout">
+<nav class="toc" id="toc">
+  <div class="grp" style="--dot:var(--yellow)">Mở đầu</div>
+  <a href="#top">Tổng quan</a>
+  <a href="#map">Liên hệ với nội dung đã học</a>
+
+  <div class="grp" style="--dot:var(--a)">A · Dependency Injection</div>
+  <a href="#a1">A1. Vấn đề: code “tự tạo” phụ thuộc</a>
+  <a href="#a2">A2. DI là gì? IoC, 3 kiểu tiêm</a>
+  <a href="#a3">A3. Manual DI (AppContainer)</a>
+  <a href="#a4">A4. Hilt (Dagger cho Android)</a>
+  <a class="sub" href="#a4-setup">Cài đặt &amp; annotation</a>
+  <a class="sub" href="#a4-module">Module: @Provides, @Binds</a>
+  <a class="sub" href="#a4-scope">Component &amp; Scope</a>
+  <a class="sub" href="#a4-more">Qualifier, Context, Service</a>
+  <a href="#a5">A5. Koin — DI lúc runtime</a>
+  <a href="#a6">A6. So sánh &amp; chọn công cụ</a>
+  <a href="#a7">A7. DI giúp viết test</a>
+  <a href="#a8">A8. Lỗi thường gặp</a>
+  <a href="#qa">Tự kiểm tra phần A</a>
+
+  <div class="grp" style="--dot:var(--b)">B · Reverse Engineering</div>
+  <a href="#b0">B0. Đạo đức &amp; pháp lý</a>
+  <a href="#b1">B1. Từ code Kotlin đến APK</a>
+  <a href="#b2">B2. Giải phẫu một file APK</a>
+  <a href="#b3">B3. Bộ công cụ</a>
+  <a href="#b4">B4. Đọc Smali cơ bản</a>
+  <a href="#b5">B5. Kẻ tấn công thấy gì trong app bạn?</a>
+  <a href="#b6">B6. R8: thu gọn &amp; làm rối code</a>
+  <a href="#b7">B7. Phòng thủ nhiều lớp</a>
+  <a href="#qb">Tự kiểm tra phần B</a>
+
+  <div class="grp" style="--dot:var(--c)">C · Practical (Lab)</div>
+  <a href="#c0">Chuẩn bị môi trường</a>
+  <a href="#lab1">Lab 1 · Manual DI + Unit test</a>
+  <a href="#lab2">Lab 2 · Chuyển sang Hilt</a>
+  <a href="#lab3">Lab 3 · Mổ xẻ APK của bạn</a>
+  <a href="#lab4">Lab 4 · Bật R8, sửa lỗi release</a>
+  <a href="#lab5">Lab 5 · Sửa Smali &amp; ký lại</a>
+  <a href="#lab6">Lab 6 · Phân tích động với Frida</a>
+  <a href="#lab7">Lab 7 · Hardening Wallpaper App</a>
+  <a href="#final">Checklist tổng &amp; tài liệu</a>
+</nav>
+
+<main id="top">
+<section class="hero">
+  <div class="eyebrow">Mobile Application Development · Chủ đề mở rộng · 12/2026</div>
+  <h1><span>Dependency Injection</span>, Reverse Engineering Android &amp; Thực hành</h1>
+  <p class="lead">Hai chủ đề này không có trong slide môn học. Trang này dùng slide để hiểu ngữ cảnh (MVVM, Repository, Room, Retrofit, Firebase, Services và bài Midterm Wallpaper App), còn kiến thức lấy từ tài liệu chính thức và cập nhật đến cuối 2026. Mọi ví dụ đều chạy trên code bạn đã viết trong môn, để bạn áp dụng ngay vào đồ án.</p>
+  <div class="chips">
+    <span class="chip">Kotlin 2.x · AGP 9</span><span class="chip">Hilt 2.59+ · KSP</span><span class="chip">Koin 4.2</span>
+    <span class="chip">jadx · apktool · Frida 17</span><span class="chip">R8 · OWASP MASVS 2.1</span><span class="chip">7 lab có checklist</span>
+  </div>
+  <div class="parts">
+    <a class="part-card pA" href="#partA"><span class="tag">PHẦN A</span><b>Dependency Injection</b><small>Viết code dễ thay thế, dễ test: tự làm DI bằng tay, rồi dùng Hilt hoặc Koin.</small></a>
+    <a class="part-card pB" href="#partB"><span class="tag">PHẦN B</span><b>Reverse Engineering</b><small>APK chứa gì, người khác đọc được gì trong app của bạn, và cách phòng thủ.</small></a>
+    <a class="part-card pC" href="#partC"><span class="tag">PHẦN C</span><b>Practical</b><small>7 lab trên Wallpaper App và một app mẫu nhỏ, có các bước kiểm tra và checklist lưu tiến độ.</small></a>
+  </div>
+</section>
+
+<h2 id="map">Liên hệ với nội dung đã học</h2>
+<p>Bảng dưới cho biết mỗi phần mới dựa trên bài nào đã học. Nếu phần nào trong cột “Đã học” còn chưa chắc, nên ôn lại trước khi đọc tiếp.</p>
+<div class="tbl"><table>
+<tr><th>Đã học (slide / tuần)</th><th>Liên quan thế nào</th><th>Phần mới</th></tr>
+<tr><td>A05.a · MVC → MVVM (W02): <code>CounterViewModel</code> tự tạo <code>CounterRepository()</code></td><td>ViewModel tự <code>new</code> Repository chính là kiểu phụ thuộc cứng mà DI xử lý</td><td><span class="pill a">A1–A3</span></td></tr>
+<tr><td>Homework Student App v1→v3: interface <code>StudentRepository</code> với nhiều implementation (Text/JSON/Realm)</td><td>Đã có interface rồi, chỉ còn thiếu một chỗ quyết định <i>dùng bản nào</i>. Chỗ đó gọi là DI container</td><td><span class="pill a">A3</span> <span class="pill c">Lab 1</span></td></tr>
+<tr><td>A13.2 · Room (W07): <code>AppDatabase.get(context)</code> singleton tự viết; Room sinh code bằng KSP</td><td>Hilt cũng sinh code bằng KSP; singleton được khai báo bằng <code>@Singleton</code> thay vì <code>companion object</code></td><td><span class="pill a">A4</span></td></tr>
+<tr><td>A15.1 · Retrofit, <code>object RetrofitClient</code>; Midterm: <code>BuildConfig.PIXABAY_KEY</code></td><td>Retrofit/OkHttp được cung cấp qua module DI. Key trong BuildConfig vẫn lộ khi dịch ngược APK</td><td><span class="pill a">A4</span> <span class="pill b">B5</span> <span class="pill c">Lab 3, 7</span></td></tr>
+<tr><td>A03 · Manifest, Permission, ART runtime (W01–02)</td><td>Manifest, quyền và mã DEX là những thứ đầu tiên người dịch ngược đọc</td><td><span class="pill b">B1–B2</span></td></tr>
+<tr><td>A15.2/A15.3 · Firebase Auth, Realtime DB (W07–08)</td><td><code>google-services.json</code> nằm trong APK. Dữ liệu được bảo vệ nhờ Security Rules chứ không nhờ giấu key</td><td><span class="pill b">B5, B7</span></td></tr>
+<tr><td>A16 · Services, A15.5 · FCM (W08)</td><td>Service khai báo <code>exported</code> có thể bị app khác gọi; <code>@AndroidEntryPoint</code> dùng được cho Service</td><td><span class="pill a">A4</span> <span class="pill b">B7</span></td></tr>
+</table></div>
+
+<!-- ======================= PART A ======================= -->
+<div class="part pA" id="partA">
+<div class="banner" data-glyph="DI">
+  <div class="num">PHẦN A</div>
+  <h2>Dependency Injection (DI)</h2>
+  <p>Một class không tự tạo những thứ nó cần mà nhận chúng từ bên ngoài. Ý tưởng đơn giản này giúp code dễ thay thế implementation, dễ test và dễ mở rộng. Android khuyến nghị dùng DI, và Hilt là thư viện DI được Google hỗ trợ chính thức.</p>
+</div>
+
+<h2 class="sec" id="a1"><span class="no">A1</span>Vấn đề: class tự tạo phụ thuộc của nó</h2>
+<p>Đây là đoạn code ViewModel trong hướng dẫn Midterm (bước B5), rút gọn lại:</p>
+<script type="text/plain" class="src" data-lang="kotlin" data-title="WallpaperViewModel.kt — chưa dùng DI">
+class WallpaperViewModel : ViewModel() {
+    private val api = RetrofitClient.api                 //! tự lấy singleton toàn cục
+    private val key = BuildConfig.PIXABAY_KEY            //! tự đọc cấu hình
+
+    fun loadPage(page: Int) = viewModelScope.launch {
+        val res = api.getImages(key, page)               // gọi mạng thật, không thay được
+        _uiState.update { it.copy(items = res.hits.map(::toItem)) }
+    }
+}
+</script>
+<p>Code này chạy đúng, nhưng sẽ gặp khó khi app lớn dần:</p>
+<div class="grid2">
+  <div class="card bad"><h4>❌ Khó test</h4>Muốn kiểm tra logic “ảnh mới lên đầu danh sách” thì bắt buộc phải gọi Pixabay thật. Test sẽ chậm, cần Internet, có lúc pass có lúc fail, và tốn quota API.</div>
+  <div class="card bad"><h4>❌ Khó thay thế</h4>Muốn đổi sang Unsplash hoặc thêm cache Room thì phải sửa thẳng vào ViewModel. Student App gặp đúng chuyện này khi nâng từ v1 (file text) lên v3 (Realm).</div>
+  <div class="card bad"><h4>❌ Phụ thuộc bị giấu</h4>Nhìn constructor <code>WallpaperViewModel()</code> thì không biết class cần mạng, cần key. Phải đọc toàn bộ thân class mới biết.</div>
+  <div class="card bad"><h4>❌ Trạng thái toàn cục</h4><code>object RetrofitClient</code> là singleton toàn cục. Bất kỳ đâu trong app cũng dùng và sửa được, nên khó kiểm soát vòng đời của nó.</div>
+</div>
+<div class="callout"><b>Ví dụ đời thường</b>Một quán phở tự nuôi bò, tự trồng rau, tự làm bánh phở (tức là tự tạo phụ thuộc). Muốn đổi nhà cung cấp thịt thì phải đập cả bếp. Quán bình thường chỉ ghi “cần 5 kg thịt bò” và để nhà cung cấp giao tới, tức là nhận phụ thuộc từ bên ngoài. DI là cách tổ chức thứ hai.</div>
+
+<h2 class="sec" id="a2"><span class="no">A2</span>DI là gì? Inversion of Control và 3 kiểu tiêm</h2>
+<dl class="kv">
+  <dt>Dependency</dt><dd>Một đối tượng mà class khác cần để chạy. Ví dụ: <code>WallpaperViewModel</code> cần <code>PixabayApi</code>, <code>PixabayApi</code> lại cần <code>Retrofit</code>, <code>Retrofit</code> cần <code>OkHttpClient</code>.</dd>
+  <dt>Injection</dt><dd>Đưa dependency vào class từ bên ngoài, thay vì để class tự tạo.</dd>
+  <dt>Inversion of Control</dt><dd>Quyền tạo và lắp ráp đối tượng chuyển từ class sang một nơi khác (container hoặc framework). Class chỉ khai báo nó cần gì.</dd>
+  <dt>Dependency graph</dt><dd>Đồ thị “ai cần ai”. DI container có nhiệm vụ dựng đồ thị này theo đúng thứ tự và đúng vòng đời.</dd>
+</dl>
+<div class="flow"><span>OkHttpClient</span><i></i><span>Retrofit</span><i></i><span>PixabayApi</span><i></i><span>WallpaperRepository</span><i></i><span>WallpaperViewModel</span><i></i><span>HomeScreen</span></div>
+
+<h3>Ba kiểu tiêm</h3>
+<div class="tbl"><table>
+<tr><th>Kiểu</th><th>Ví dụ</th><th>Khi nào dùng</th></tr>
+<tr><td><b>Constructor injection</b></td><td><code>class Repo(private val api: PixabayApi)</code></td><td><b>Ưu tiên số 1.</b> Phụ thuộc lộ rõ ở constructor, có thể dùng <code>val</code> bất biến, test chỉ cần gọi <code>Repo(fakeApi)</code>.</td></tr>
+<tr><td><b>Field injection</b></td><td><code>@Inject lateinit var analytics: Analytics</code></td><td>Cho những class mà <b>Android tự tạo</b> và bạn không gọi constructor được: Activity, Fragment, Service, BroadcastReceiver.</td></tr>
+<tr><td><b>Method / setter injection</b></td><td><code>fun setLogger(l: Logger)</code></td><td>Ít dùng, chủ yếu cho phụ thuộc không bắt buộc.</td></tr>
+</table></div>
+
+<h3>DI khác Service Locator thế nào?</h3>
+<div class="grid2">
+<div>
+<script type="text/plain" class="src" data-lang="kotlin" data-title="Service Locator — class tự đi lấy">
+class WallpaperViewModel : ViewModel() {
+    // class phải biết ServiceLocator tồn tại
+    private val repo = ServiceLocator.get<WallpaperRepository>()
+}
+</script>
+</div>
+<div>
+<script type="text/plain" class="src" data-lang="kotlin" data-title="Dependency Injection — có người đưa vào">
+class WallpaperViewModel(
+    private val repo: WallpaperRepository   // không biết ai tạo
+) : ViewModel()
+</script>
+</div>
+</div>
+<p>Với Service Locator, class vẫn phải gọi tới một registry toàn cục, nên phụ thuộc của nó bị giấu đi. Với DI thì class hoàn toàn không biết ai đã tạo phụ thuộc cho nó. <code>AppDatabase.get(context)</code> trong bài Room và <code>RetrofitClient.api</code> trong Midterm đều thuộc kiểu Service Locator/Singleton. Koin (phần A5) về bản chất cũng là Service Locator nhưng có DSL dễ dùng, còn Hilt là DI dựng toàn bộ đồ thị lúc biên dịch.</p>
+
+<h2 class="sec" id="a3"><span class="no">A3</span>Manual DI: tự viết container, chưa cần thư viện</h2>
+<p>Tài liệu Android chính thức khuyên nên làm DI bằng tay trước để hiểu bản chất, rồi mới chuyển sang Hilt. Có ba bước.</p>
+<h4>Bước 1: Tách interface Repository (giống <code>StudentRepository</code> trong bài tập)</h4>
+<script type="text/plain" class="src" data-lang="kotlin" data-title="data/WallpaperRepository.kt">
+interface WallpaperRepository {
+    suspend fun getImages(page: Int, query: String? = null): PixabayResponse
+}
+
+class PixabayWallpaperRepository(
+    private val api: PixabayApi,          // nhận từ ngoài, không tự tạo
+    private val apiKey: String
+) : WallpaperRepository {
+    override suspend fun getImages(page: Int, query: String?) =
+        api.getImages(key = apiKey, page = page, query = query)
+}
+</script>
+<h4>Bước 2: Viết <code>AppContainer</code> giữ các phụ thuộc dùng chung, đặt trong <code>Application</code></h4>
+<script type="text/plain" class="src" data-lang="kotlin" data-title="di/AppContainer.kt">
+class AppContainer(context: Context) {
+    private val okHttp = OkHttpClient.Builder()
+        .addInterceptor(HttpLoggingInterceptor().apply {
+            level = if (BuildConfig.DEBUG) HttpLoggingInterceptor.Level.BODY
+                    else HttpLoggingInterceptor.Level.NONE
+        })
+        .build()
+
+    private val retrofit = Retrofit.Builder()
+        .baseUrl("https://pixabay.com/")
+        .client(okHttp)
+        .addConverterFactory(GsonConverterFactory.create())
+        .build()
+
+    private val api: PixabayApi by lazy { retrofit.create(PixabayApi::class.java) }
+
+    // Chỗ duy nhất quyết định "dùng implementation nào"
+    val wallpaperRepository: WallpaperRepository by lazy {
+        PixabayWallpaperRepository(api, BuildConfig.PIXABAY_KEY)
+    }
+}
+
+class WallpaperApp : Application() {
+    lateinit var container: AppContainer
+    override fun onCreate() {
+        super.onCreate()
+        container = AppContainer(this)
+    }
+}
+// AndroidManifest.xml: <application android:name=".WallpaperApp" ... >
+</script>
+<h4>Bước 3: ViewModel nhận Repository qua constructor, dùng <code>ViewModelProvider.Factory</code></h4>
+<p>Android tự tạo ViewModel (để giữ được nó qua lần xoay màn hình như đã học ở W02), nên muốn truyền tham số vào constructor thì phải viết một <b>Factory</b>:</p>
+<script type="text/plain" class="src" data-lang="kotlin" data-title="ui/WallpaperViewModel.kt — có DI">
+class WallpaperViewModel(
+    private val repo: WallpaperRepository                //! phụ thuộc lộ rõ
+) : ViewModel() {
+
+    fun loadPage(page: Int) = viewModelScope.launch {
+        val res = repo.getImages(page)
+        _uiState.update { it.copy(items = res.hits.map(::toItem) + it.items) }
+    }
+
+    companion object {
+        val Factory: ViewModelProvider.Factory = viewModelFactory {
+            initializer {
+                val app = this[ViewModelProvider.AndroidViewModelFactory.APPLICATION_KEY] as WallpaperApp
+                WallpaperViewModel(app.container.wallpaperRepository)
+            }
+        }
+    }
+}
+
+// Compose
+@Composable
+fun HomeScreen(vm: WallpaperViewModel = viewModel(factory = WallpaperViewModel.Factory)) { /* ... */ }
+
+// Hoặc XML/Activity
+private val vm: WallpaperViewModel by viewModels { WallpaperViewModel.Factory }
+</script>
+<div class="callout good"><b>Điều đáng nhớ</b>Từ giờ ViewModel không cần biết dữ liệu đến từ Pixabay, Unsplash, Room hay dữ liệu giả. Muốn đổi nguồn dữ liệu chỉ cần sửa <b>một dòng</b> trong <code>AppContainer</code>. Hãy thử ở widget dưới đây.</div>
+
+<div class="widget" id="swapW" style="--pc:var(--a)">
+  <div class="w-title">Thử đổi implementation, xem phải sửa những file nào</div>
+  <div>
+    <div class="seg" data-g="mode"><button data-v="nodi">Không DI</button><button data-v="di" class="on">Có DI</button></div>
+    <div class="seg" data-g="impl"><button data-v="pix" class="on">Pixabay</button><button data-v="uns">Unsplash</button><button data-v="room">Cache Room</button><button data-v="fake">Fake (test)</button></div>
+  </div>
+  <div class="graph">
+    <div class="gnode" id="gScreen"><b>HomeScreen</b><small>vẽ UI theo uiState</small></div>
+    <div class="garrow">▼ dùng</div>
+    <div class="gnode" id="gVM"><b>WallpaperViewModel</b><small id="gVMs"></small></div>
+    <div class="garrow">▼ cần <code>WallpaperRepository</code></div>
+    <div class="gnode" id="gImpl"><b id="gImplName"></b><small id="gImplDesc"></small></div>
+    <div class="garrow">▲ ai chọn implementation?</div>
+    <div class="gnode" id="gCont"><b id="gContName"></b><small id="gContDesc"></small></div>
+  </div>
+  <div class="w-out" id="swapOut"></div>
+</div>
+
+<div class="callout warn"><b>Khi nào Manual DI bắt đầu khó?</b>Khi đồ thị lớn (vài chục class), bạn phải tự viết rất nhiều factory, tự quản vòng đời (cái nào sống theo app, cái nào theo màn hình), và dễ quên thứ tự khởi tạo. Hilt sinh tự động toàn bộ phần code lặp này lúc biên dịch.</div>
+
+<h2 class="sec" id="a4"><span class="no">A4</span>Hilt: DI chính thức của Android</h2>
+<p><b>Hilt</b> xây trên <b>Dagger</b>, một thư viện DI sinh code lúc biên dịch. Hilt định nghĩa sẵn các <i>component</i> gắn với vòng đời Android (Application, Activity, ViewModel…) nên bạn không phải tự viết chúng. Cơ chế giống Room mà bạn đã học: bạn viết annotation, KSP đọc annotation và sinh code Kotlin/Java thật. Phần B sẽ cho bạn thấy các class được sinh ra này khi mở APK bằng jadx.</p>
+
+<h3 id="a4-setup">Cài đặt (AGP 9, 2026)</h3>
+<div class="callout warn"><b>Phiên bản cần để ý</b>
+<p>• Từ <b>Dagger/Hilt 2.59</b>, Hilt Gradle plugin <b>bắt buộc AGP 9</b> (và Gradle 9.1+). Hướng dẫn nâng cấp AGP 9 của Google yêu cầu tối thiểu Hilt <b>2.59.2</b> và KSP <b>2.3.6</b>.</p>
+<p>• AGP 9 có <b>Kotlin tích hợp sẵn</b>, nên bỏ plugin <code>org.jetbrains.kotlin.android</code>. <b>kapt không tương thích</b> với chế độ này, vì vậy dùng <b>KSP</b>, giống Room trong bài W07.</p>
+<p>• Project cũ còn AGP 8.x thì giữ Hilt ≤ 2.58, cách viết code bên dưới không thay đổi.</p></div>
+<script type="text/plain" class="src" data-lang="kotlin" data-title="build.gradle.kts (Project)">
+plugins {
+    id("com.android.application") version "9.0.1" apply false
+    id("org.jetbrains.kotlin.plugin.compose") version "2.3.0" apply false
+    id("com.google.devtools.ksp") version "2.3.6" apply false
+    id("com.google.dagger.hilt.android") version "2.59.2" apply false
+}
+</script>
+<script type="text/plain" class="src" data-lang="kotlin" data-title="app/build.gradle.kts (Module)">
+plugins {
+    id("com.android.application")
+    id("org.jetbrains.kotlin.plugin.compose")
+    id("com.google.devtools.ksp")                 //! sinh code (giống Room)
+    id("com.google.dagger.hilt.android")          //! plugin Hilt
+}
+
+dependencies {
+    implementation("com.google.dagger:hilt-android:2.59.2")
+    ksp("com.google.dagger:hilt-compiler:2.59.2")
+    // hiltViewModel() cho Compose: artifact MỚI (đã tách khỏi hilt-navigation-compose)
+    implementation("androidx.hilt:hilt-lifecycle-viewmodel-compose:1.3.0")
+}
+</script>
+<p class="muted" style="font-size:.88rem;color:var(--ink-3)">Ghi chú: <code>androidx.hilt</code> 1.4.0 (07/2026) yêu cầu AGP ≥ 9.2 khi dùng Compose. Số phiên bản thay đổi thường xuyên, hãy kiểm tra trang release trước khi dùng.</p>
+
+<h3>Năm annotation cốt lõi, áp dụng cho Wallpaper App</h3>
+<script type="text/plain" class="src" data-lang="kotlin" data-title="WallpaperApp.kt + MainActivity.kt">
+@HiltAndroidApp                                   //! (1) gốc của đồ thị, bắt buộc
+class WallpaperApp : Application()
+
+@AndroidEntryPoint                                //! (2) cho phép Hilt tiêm vào Activity
+class MainActivity : ComponentActivity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setContent { AppNavHost() }
+    }
+}
+</script>
+<script type="text/plain" class="src" data-lang="kotlin" data-title="ui/WallpaperViewModel.kt">
+@HiltViewModel                                    //! (3) ViewModel do Hilt tạo
+class WallpaperViewModel @Inject constructor(     //! (4) @Inject constructor: "đây là cách tạo tôi"
+    private val repo: WallpaperRepository
+) : ViewModel() { /* ... y như bản Manual DI, KHÔNG cần Factory ... */ }
+
+// Compose
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+@Composable
+fun HomeScreen(vm: WallpaperViewModel = hiltViewModel()) { /* ... */ }
+</script>
+<script type="text/plain" class="src" data-lang="kotlin" data-title="data/PixabayWallpaperRepository.kt">
+class PixabayWallpaperRepository @Inject constructor(
+    private val api: PixabayApi,
+    @PixabayKey private val apiKey: String         // qualifier, xem phần dưới
+) : WallpaperRepository { /* ... */ }
+</script>
+
+<h3 id="a4-module">Module: dạy Hilt cách tạo những class không thuộc về bạn</h3>
+<p><code>@Inject constructor</code> chỉ viết được cho class của bạn. Với <b>interface</b> (Hilt không tự biết nên chọn implementation nào) và <b>class thư viện</b> (Retrofit, OkHttp, Room, Firebase) thì bạn khai báo cách tạo trong một <code>@Module</code>, số (5):</p>
+<script type="text/plain" class="src" data-lang="kotlin" data-title="di/NetworkModule.kt">
+@Module
+@InstallIn(SingletonComponent::class)             // sống cùng Application
+object NetworkModule {
+
+    @Provides @Singleton
+    fun provideOkHttp(): OkHttpClient = OkHttpClient.Builder()
+        .addInterceptor(HttpLoggingInterceptor().apply {
+            level = if (BuildConfig.DEBUG) HttpLoggingInterceptor.Level.BODY
+                    else HttpLoggingInterceptor.Level.NONE
+        })
+        .build()
+
+    @Provides @Singleton
+    fun provideRetrofit(client: OkHttpClient): Retrofit = Retrofit.Builder()   // Hilt tự truyền client
+        .baseUrl("https://pixabay.com/")
+        .client(client)
+        .addConverterFactory(GsonConverterFactory.create())
+        .build()
+
+    @Provides @Singleton
+    fun providePixabayApi(retrofit: Retrofit): PixabayApi =
+        retrofit.create(PixabayApi::class.java)
+
+    @Provides @PixabayKey
+    fun provideKey(): String = BuildConfig.PIXABAY_KEY
+}
+</script>
+<script type="text/plain" class="src" data-lang="kotlin" data-title="di/RepositoryModule.kt + di/DatabaseModule.kt">
+@Module
+@InstallIn(SingletonComponent::class)
+abstract class RepositoryModule {
+    @Binds @Singleton                             //! interface → implementation
+    abstract fun bindWallpaperRepo(impl: PixabayWallpaperRepository): WallpaperRepository
+}
+
+@Module
+@InstallIn(SingletonComponent::class)
+object DatabaseModule {                           // thay cho AppDatabase.get(context) tự viết
+    @Provides @Singleton
+    fun provideDb(@ApplicationContext ctx: Context): AppDatabase =
+        Room.databaseBuilder(ctx, AppDatabase::class.java, "wallpaper_db").build()
+
+    @Provides
+    fun provideFavoriteDao(db: AppDatabase): FavoriteDao = db.favoriteDao()
+}
+</script>
+<div class="tbl"><table>
+<tr><th></th><th><code>@Provides</code></th><th><code>@Binds</code></th></tr>
+<tr><td>Viết trong</td><td><code>object</code> / class</td><td><code>abstract class</code>, hàm <code>abstract</code></td></tr>
+<tr><td>Dùng khi</td><td>phải gọi builder hoặc code để tạo (Retrofit, Room, Firebase…)</td><td>chỉ cần nói “interface X dùng implementation Y” (Y đã có <code>@Inject constructor</code>)</td></tr>
+<tr><td>Hiệu năng</td><td>có thêm một lời gọi hàm</td><td>gọn hơn, Dagger không sinh thêm hàm</td></tr>
+</table></div>
+
+<h3 id="a4-scope">Component &amp; Scope: mỗi đối tượng sống bao lâu?</h3>
+<p>Nếu không gắn scope, mỗi lần cần Hilt sẽ tạo <b>một instance mới</b>. Gắn scope thì instance được dùng lại trong suốt vòng đời của component tương ứng. Bấm vào từng component để xem chi tiết:</p>
+<div class="widget" style="--pc:var(--a)">
+  <div class="w-title">Cây component của Hilt</div>
+  <div class="grid2">
+  <div class="htree" id="htree"><ul>
+    <li><span class="hnode" data-k="singleton"><code>SingletonComponent</code><span class="sc">@Singleton</span></span>
+      <ul>
+        <li><span class="hnode" data-k="retained"><code>ActivityRetainedComponent</code><span class="sc">@ActivityRetainedScoped</span></span>
+          <ul>
+            <li><span class="hnode" data-k="vm"><code>ViewModelComponent</code><span class="sc">@ViewModelScoped</span></span></li>
+            <li><span class="hnode" data-k="activity"><code>ActivityComponent</code><span class="sc">@ActivityScoped</span></span>
+              <ul>
+                <li><span class="hnode" data-k="fragment"><code>FragmentComponent</code><span class="sc">@FragmentScoped</span></span></li>
+                <li><span class="hnode" data-k="view"><code>ViewComponent</code><span class="sc">@ViewScoped</span></span></li>
+              </ul></li>
+          </ul></li>
+        <li><span class="hnode" data-k="service"><code>ServiceComponent</code><span class="sc">@ServiceScoped</span></span></li>
+      </ul></li>
+  </ul></div>
+  <div class="apk-info" id="hinfo">Bấm một component bên trái.</div>
+  </div>
+</div>
+<div class="callout"><b>Quy tắc</b>Component con dùng được mọi thứ của component cha, còn chiều ngược lại thì không. Ví dụ: <code>Retrofit</code> (Singleton) tiêm được vào ViewModel, nhưng một đối tượng <code>@ActivityScoped</code> không thể tiêm vào Singleton. Hilt sẽ báo lỗi ngay khi build.</div>
+
+<h3 id="a4-more">Qualifier, Context có sẵn, và tiêm vào Service</h3>
+<p><b>Qualifier</b> dùng khi có hai binding cùng kiểu, chẳng hạn hai <code>String</code> (key Pixabay và key Unsplash), hoặc hai <code>OkHttpClient</code> (có và không có interceptor):</p>
+<script type="text/plain" class="src" data-lang="kotlin" data-title="di/Qualifiers.kt">
+@Qualifier @Retention(AnnotationRetention.BINARY) annotation class PixabayKey
+@Qualifier @Retention(AnnotationRetention.BINARY) annotation class UnsplashKey
+// Cách nhanh hơn nhưng dễ gõ sai: @Named("pixabayKey")
+</script>
+<ul>
+  <li><b>Context có sẵn:</b> <code>@ApplicationContext ctx: Context</code> và <code>@ActivityContext</code>. Không bao giờ giữ Activity context trong một đối tượng <code>@Singleton</code> vì sẽ gây memory leak.</li>
+  <li><b>Service / FCM (A16, A15.5):</b> <code>@AndroidEntryPoint class MyMessagingService : FirebaseMessagingService()</code>, sau đó <code>@Inject lateinit var repo: TokenRepository</code> (field injection, vì Android tự tạo Service).</li>
+  <li><b>Firebase (A15.2–3):</b> cung cấp qua module bằng <code>@Provides fun auth(): FirebaseAuth = Firebase.auth</code>. Khi test có thể thay bằng Firebase Emulator hoặc bản fake.</li>
+  <li><b>WorkManager:</b> dùng <code>@HiltWorker</code> với <code>@AssistedInject</code> (cần thêm artifact <code>androidx.hilt:hilt-work</code>).</li>
+</ul>
+
+<h2 class="sec" id="a5"><span class="no">A5</span>Koin: DI viết bằng Kotlin DSL, kết nối lúc runtime</h2>
+<p><b>Koin</b> không sinh code (trừ khi bạn dùng thêm Koin Annotations hoặc compiler plugin). Bạn khai báo module bằng Kotlin DSL và Koin tìm phụ thuộc lúc chạy. Koin dễ học, build nhanh và chạy được trên Kotlin Multiplatform. Đổi lại, nếu thiếu binding thì lỗi chỉ xuất hiện <b>khi app chạy</b>. Phiên bản hiện tại là <b>Koin 4.2</b>.</p>
+<script type="text/plain" class="src" data-lang="kotlin" data-title="Koin — cùng Wallpaper App">
+// app/build.gradle.kts
+// implementation("io.insert-koin:koin-android:4.2.2")
+// implementation("io.insert-koin:koin-androidx-compose:4.2.2")
+
+val appModule = module {
+    single { OkHttpClient.Builder().build() }
+    single {
+        Retrofit.Builder().baseUrl("https://pixabay.com/").client(get())   // get() = "tìm giúp tôi"
+            .addConverterFactory(GsonConverterFactory.create()).build()
+    }
+    single { get<Retrofit>().create(PixabayApi::class.java) }
+    single<WallpaperRepository> { PixabayWallpaperRepository(get(), BuildConfig.PIXABAY_KEY) }
+    viewModelOf(::WallpaperViewModel)            // org.koin.core.module.dsl.viewModelOf
+}
+
+class WallpaperApp : Application() {
+    override fun onCreate() {
+        super.onCreate()
+        startKoin {
+            androidLogger()
+            androidContext(this@WallpaperApp)
+            modules(appModule)
+        }
+    }
+}
+
+@Composable
+fun HomeScreen(vm: WallpaperViewModel = koinViewModel()) { /* ... */ }
+</script>
+
+<h2 class="sec" id="a6"><span class="no">A6</span>So sánh và chọn công cụ</h2>
+<div class="tbl"><table>
+<tr><th>Tiêu chí</th><th>Manual DI</th><th>Hilt (Dagger)</th><th>Koin</th></tr>
+<tr><td>Thời điểm dựng đồ thị</td><td>bạn tự viết</td><td><b>biên dịch</b> (KSP sinh code)</td><td><b>runtime</b> (DSL, tra cứu lúc chạy)</td></tr>
+<tr><td>Thiếu binding thì sao?</td><td>lỗi biên dịch Kotlin</td><td>lỗi lúc build, có thông báo rõ ràng</td><td>crash lúc chạy (có thể dùng <code>verify()</code> trong test hoặc compiler plugin để bắt sớm)</td></tr>
+<tr><td>Độ khó</td><td>dễ, nhưng code lặp nhiều</td><td>trung bình, nhiều khái niệm</td><td>dễ, đọc như Kotlin thường</td></tr>
+<tr><td>Thời gian build</td><td>không đổi</td><td>tăng (do sinh code)</td><td>gần như không đổi</td></tr>
+<tr><td>Hiệu năng runtime</td><td>tốt nhất</td><td>rất tốt (code sinh sẵn, không reflection)</td><td>tốt, có thêm chi phí tra cứu</td></tr>
+<tr><td>Kotlin Multiplatform</td><td>✔</td><td>✘ (chỉ Android/JVM)</td><td>✔</td></tr>
+<tr><td>Hỗ trợ chính thức</td><td>tài liệu Android</td><td><b>Google khuyến nghị</b>, tích hợp Jetpack</td><td>cộng đồng (Kotzilla)</td></tr>
+<tr><td>Phù hợp với</td><td>app nhỏ, học bản chất</td><td>app vừa và lớn, đồ án nhóm, đi làm</td><td>app nhỏ và vừa, KMP, prototype</td></tr>
+</table></div>
+<div class="callout good"><b>Gợi ý cho môn học</b>Đồ án cá nhân (Midterm, Student App): dùng <b>Manual DI</b> để thể hiện bạn hiểu bản chất. Đồ án cuối kỳ làm nhóm với nhiều màn hình, Room, Retrofit, Firebase: dùng <b>Hilt</b>. Nếu nhóm muốn làm thêm bản iOS bằng Compose Multiplatform thì chọn <b>Koin</b>.</div>
+
+<h2 class="sec" id="a7"><span class="no">A7</span>DI giúp viết test như thế nào</h2>
+<p>Đây là lợi ích lớn nhất của DI. Ta test logic “ảnh mới chèn lên đầu, ảnh cũ giữ nguyên bên dưới” của Midterm mà không cần mạng:</p>
+<script type="text/plain" class="src" data-lang="kotlin" data-title="test/FakeWallpaperRepository.kt">
+class FakeWallpaperRepository : WallpaperRepository {
+    var shouldFail = false
+    override suspend fun getImages(page: Int, query: String?): PixabayResponse {
+        if (shouldFail) throw IOException("Không có mạng")
+        val hits = (1..2).map { i -> Hit(id = page * 100 + i, webformatURL = "img_${page}_$i", user = "u$i") }
+        return PixabayResponse(total = 500, totalHits = 500, hits = hits)
+    }
+}
+</script>
+<script type="text/plain" class="src" data-lang="kotlin" data-title="test/WallpaperViewModelTest.kt">
+// testImplementation("junit:junit:4.13.2")
+// testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:<bản mới nhất>")
+@OptIn(ExperimentalCoroutinesApi::class)
+class WallpaperViewModelTest {
+    @Before fun setUp() { Dispatchers.setMain(UnconfinedTestDispatcher()) }   // viewModelScope dùng Main
+    @After fun tearDown() { Dispatchers.resetMain() }
+
+    @Test fun `kéo để tải thì ảnh mới nằm trên đầu`() = runTest {
+        val vm = WallpaperViewModel(FakeWallpaperRepository())   //! tiêm bản fake
+        vm.loadMore()                                            // trang 2
+        val ids = vm.uiState.value.items.map { it.image.id }
+        assertEquals(listOf(201, 202, 101, 102), ids)
+    }
+
+    @Test fun `mất mạng thì hiện thông báo lỗi`() = runTest {
+        val repo = FakeWallpaperRepository().apply { shouldFail = true }
+        val vm = WallpaperViewModel(repo)
+        assertNotNull(vm.uiState.value.message)
+    }
+}
+</script>
+<p>Với Hilt, khi viết <b>instrumented test</b> bạn có thể thay cả một module:</p>
+<script type="text/plain" class="src" data-lang="kotlin" data-title="androidTest/FakeRepositoryModule.kt">
+@Module
+@TestInstallIn(components = [SingletonComponent::class], replaces = [RepositoryModule::class])
+abstract class FakeRepositoryModule {
+    @Binds abstract fun bind(fake: FakeWallpaperRepository): WallpaperRepository
+}
+// Test class: @HiltAndroidTest + @get:Rule val hilt = HiltAndroidRule(this)
+// Cần custom test runner dùng HiltTestApplication.
+</script>
+
+<h2 class="sec" id="a8"><span class="no">A8</span>Lỗi thường gặp với DI và cách sửa</h2>
+<div class="tbl"><table>
+<tr><th>Thông báo / triệu chứng</th><th>Nguyên nhân</th><th>Cách sửa</th></tr>
+<tr><td><code>[Dagger/MissingBinding] WallpaperRepository cannot be provided without an @Provides-annotated method.</code> (lỗi lúc build)</td><td>Có interface nhưng chưa <code>@Binds</code>, hoặc implementation thiếu <code>@Inject constructor</code></td><td>Thêm <code>RepositoryModule</code> với <code>@Binds</code></td></tr>
+<tr><td><code>Hilt Activity must be attached to an @HiltAndroidApp Application</code> (crash)</td><td>Quên <code>@HiltAndroidApp</code> hoặc quên <code>android:name=".WallpaperApp"</code> trong Manifest</td><td>Thêm cả hai</td></tr>
+<tr><td><code>Cannot create an instance of class WallpaperViewModel</code></td><td>Dùng <code>viewModel()</code> thay cho <code>hiltViewModel()</code>, hoặc Activity thiếu <code>@AndroidEntryPoint</code></td><td>Dùng <code>hiltViewModel()</code> và đánh dấu Activity</td></tr>
+<tr><td><code>lateinit property repo has not been initialized</code></td><td>Field injection được dùng trước <code>super.onCreate()</code></td><td>Hilt tiêm trong <code>super.onCreate()</code>, chỉ dùng field sau dòng đó</td></tr>
+<tr><td><code>[Dagger/DependencyCycle]</code></td><td>A cần B, B lại cần A</td><td>Tách class thứ ba, hoặc dùng <code>Provider&lt;T&gt;</code> / <code>Lazy&lt;T&gt;</code></td></tr>
+<tr><td>Memory leak (LeakCanary báo)</td><td>Giữ <code>Activity</code>/<code>View</code> trong đối tượng <code>@Singleton</code></td><td>Chỉ dùng <code>@ApplicationContext</code> trong Singleton</td></tr>
+<tr><td>Build lỗi “kapt is not compatible with built-in Kotlin” (AGP 9)</td><td>Còn dùng <code>kapt(...)</code></td><td>Chuyển sang <code>ksp(...)</code></td></tr>
+<tr><td>Koin: <code>NoDefinitionFoundException</code> (crash)</td><td>Quên khai báo trong <code>module { }</code> hoặc quên đưa module vào <code>modules(...)</code></td><td>Viết test gọi <code>appModule.verify()</code></td></tr>
+</table></div>
+
+<div class="quiz" id="qa" data-part="A">
+  <div class="quiz-h"><span>🧠 Tự kiểm tra phần A</span><span class="score">0 / 0</span></div>
+  <div class="mcq" data-answer="b"><p class="q">1. Trong Android, kiểu tiêm nào nên ưu tiên cho ViewModel và Repository?</p>
+    <button class="opt" data-k="a">Field injection với <code>@Inject lateinit var</code></button>
+    <button class="opt" data-k="b">Constructor injection</button>
+    <button class="opt" data-k="c">Gọi <code>ServiceLocator.get()</code> trong <code>init</code></button>
+    <div class="exp">Constructor injection làm phụ thuộc lộ rõ, dùng được <code>val</code> bất biến, và khi test chỉ cần <code>WallpaperViewModel(FakeRepo())</code>. Field injection chỉ dành cho class do Android tự tạo như Activity, Fragment, Service.</div></div>
+  <div class="mcq" data-answer="c"><p class="q">2. Bạn có <code>interface WallpaperRepository</code> và class <code>PixabayWallpaperRepository @Inject constructor(...)</code>. Cần thêm gì để Hilt biết dùng class này?</p>
+    <button class="opt" data-k="a">Không cần gì, Hilt tự tìm</button>
+    <button class="opt" data-k="b">Thêm <code>@Singleton</code> vào interface</button>
+    <button class="opt" data-k="c">Một module với <code>@Binds abstract fun bind(impl: PixabayWallpaperRepository): WallpaperRepository</code></button>
+    <div class="exp">Hilt không tự đoán implementation của một interface, vì có thể có nhiều implementation. <code>@Binds</code> chỉ định implementation nào được dùng.</div></div>
+  <div class="mcq" data-answer="a"><p class="q">3. Vì sao Hilt báo lỗi lúc <b>build</b> còn Koin thường chỉ báo lỗi lúc <b>chạy</b>?</p>
+    <button class="opt" data-k="a">Hilt dựng đồ thị bằng code sinh ra lúc biên dịch (KSP), Koin tra cứu đồ thị lúc runtime</button>
+    <button class="opt" data-k="b">Koin viết bằng Java</button>
+    <button class="opt" data-k="c">Hilt dùng reflection</button>
+    <div class="exp">Dagger/Hilt sinh toàn bộ factory lúc biên dịch (giống Room sinh <code>_Impl</code>), nên thiếu binding là không biên dịch được. Koin đăng ký lambda trong DSL và chỉ tìm khi có lời gọi <code>get()</code>.</div></div>
+  <div class="mcq" data-answer="b"><p class="q">4. Retrofit nên có scope nào?</p>
+    <button class="opt" data-k="a"><code>@ActivityScoped</code>, mỗi màn hình một bản</button>
+    <button class="opt" data-k="b"><code>@Singleton</code> trong <code>SingletonComponent</code></button>
+    <button class="opt" data-k="c">Không scope, mỗi lần dùng tạo mới</button>
+    <div class="exp">Retrofit/OkHttp tạo tốn kém và giữ connection pool, nên dùng chung một bản cho cả app. Đây cũng là lý do bài Midterm dùng <code>object RetrofitClient</code> + <code>by lazy</code>.</div></div>
+  <div class="mcq" data-answer="c"><p class="q">5. Đoạn nào gây memory leak?</p>
+    <button class="opt" data-k="a"><code>@Singleton class Prefs @Inject constructor(@ApplicationContext c: Context)</code></button>
+    <button class="opt" data-k="b"><code>@ActivityScoped class Nav @Inject constructor(@ActivityContext c: Context)</code></button>
+    <button class="opt" data-k="c"><code>@Singleton class Toaster @Inject constructor(private val activity: MainActivity)</code></button>
+    <div class="exp">Singleton sống lâu hơn Activity. Nếu nó giữ Activity thì Activity đó không được giải phóng sau khi xoay màn hình hay đóng màn hình, gây rò bộ nhớ.</div></div>
+</div>
+</div><!-- /part A -->
+<!-- ======================= PART B ======================= -->
+<div class="part pB" id="partB">
+<div class="banner" data-glyph="RE">
+  <div class="num">PHẦN B</div>
+  <h2>Reverse Engineering Android</h2>
+  <p>Dịch ngược là đi từ file APK đã build trở về code và tài nguyên mà con người đọc được. Lập trình viên cần biết kỹ năng này để hiểu người khác có thể thấy gì trong app của mình, để debug bản release, để kiểm tra thư viện bên thứ ba, và để bảo vệ app tốt hơn.</p>
+</div>
+
+<h2 class="sec" id="b0"><span class="no">B0</span>Đạo đức và pháp lý: đọc trước khi làm</h2>
+<div class="callout bad"><b>Chỉ thực hành trên:</b>
+<p>① App <b>do chính bạn viết</b> (Wallpaper App, Student App, app mẫu ở phần C). ② App <b>được làm ra để luyện tập</b>: OWASP MAS Crackmes (UnCrackable L1–L4), DIVA, InsecureBankv2, AndroGoat. ③ App mà bạn có <b>văn bản cho phép</b> kiểm thử (pentest có hợp đồng, chương trình bug bounty).</p>
+<p>Dịch ngược, sửa hoặc phát hành lại app của người khác có thể vi phạm điều khoản sử dụng, luật sở hữu trí tuệ và luật an ninh mạng. Các kỹ thuật trong trang này nhằm hiểu và <b>phòng thủ</b>.</p></div>
+
+<h2 class="sec" id="b1"><span class="no">B1</span>Từ code Kotlin đến APK, rồi đến ART</h2>
+<p>Muốn dịch ngược thì phải hiểu quá trình build theo chiều xuôi. Slide A03 có nhắc tới <b>ART (Android Runtime)</b>. Bấm từng bước để xem chi tiết:</p>
+<div class="widget" style="--pc:var(--b)">
+  <div class="w-title">Pipeline build và chạy một app Android</div>
+  <div class="pipe" id="pipe">
+    <button data-k="src">.kt / .xml</button><span>→</span>
+    <button data-k="kotlinc">kotlinc + KSP</button><span>→</span>
+    <button data-k="d8">D8 / R8</button><span>→</span>
+    <button data-k="aapt">AAPT2</button><span>→</span>
+    <button data-k="pkg">APK / AAB</button><span>→</span>
+    <button data-k="sign">apksigner</button><span>→</span>
+    <button data-k="art">ART trên máy</button>
+  </div>
+  <div class="pipe-info" id="pipeInfo">Bấm một bước.</div>
+</div>
+<div class="callout"><b>Ý chính</b>APK chứa <b>bytecode DEX</b> và <b>tài nguyên đã biên dịch</b>. Bytecode giữ lại khá nhiều thông tin (tên class, tên hàm, chuỗi, kiểu dữ liệu), nên dịch ngược DEX ra Java hoặc Kotlin dễ hơn nhiều so với dịch ngược mã máy C/C++. Đó là lý do Android cần R8 (phần B6).</div>
+
+<h2 class="sec" id="b2"><span class="no">B2</span>Giải phẫu một file APK</h2>
+<p>APK thực chất là file <b>ZIP</b>. Đổi đuôi thành <code>.zip</code> là mở được, hoặc chạy <code>unzip -l app-debug.apk</code>. Bấm vào từng mục:</p>
+<div class="widget" style="--pc:var(--b)">
+  <div class="w-title">Cấu trúc app-release.apk của Wallpaper App</div>
+  <div class="apk">
+    <div class="apk-tree" id="apkTree">
+      <div data-k="manifest">📄 AndroidManifest.xml</div>
+      <div data-k="dex">⚙️ classes.dex</div>
+      <div data-k="dex2">⚙️ classes2.dex</div>
+      <div data-k="arsc">🗂️ resources.arsc</div>
+      <div data-k="res">📁 res/</div>
+      <div class="ind1" data-k="reslayout">📄 layout/…  drawable/…</div>
+      <div data-k="assets">📁 assets/</div>
+      <div data-k="lib">📁 lib/</div>
+      <div class="ind1" data-k="libabi">📁 arm64-v8a/  x86_64/ → *.so</div>
+      <div data-k="meta">📁 META-INF/</div>
+      <div data-k="kotlin">📁 kotlin/</div>
+      <div data-k="sigblock">🔏 (APK Signing Block)</div>
+    </div>
+    <div class="apk-info" id="apkInfo">Bấm một mục bên trái.</div>
+  </div>
+</div>
+
+<h2 class="sec" id="b3"><span class="no">B3</span>Bộ công cụ</h2>
+<p>Có hai nhóm kỹ thuật: <b>phân tích tĩnh</b> (đọc file mà không chạy app) và <b>phân tích động</b> (quan sát hoặc can thiệp khi app đang chạy).</p>
+<div class="tbl"><table>
+<tr><th>Công cụ</th><th>Loại</th><th>Dùng để</th><th>Lệnh mẫu</th></tr>
+<tr><td><b>APK Analyzer</b> (Android Studio)</td><td>tĩnh</td><td>Xem kích thước, DEX, Manifest, so sánh hai APK. Có sẵn trong IDE, nên dùng đầu tiên</td><td><i>Build ▸ Analyze APK…</i></td></tr>
+<tr><td><b>jadx / jadx-gui</b> (1.5.x)</td><td>tĩnh</td><td>Dịch DEX ra <b>Java</b> dễ đọc; tìm kiếm chuỗi, class; xem Manifest và resource; đổi tên biến khi đọc</td><td><code>jadx -d out app.apk</code></td></tr>
+<tr><td><b>apktool</b> (3.0.x)</td><td>tĩnh / sửa</td><td>Giải mã resource và Manifest, chuyển DEX thành <b>smali</b>, rồi <b>đóng gói lại</b> sau khi sửa</td><td><code>apktool d app.apk</code> / <code>apktool b dir</code></td></tr>
+<tr><td><b>baksmali / smali</b></td><td>tĩnh</td><td>DEX ⇄ smali (apktool dùng bên trong)</td><td>—</td></tr>
+<tr><td><b>aapt2</b> (build-tools)</td><td>tĩnh</td><td>Xem nhanh package, quyền, SDK</td><td><code>aapt2 dump badging app.apk</code></td></tr>
+<tr><td><b>zipalign, apksigner</b></td><td>đóng gói</td><td>Căn lề và ký APK, bắt buộc trước khi cài</td><td><code>apksigner verify --print-certs</code></td></tr>
+<tr><td><b>adb</b></td><td>động</td><td>Cài app, xem Logcat, lấy APK từ máy, xem dữ liệu app <i>debuggable</i></td><td><code>adb shell pm path &lt;pkg&gt;</code></td></tr>
+<tr><td><b>Frida</b> (17.x) + <b>objection</b></td><td>động</td><td><b>Hook</b> hàm lúc runtime: xem tham số, đổi giá trị trả về</td><td><code>frida -U -f &lt;pkg&gt; -l hook.js</code></td></tr>
+<tr><td><b>HTTP Toolkit / mitmproxy / Burp</b></td><td>động</td><td>Chặn và xem request mạng (cần cài CA và cấu hình Network Security Config cho bản debug)</td><td>—</td></tr>
+<tr><td><b>MobSF</b></td><td>tĩnh + động</td><td>Quét tự động, xuất báo cáo theo OWASP</td><td>Docker</td></tr>
+<tr><td><b>Ghidra</b></td><td>tĩnh</td><td>Dịch ngược thư viện native <code>.so</code> (C/C++/NDK)</td><td>—</td></tr>
+</table></div>
+
+<h2 class="sec" id="b4"><span class="no">B4</span>Đọc Smali cơ bản</h2>
+<p><b>Smali</b> là dạng chữ của bytecode DEX, có thể hiểu như “assembly của Android”. jadx cho bạn Java dễ đọc nhưng không sửa rồi build lại được. Muốn <b>sửa</b> app thì phải sửa smali bằng apktool. Rê chuột lên một dòng Kotlin để thấy các dòng smali tương ứng:</p>
+<div class="widget" style="--pc:var(--b)">
+<div class="w-title">Kotlin ⇄ Smali (hàm <code>isPremium()</code> của app mẫu ở Lab 5)</div>
+<div class="map2">
+<div><div class="cap">Kotlin</div><pre id="mapK"><span data-g="0">class LicenseChecker(private val prefs: SharedPreferences) {</span><span data-g="1">    fun isPremium(): Boolean {</span><span data-g="2">        val code = prefs.getString("code", "") ?: ""</span><span data-g="3">        return code == "MAD-2026"</span><span data-g="4">    }</span><span data-g="0">}</span></pre></div>
+<div><div class="cap">Smali (minh hoạ, gần với output thật của baksmali)</div><pre id="mapS"><span data-g="1">.method public final isPremium()Z</span><span data-g="1">    .registers 4</span><span data-g="2">    iget-object v0, p0, Lcom/example/secretnote/LicenseChecker;-&gt;prefs:Landroid/content/SharedPreferences;</span><span data-g="2">    const-string v1, "code"</span><span data-g="2">    const-string v2, ""</span><span data-g="2">    invoke-interface {v0, v1, v2}, Landroid/content/SharedPreferences;-&gt;getString(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;</span><span data-g="2">    move-result-object v0</span><span data-g="2">    if-nez v0, :cond_0</span><span data-g="2">    move-object v0, v2</span><span data-g="2">    :cond_0</span><span data-g="3">    const-string v1, "MAD-2026"</span><span data-g="3">    invoke-static {v0, v1}, Lkotlin/jvm/internal/Intrinsics;-&gt;areEqual(Ljava/lang/Object;Ljava/lang/Object;)Z</span><span data-g="3">    move-result v0</span><span data-g="3">    return v0</span><span data-g="4">.end method</span></pre></div>
+</div>
+</div>
+<div class="tbl"><table>
+<tr><th>Ký hiệu</th><th>Nghĩa</th></tr>
+<tr><td><code>v0, v1…</code> / <code>p0, p1…</code></td><td>Thanh ghi cục bộ / tham số. Với hàm thường, <code>p0</code> là <code>this</code></td></tr>
+<tr><td><code>Z</code> <code>I</code> <code>J</code> <code>V</code> <code>Ljava/lang/String;</code></td><td>Kiểu dữ liệu: boolean, int, long, void, object (bắt đầu bằng <code>L</code>, kết thúc bằng <code>;</code>)</td></tr>
+<tr><td><code>invoke-virtual / -static / -interface</code></td><td>Gọi hàm thường / hàm static / hàm của interface</td></tr>
+<tr><td><code>move-result</code></td><td>Lấy giá trị trả về của lời gọi ngay trước đó</td></tr>
+<tr><td><code>if-eqz / if-nez v0, :label</code></td><td>Nhảy tới nhãn nếu <code>v0 == 0</code> / <code>!= 0</code> (với object nghĩa là null / khác null)</td></tr>
+<tr><td><code>const/4 v0, 0x1</code></td><td>Gán hằng 1 (true) vào <code>v0</code></td></tr>
+</table></div>
+<div class="callout warn"><b>Bạn thấy gì?</b>Chuỗi <code>"MAD-2026"</code> nằm nguyên trong DEX, và chỉ cần thay thân hàm bằng <code>const/4 v0, 0x1</code> + <code>return v0</code> là <code>isPremium()</code> luôn trả về <code>true</code>. Bài học: <b>không đặt bí mật hay quyết định quan trọng hoàn toàn ở phía client</b>. Lab 5 sẽ làm đúng việc này trên app của chính bạn.</div>
+
+<h2 class="sec" id="b5"><span class="no">B5</span>Người khác thấy gì trong app của bạn?</h2>
+<p>Mở bản release của Wallpaper App (theo hướng dẫn Midterm) bằng jadx-gui, dùng <i>Navigation ▸ Text search</i>, bạn sẽ tìm được:</p>
+<div class="tbl"><table>
+<tr><th>Thứ bị lộ</th><th>Nằm ở đâu</th><th>Mức nguy hiểm</th><th>Ghi chú</th></tr>
+<tr><td><b>API key Pixabay</b> (<code>BuildConfig.PIXABAY_KEY</code>)</td><td>Chuỗi hằng trong DEX. Trình biên dịch <b>chép giá trị hằng vào mọi chỗ dùng</b>, nên R8 xoá class <code>BuildConfig</code> thì chuỗi vẫn còn</td><td>🔴 cao</td><td><code>local.properties</code> chỉ giúp key không bị đưa lên <b>GitHub</b>. Nó không giữ được key bên ngoài <b>APK</b>. README của Secrets Gradle Plugin cũng nói rõ key vẫn lấy lại được bằng cách dịch ngược</td></tr>
+<tr><td>Cấu hình Firebase (<code>google_api_key</code>, <code>firebase_database_url</code>, <code>project_id</code>)</td><td><code>res/values/strings.xml</code>, do plugin google-services sinh ra</td><td>🟡 thiết kế vốn công khai</td><td>Key Firebase không phải bí mật. Dữ liệu chỉ an toàn khi <b>Security Rules</b> viết đúng (bài A15.3) và có App Check</td></tr>
+<tr><td>Endpoint, tên bảng, câu SQL của Room</td><td>DEX (code <code>_Impl</code> do Room sinh)</td><td>🟢 thấp</td><td>Giúp người khác hiểu nhanh cấu trúc dữ liệu của app</td></tr>
+<tr><td>Log debug (<code>Log.d("PIXABAY", …)</code>)</td><td>DEX + Logcat</td><td>🟡</td><td><code>HttpLoggingInterceptor.Level.BODY</code> để nguyên trong release sẽ in cả token</td></tr>
+<tr><td>Logic kiểm tra phía client (<code>isPremium</code>, giới hạn lượt tải)</td><td>DEX</td><td>🔴 nếu liên quan đến tiền</td><td>Sửa smali hoặc hook bằng Frida là vượt qua được (Lab 5, 6)</td></tr>
+<tr><td>Component <code>exported="true"</code></td><td>AndroidManifest.xml</td><td>🟡</td><td>App khác gọi được Activity hoặc Service đó, xem bài A16 Services</td></tr>
+<tr><td>Class do Hilt/Room sinh ra</td><td><code>Hilt_MainActivity</code>, <code>DaggerWallpaperApp_HiltComponents_SingletonC</code>, <code>AppDatabase_Impl</code></td><td>ℹ️</td><td>Bằng chứng rằng Hilt và Room là <b>code sinh lúc build</b>, không dùng reflection</td></tr>
+</table></div>
+
+<h2 class="sec" id="b6"><span class="no">B6</span>R8: thu gọn, tối ưu và làm rối code</h2>
+<p>Khi bật <code>isMinifyEnabled = true</code> cho bản release, <b>R8</b> làm bốn việc: <b>shrinking</b> (xoá code không dùng), <b>optimization</b> (inline, gộp class), <b>obfuscation</b> (đổi tên thành <code>a</code>, <code>b</code>, <code>c</code>…) và (với <code>isShrinkResources</code>) xoá resource không dùng. Từ AGP 8, R8 mặc định chạy ở <b>full mode</b>, tức là tối ưu mạnh hơn và cũng dễ làm hỏng code dùng reflection hơn.</p>
+<div class="widget r8" style="--pc:var(--b)">
+  <div class="w-title">jadx nhìn thấy gì: trước và sau R8</div>
+  <div class="seg" id="r8seg"><button data-v="0" class="on">Debug (không R8)</button><button data-v="1">Release (R8 bật)</button></div>
+  <div class="pane on" data-p="0">
+<script type="text/plain" class="src" data-lang="java" data-title="jadx — com.example.wallpaperapp.data.PixabayWallpaperRepository">
+public final class PixabayWallpaperRepository implements WallpaperRepository {
+    private final PixabayApi api;
+    private final String apiKey;
+
+    @Inject
+    public PixabayWallpaperRepository(PixabayApi api, @PixabayKey String apiKey) {
+        Intrinsics.checkNotNullParameter(api, "api");
+        Intrinsics.checkNotNullParameter(apiKey, "apiKey");
+        this.api = api;
+        this.apiKey = apiKey;
+    }
+
+    @Override
+    public Object getImages(int page, String query, Continuation<? super PixabayResponse> continuation) {
+        return PixabayApi.DefaultImpls.getImages$default(this.api, this.apiKey, page, 0, query, null, false, continuation, 56, null);
+    }
+}
+// NetworkModule.java — hằng BuildConfig.PIXABAY_KEY đã được chép thẳng vào đây
+public final String provideKey() { return "48xxxxxx-7c1e9f0b2a5d3e6f8a1b2c3d4"; }   // ⚠ key nằm đây
+</script>
+  </div>
+  <div class="pane" data-p="1">
+<script type="text/plain" class="src" data-lang="java" data-title="jadx — sau R8 (tên đã bị đổi)">
+public final class c implements b {
+    public final a a;
+    public final String b;
+
+    public c(a aVar, String str) {
+        this.a = aVar;
+        this.b = str;
+    }
+
+    @Override
+    public final Object a(int i, String str, g.c cVar) {
+        return this.a.a(this.b, i, 20, str, "photo", true, cVar);
+    }
+}
+// Hàm provideKey đã bị inline, nhưng chuỗi thì không đổi:
+//   const-string v1, "48xxxxxx-7c1e9f0b2a5d3e6f8a1b2c3d4"     ⚠ R8 KHÔNG mã hoá chuỗi
+// Annotation Retrofit (@GET("api/"), @Query("key")) phải được giữ lại để Retrofit chạy,
+// nên endpoint vẫn đọc được.
+</script>
+  </div>
+</div>
+<div class="grid2">
+  <div class="card good"><h4>✅ R8 làm được</h4>APK nhỏ hơn (thường giảm rõ rệt), chạy nhanh hơn, và người đọc mất nhiều thời gian hơn để hiểu logic.</div>
+  <div class="card bad"><h4>❌ R8 không làm được</h4>Không mã hoá chuỗi, không giấu được API key, không ngăn sửa smali, không ngăn hook bằng Frida. <b>Obfuscation không phải là cơ chế bảo mật.</b></div>
+</div>
+
+<h3>Ba lỗi kinh điển khi bật R8 (và cách sửa)</h3>
+<div class="tbl"><table>
+<tr><th>Triệu chứng ở bản release</th><th>Nguyên nhân</th><th>Cách sửa</th></tr>
+<tr><td>Danh sách ảnh <b>trống</b>, các field trong model đều <code>null</code> hoặc 0, không crash</td><td>Gson đọc JSON bằng <b>tên field</b> qua reflection. R8 đổi <code>webformatURL</code> thành <code>a</code> nên không khớp với JSON</td><td>Gắn <code>@SerializedName("webformatURL")</code> cho mọi field và thêm keep rule cho model (xem Lab 4). Gson ≥ 2.11 đã kèm sẵn rule cho chính thư viện</td></tr>
+<tr><td>Crash <code>ClassCastException</code> hoặc <code>IllegalArgumentException</code> trong Retrofit với hàm <code>suspend</code></td><td>Full mode xoá thông tin generic <code>Signature</code></td><td>Dùng Retrofit ≥ 2.9 (từ bản này có kèm consumer rules; khoá học dùng 2.11). Không viết rule <code>-keep class retrofit2.** { *; }</code> vì làm mất tác dụng shrink</td></tr>
+<tr><td>Stack trace kiểu <code>at c.a(Unknown Source:12)</code>, không đọc được</td><td>Tên class đã bị đổi</td><td>Dùng <code>mapping.txt</code> + <code>retrace</code>. Tải mapping lên Play Console để Play tự giải mã crash report</td></tr>
+</table></div>
+
+<h2 class="sec" id="b7"><span class="no">B7</span>Phòng thủ nhiều lớp</h2>
+<p>Không có biện pháp nào chặn được 100% việc dịch ngược, vì máy của người dùng là <b>môi trường bạn không kiểm soát được</b>. Mục tiêu là đưa bí mật ra khỏi APK, kiểm tra quan trọng ở server, và làm việc tấn công tốn nhiều công sức hơn. OWASP <b>MASVS 2.1</b> chia yêu cầu bảo mật mobile thành 8 nhóm. Phần này liên quan nhiều nhất tới nhóm <b>MASVS-RESILIENCE</b> (chống dịch ngược và chỉnh sửa), cùng với STORAGE, NETWORK, PLATFORM và CODE.</p>
+<div class="tbl"><table>
+<tr><th>Lớp</th><th>Biện pháp</th><th>Chống được</th><th>MASVS</th></tr>
+<tr><td>1 · Kiến trúc</td><td><b>Bí mật để ở server.</b> App gọi backend proxy của bạn (Cloud Functions, Cloudflare Worker), proxy gắn key rồi gọi Pixabay. Kiểm tra quyền premium ở server</td><td>lộ key, sửa logic client</td><td>AUTH, CODE</td></tr>
+<tr><td>2 · Build</td><td>R8 (<code>isMinifyEnabled</code>, <code>isShrinkResources</code>), bỏ log debug, <code>debuggable=false</code> (mặc định của release)</td><td>đọc code nhanh, lộ log</td><td>RESILIENCE-3, CODE</td></tr>
+<tr><td>3 · Mạng</td><td>HTTPS bắt buộc (cleartext bị tắt mặc định từ API 28), <b>certificate pinning</b> qua Network Security Config hoặc OkHttp <code>CertificatePinner</code></td><td>MITM, sửa response</td><td>NETWORK</td></tr>
+<tr><td>4 · Backend</td><td><b>Firebase Security Rules</b> theo <code>auth.uid</code>, <b>App Check</b> hoặc <b>Play Integrity API</b> (xác minh ở server: <code>appRecognitionVerdict = PLAY_RECOGNIZED</code>, <code>deviceRecognitionVerdict</code>)</td><td>bot, app đã bị sửa gọi API của bạn</td><td>RESILIENCE-1, AUTH</td></tr>
+<tr><td>5 · Runtime</td><td>Kiểm tra chữ ký app, phát hiện debugger, root hoặc Frida. Chỉ làm chậm kẻ tấn công vì chính các kiểm tra này cũng có thể bị hook</td><td>sửa APK, hook</td><td>RESILIENCE-2, -4</td></tr>
+<tr><td>6 · Lưu trữ</td><td>Không lưu token hay mật khẩu dạng rõ trong SharedPreferences. Dùng <b>Android Keystore</b>. Lưu ý <code>androidx.security:security-crypto</code> (EncryptedSharedPreferences) <b>đã bị deprecate</b>, dùng Keystore kết hợp DataStore hoặc Tink</td><td>đọc dữ liệu trên máy đã root</td><td>STORAGE, CRYPTO</td></tr>
+<tr><td>7 · Manifest</td><td><code>android:exported="false"</code> cho component nội bộ, kiểm soát <code>allowBackup</code> / <code>dataExtractionRules</code>, chỉ xin quyền thật sự cần (như slide A03 đã nhắc)</td><td>app khác gọi Service hoặc Activity</td><td>PLATFORM</td></tr>
+</table></div>
+<script type="text/plain" class="src" data-lang="json" data-title="Realtime DB Rules — sai và đúng (bài A15.3)">
+// ❌ Ai có URL (lấy được từ APK) cũng đọc và ghi được toàn bộ
+{ "rules": { ".read": true, ".write": true } }
+
+// ✅ Mỗi user chỉ đọc và ghi được nhánh của chính mình
+{ "rules": { "users": { "$uid": {
+    ".read":  "auth != null && auth.uid === $uid",
+    ".write": "auth != null && auth.uid === $uid"
+} } } }
+</script>
+<div class="callout"><b>Thay đổi năm 2026: Android Developer Verification</b>Từ 09/2026 (bắt đầu ở Brazil, Indonesia, Singapore, Thái Lan, mở rộng toàn cầu từ 2027), app cài trên thiết bị Android được chứng nhận phải đến từ developer đã xác minh danh tính. App bị sửa rồi ký lại bằng key lạ sẽ khó phát tán hơn. Với lập trình viên, <b><code>adb install</code> vẫn dùng được</b> để cài app đang phát triển hoặc đã chỉnh sửa trên máy của chính mình, nên các lab trong phần C không bị ảnh hưởng. Sinh viên có thể dùng loại tài khoản “limited distribution” miễn phí (tối đa khoảng 20 thiết bị).</div>
+
+<div class="quiz" id="qb" data-part="B">
+  <div class="quiz-h"><span>🧠 Tự kiểm tra phần B</span><span class="score">0 / 0</span></div>
+  <div class="mcq" data-answer="c"><p class="q">1. Bạn để API key trong <code>local.properties</code> rồi đọc qua <code>BuildConfig</code> như hướng dẫn Midterm. Nhận định nào đúng?</p>
+    <button class="opt" data-k="a">Key an toàn tuyệt đối vì không có trong source code</button>
+    <button class="opt" data-k="b">Bật R8 là key bị mã hoá</button>
+    <button class="opt" data-k="c">Key không bị đưa lên GitHub, nhưng vẫn nằm nguyên trong APK và đọc được bằng jadx</button>
+    <div class="exp"><code>buildConfigField</code> sinh ra một hằng chuỗi. Trình biên dịch chép giá trị này vào DEX, và R8 chỉ đổi tên chứ không mã hoá chuỗi. Muốn giấu thật thì phải đưa key lên server (Lab 7).</div></div>
+  <div class="mcq" data-answer="b"><p class="q">2. Muốn sửa logic của app rồi build lại thành APK, bạn làm việc trên định dạng nào?</p>
+    <button class="opt" data-k="a">Java do jadx xuất ra</button>
+    <button class="opt" data-k="b">Smali do apktool xuất ra</button>
+    <button class="opt" data-k="c">File <code>.class</code></button>
+    <div class="exp">Java của jadx chỉ để đọc, thường không biên dịch lại được. apktool chuyển DEX thành smali và đóng gói ngược smali thành DEX một cách chính xác.</div></div>
+  <div class="mcq" data-answer="a"><p class="q">3. Sau khi bật R8, danh sách ảnh trống nhưng app không crash. Nguyên nhân khả dĩ nhất?</p>
+    <button class="opt" data-k="a">Gson không khớp được field vì tên field đã bị đổi</button>
+    <button class="opt" data-k="b">Pixabay chặn bản release</button>
+    <button class="opt" data-k="c">R8 xoá quyền INTERNET</button>
+    <div class="exp">Gson dùng reflection theo tên field. Cách sửa: <code>@SerializedName</code> kèm keep rule cho package model.</div></div>
+  <div class="mcq" data-answer="c"><p class="q">4. Sửa app, ký lại bằng key debug của bạn, rồi <code>adb install -r</code> đè lên bản đang cài (ký bằng key release). Kết quả?</p>
+    <button class="opt" data-k="a">Cài đè thành công, dữ liệu giữ nguyên</button>
+    <button class="opt" data-k="b">Android tự ký lại bằng key gốc</button>
+    <button class="opt" data-k="c"><code>INSTALL_FAILED_UPDATE_INCOMPATIBLE</code>: chữ ký khác, phải gỡ bản cũ trước</button>
+    <div class="exp">Android chỉ cho cập nhật app khi chữ ký trùng với bản đã cài. Nhờ vậy, một bản bị sửa không thể âm thầm thay thế app thật và đọc dữ liệu của nó.</div></div>
+  <div class="mcq" data-answer="b"><p class="q">5. Cách nào thực sự ngăn người dùng tự mở khoá tính năng premium?</p>
+    <button class="opt" data-k="a">Obfuscate thật mạnh hàm <code>isPremium()</code></button>
+    <button class="opt" data-k="b">Server xác minh giao dịch hoặc quyền, và chỉ server trả về nội dung premium</button>
+    <button class="opt" data-k="c">Kiểm tra root ở client</button>
+    <div class="exp">Mọi thứ chạy trên máy người dùng đều có thể bị sửa. Biện pháp ở client chỉ làm chậm kẻ tấn công. Quyết định quan trọng phải nằm ở server.</div></div>
+</div>
+</div><!-- /part B -->
+<!-- ======================= PART C ======================= -->
+<div class="part pC" id="partC">
+<div class="banner" data-glyph="LAB">
+  <div class="num">PHẦN C</div>
+  <h2>Practical: 7 bài lab</h2>
+  <p>Lab 1–2 refactor Wallpaper App (Midterm) sang DI. Lab 3–6 mổ xẻ và tấn công <b>chính app của bạn</b>. Lab 7 dùng DI để vá lỗ hổng tìm được ở Lab 3. Mỗi bước đều có phần “Kiểm tra”, và tiến độ checklist được lưu trong trình duyệt.</p>
+</div>
+
+<div class="prog" id="labProg"><span>Tiến độ lab</span><div class="bar"><b></b></div><span class="txt">0/0</span></div>
+
+<h2 class="sec" id="c0"><span class="no">C0</span>Chuẩn bị môi trường</h2>
+<div class="tbl"><table>
+<tr><th>Thứ cần có</th><th>Cách cài (Linux/macOS/Windows)</th><th>Kiểm tra</th></tr>
+<tr><td>Android Studio + SDK build-tools + platform-tools</td><td>SDK Manager</td><td><code>adb version</code></td></tr>
+<tr><td>JDK 17+</td><td>đi kèm Android Studio (JBR)</td><td><code>java -version</code></td></tr>
+<tr><td>jadx (1.5.x)</td><td>Tải release trên GitHub <code>skylot/jadx</code>, hoặc <code>brew install jadx</code> / <code>pacman -S jadx</code> / <code>scoop install jadx</code></td><td><code>jadx --version</code></td></tr>
+<tr><td>apktool (3.0.x)</td><td>Làm theo apktool.org/docs/install (cần JDK)</td><td><code>apktool -version</code></td></tr>
+<tr><td>Python 3 + Frida tools (Lab 6)</td><td><code>pipx install frida-tools</code></td><td><code>frida --version</code></td></tr>
+<tr><td>Emulator (Lab 6)</td><td>AVD với system image <b>Google APIs</b> (không chọn bản “Google Play”) x86_64, để <code>adb root</code> được</td><td><code>adb root</code> → “restarting adbd as root”</td></tr>
+</table></div>
+<script type="text/plain" class="src" data-lang="bash" data-title="Thêm build-tools vào PATH (đổi số phiên bản cho khớp với máy bạn)">
+# Linux/macOS (~/.bashrc hoặc ~/.zshrc)
+export ANDROID_HOME="$HOME/Android/Sdk"            # macOS: $HOME/Library/Android/sdk
+export PATH="$PATH:$ANDROID_HOME/platform-tools:$ANDROID_HOME/build-tools/36.0.0:$ANDROID_HOME/cmdline-tools/latest/bin"
+which zipalign apksigner aapt2 adb retrace
+</script>
+
+<!-- ---------- LAB 1 ---------- -->
+<div class="lab" id="lab1">
+  <div class="lab-h"><div class="lno">LAB 1 · DI</div><h3>Manual DI cho Wallpaper App và unit test không cần mạng</h3>
+  <div class="lab-meta"><span>⏱ 60–90 phút</span><span>Dựa trên: Midterm B4–B5, A05.a MVVM</span><span>Mức: cơ bản</span></div></div>
+  <div class="lab-b">
+  <p><b>Mục tiêu:</b> <code>WallpaperViewModel</code> không còn gọi trực tiếp <code>RetrofitClient</code>. Chạy được 2 unit test với <code>FakeWallpaperRepository</code>.</p>
+  <div class="step"><div class="n">1</div><div><p>Tạo <code>data/WallpaperRepository.kt</code> gồm interface và <code>PixabayWallpaperRepository</code>, theo code ở mục <a href="#a3">A3</a>.</p></div></div>
+  <div class="step"><div class="n">2</div><div><p>Tạo <code>di/AppContainer.kt</code> và <code>WallpaperApp</code>. Khai báo <code>android:name=".WallpaperApp"</code> trong Manifest.</p></div></div>
+  <div class="step"><div class="n">3</div><div><p>Sửa <code>WallpaperViewModel</code> để nhận <code>repo</code> qua constructor và thêm <code>companion object Factory</code>. Thay mọi chỗ gọi <code>api.getImages(BuildConfig.PIXABAY_KEY, …)</code> bằng <code>repo.getImages(…)</code>.</p>
+  <script type="text/plain" class="src" data-lang="kotlin" data-title="Chỗ sửa trong WallpaperViewModel">
+class WallpaperViewModel : ViewModel() {                                     //- xoá
+    private val api = RetrofitClient.api                                     //- xoá
+class WallpaperViewModel(private val repo: WallpaperRepository) : ViewModel() { //+ thêm
+    // ...
+    val res = api.getImages(BuildConfig.PIXABAY_KEY, page = nextPage, query = q)  //- xoá
+    val res = repo.getImages(page = nextPage, query = q)                          //+ thêm
+  </script></div></div>
+  <div class="step"><div class="n">4</div><div><p>Trong <code>MainActivity</code>/NavHost, dùng <code>viewModel(factory = WallpaperViewModel.Factory)</code>.</p>
+  <div class="verify">App chạy giống hệt trước: lưới ảnh hiện, kéo để tải thêm, tìm kiếm đều hoạt động. Lệnh <code>grep -rn "RetrofitClient" app/src/main/java/**/ui</code> không trả về kết quả nào.</div></div></div>
+  <div class="step"><div class="n">5</div><div><p>Thêm <code>FakeWallpaperRepository</code> và <code>WallpaperViewModelTest</code> vào <code>app/src/test/…</code> (code ở mục <a href="#a7">A7</a>), sau đó chạy:</p>
+  <script type="text/plain" class="src" data-lang="bash" data-title="Terminal">
+./gradlew :app:testDebugUnitTest --tests "*WallpaperViewModelTest*"
+# Báo cáo: app/build/reports/tests/testDebugUnitTest/index.html
+  </script>
+  <div class="verify">2 test pass trong khoảng 1 giây, kể cả khi tắt Wi-Fi.</div></div></div>
+  <ul class="checklist" data-lab="1">
+    <li><input type="checkbox" id="l1a"><label for="l1a">ViewModel chỉ phụ thuộc interface <code>WallpaperRepository</code></label></li>
+    <li><input type="checkbox" id="l1b"><label for="l1b">Chỉ có <code>AppContainer</code> biết tới Retrofit và <code>BuildConfig.PIXABAY_KEY</code></label></li>
+    <li><input type="checkbox" id="l1c"><label for="l1c">2 unit test pass khi không có mạng</label></li>
+    <li><input type="checkbox" id="l1d"><label for="l1d">Giải thích được vì sao cần <code>ViewModelProvider.Factory</code></label></li>
+  </ul>
+  <details><summary>Câu hỏi khi chấm</summary>
+  <p><b>Q:</b> Vì sao không viết <code>WallpaperViewModel(repo)</code> trực tiếp trong Composable?<br><b>A:</b> Làm vậy thì mỗi lần recompose hoặc xoay màn hình sẽ tạo một ViewModel mới và mất state. Phải đi qua <code>ViewModelProvider</code> để ViewModel được lưu trong <code>ViewModelStore</code>, và Factory là cách truyền tham số vào đó.</p>
+  <p><b>Q:</b> Nếu muốn thêm Unsplash thì sửa những file nào?<br><b>A:</b> Viết thêm <code>UnsplashWallpaperRepository</code> và đổi một dòng trong <code>AppContainer</code>. ViewModel và UI giữ nguyên.</p></details>
+  </div>
+</div>
+
+<!-- ---------- LAB 2 ---------- -->
+<div class="lab" id="lab2">
+  <div class="lab-h"><div class="lno">LAB 2 · DI</div><h3>Chuyển sang Hilt và thêm “Ảnh yêu thích” bằng Room</h3>
+  <div class="lab-meta"><span>⏱ 90 phút</span><span>Dựa trên: Lab 1, A13.2 Room</span><span>Mức: trung bình</span></div></div>
+  <div class="lab-b">
+  <div class="step"><div class="n">1</div><div><p>Thêm plugin và dependency như mục <a href="#a4-setup">A4 · Cài đặt</a>. Bấm <b>Sync</b>.</p>
+  <div class="verify">Sync thành công. Nếu gặp lỗi “Hilt Gradle plugin requires AGP 9”: hoặc nâng AGP, hoặc hạ Hilt xuống ≤ 2.58.</div></div></div>
+  <div class="step"><div class="n">2</div><div><p>Thêm <code>@HiltAndroidApp</code> cho <code>WallpaperApp</code> (xoá <code>AppContainer</code>), <code>@AndroidEntryPoint</code> cho <code>MainActivity</code>, <code>@HiltViewModel</code> + <code>@Inject constructor</code> cho ViewModel. Xoá <code>companion object Factory</code>.</p></div></div>
+  <div class="step"><div class="n">3</div><div><p>Tạo <code>NetworkModule</code>, <code>RepositoryModule</code> (dùng <code>@Binds</code>) và qualifier <code>@PixabayKey</code>. Trong Composable dùng <code>hiltViewModel()</code>.</p>
+  <div class="verify">Build thành công. Mở thư mục <code>app/build/generated/ksp/debug/java/</code> sẽ thấy <code>Hilt_MainActivity</code>, <code>WallpaperViewModel_HiltModules</code>, <code>NetworkModule_ProvideRetrofitFactory</code>… Đây là code Hilt sinh ra.</div></div></div>
+  <div class="step"><div class="n">4</div><div><p><b>Thử cố ý làm lỗi:</b> comment hàm <code>@Binds</code> rồi build. Đọc thông báo <code>[Dagger/MissingBinding]</code>, sau đó bỏ comment.</p></div></div>
+  <div class="step"><div class="n">5</div><div><p><b>Mở rộng:</b> thêm nút ♥ ở màn chi tiết để lưu ảnh yêu thích bằng Room.</p>
+  <script type="text/plain" class="src" data-lang="kotlin" data-title="Favorite với Room + Hilt">
+@Entity(tableName = "favorites")
+data class Favorite(@PrimaryKey val id: Int, val url: String, val user: String)
+
+@Dao interface FavoriteDao {
+    @Insert(onConflict = OnConflictStrategy.REPLACE) suspend fun add(f: Favorite)
+    @Query("DELETE FROM favorites WHERE id = :id") suspend fun remove(id: Int)
+    @Query("SELECT * FROM favorites") fun all(): Flow<List<Favorite>>
+}
+
+class FavoriteRepository @Inject constructor(private val dao: FavoriteDao) {
+    val favorites = dao.all()
+    suspend fun toggle(f: Favorite, isFav: Boolean) = if (isFav) dao.remove(f.id) else dao.add(f)
+}
+
+@HiltViewModel
+class DetailViewModel @Inject constructor(
+    private val favRepo: FavoriteRepository,             // Hilt tự tìm: FavoriteRepository ← FavoriteDao ← AppDatabase
+    savedStateHandle: SavedStateHandle                   // Hilt có sẵn: nhận tham số navigation
+) : ViewModel() { /* ... */ }
+  </script>
+  <div class="verify">Thả tim một ảnh, tắt hẳn app rồi mở lại, ảnh vẫn được đánh dấu. <b>App Inspection ▸ Database Inspector</b> có hiển thị bảng <code>favorites</code>.</div></div></div>
+  <ul class="checklist" data-lab="2">
+    <li><input type="checkbox" id="l2a"><label for="l2a">Không còn <code>object RetrofitClient</code> và <code>AppDatabase.get()</code> tự viết</label></li>
+    <li><input type="checkbox" id="l2b"><label for="l2b">Đã tìm thấy code Hilt sinh ra trong <code>build/generated/ksp</code></label></li>
+    <li><input type="checkbox" id="l2c"><label for="l2c">Đã đọc và hiểu lỗi <code>MissingBinding</code></label></li>
+    <li><input type="checkbox" id="l2d"><label for="l2d">Tính năng Yêu thích chạy được với Room được cung cấp qua Hilt</label></li>
+  </ul>
+  </div>
+</div>
+
+<!-- ---------- LAB 3 ---------- -->
+<div class="lab" id="lab3">
+  <div class="lab-h"><div class="lno">LAB 3 · RE TĨNH</div><h3>Mổ xẻ APK của chính bạn</h3>
+  <div class="lab-meta"><span>⏱ 60 phút</span><span>Công cụ: APK Analyzer, aapt2, jadx, apktool</span><span>Mức: cơ bản</span></div></div>
+  <div class="lab-b">
+  <div class="step"><div class="n">1</div><div><p>Build bản debug, rồi xem danh sách file bên trong:</p>
+  <script type="text/plain" class="src" data-lang="bash" data-title="Terminal (thư mục project)">
+./gradlew :app:assembleDebug
+APK=app/build/outputs/apk/debug/app-debug.apk
+unzip -l "$APK" | head -40                      # APK là ZIP
+aapt2 dump badging "$APK" | head -15            # package, versionCode, sdk, permission
+  </script>
+  <div class="verify">Thấy <code>classes*.dex</code>, <code>resources.arsc</code>, <code>AndroidManifest.xml</code>. <code>aapt2</code> in ra <code>uses-permission: name='android.permission.INTERNET'</code>.</div></div></div>
+  <div class="step"><div class="n">2</div><div><p>Trong Android Studio: <b>Build ▸ Analyze APK…</b> và chọn file APK. Bấm vào <code>classes.dex</code> để xem số method, và tìm package <code>com.example.wallpaperapp</code>.</p></div></div>
+  <div class="step"><div class="n">3</div><div><p>Dịch ngược bằng jadx rồi <b>tìm API key</b>:</p>
+  <script type="text/plain" class="src" data-lang="bash" data-title="Terminal">
+jadx -d out_debug "$APK"
+grep -rn "PIXABAY\|pixabay.com" out_debug/sources/com/example | head
+grep -rln "class Hilt_\|_Impl\b" out_debug/sources/com/example
+jadx-gui "$APK" &                               # giao diện: Navigation ▸ Text search
+  </script>
+  <div class="verify">Tìm được chuỗi key của bạn trong <code>BuildConfig.java</code> và trong file module hoặc repository. Tìm được <code>Hilt_MainActivity</code> và <code>AppDatabase_Impl</code> (nếu đã làm Lab 2).</div></div></div>
+  <div class="step"><div class="n">4</div><div><p>Giải mã resource và Manifest bằng apktool, rồi kiểm tra component exported và cấu hình Firebase:</p>
+  <script type="text/plain" class="src" data-lang="bash" data-title="Terminal">
+apktool d "$APK" -o apk_src -f
+grep -n "exported\|debuggable\|allowBackup\|usesCleartextTraffic" apk_src/AndroidManifest.xml
+grep -n "google_api_key\|firebase_database_url\|project_id" apk_src/res/values/strings.xml
+  </script>
+  <div class="verify">Bản debug có <code>android:debuggable="true"</code>. Nếu app dùng Firebase, bạn sẽ thấy <code>google_api_key</code>: hãy ghi lại để thảo luận ở Lab 7.</div></div></div>
+  <div class="step"><div class="n">5</div><div><p><b>Viết báo cáo ngắn</b> (5–10 dòng): app của bạn lộ những gì, mức độ nguy hiểm, và hướng xử lý. Dùng bảng ở <a href="#b5">B5</a> làm mẫu.</p></div></div>
+  <ul class="checklist" data-lab="3">
+    <li><input type="checkbox" id="l3a"><label for="l3a">Liệt kê được các thành phần của APK</label></li>
+    <li><input type="checkbox" id="l3b"><label for="l3b">Tìm thấy API key trong output của jadx</label></li>
+    <li><input type="checkbox" id="l3c"><label for="l3c">Tìm thấy class do Hilt và Room sinh ra</label></li>
+    <li><input type="checkbox" id="l3d"><label for="l3d">Kiểm tra Manifest: exported, debuggable, permission</label></li>
+    <li><input type="checkbox" id="l3e"><label for="l3e">Viết báo cáo “app của tôi lộ gì”</label></li>
+  </ul>
+  </div>
+</div>
+
+<!-- ---------- LAB 4 ---------- -->
+<div class="lab" id="lab4">
+  <div class="lab-h"><div class="lno">LAB 4 · R8</div><h3>Bật R8 cho bản release, sửa lỗi Gson, và retrace crash</h3>
+  <div class="lab-meta"><span>⏱ 60 phút</span><span>Dựa trên: Lab 3, Retrofit + Gson (A15.1)</span><span>Mức: trung bình</span></div></div>
+  <div class="lab-b">
+  <div class="step"><div class="n">1</div><div><p>Bật R8 trong <code>app/build.gradle.kts</code>. Ký tạm bằng key debug để cài thử trên máy:</p>
+  <script type="text/plain" class="src" data-lang="kotlin" data-title="app/build.gradle.kts">
+android {
+    buildTypes {
+        release {
+            isMinifyEnabled = true                                     //! R8: shrink + optimize + obfuscate
+            isShrinkResources = true                                   //! xoá resource không dùng
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro"
+            )
+            signingConfig = signingConfigs.getByName("debug")          // CHỈ để test cục bộ
+        }
+    }
+}
+  </script></div></div>
+  <div class="step"><div class="n">2</div><div><p>Build, cài, và quan sát. Nếu model chưa có <code>@SerializedName</code>, rất có thể lưới ảnh sẽ <b>trống</b>.</p>
+  <script type="text/plain" class="src" data-lang="bash" data-title="Terminal">
+./gradlew :app:assembleRelease
+adb install -r app/build/outputs/apk/release/app-release.apk
+ls -la app/build/outputs/apk/debug/app-debug.apk app/build/outputs/apk/release/app-release.apk   # so sánh dung lượng
+  </script></div></div>
+  <div class="step"><div class="n">3</div><div><p>Sửa: gắn <code>@SerializedName</code> cho từng field và thêm keep rule:</p>
+  <script type="text/plain" class="src" data-lang="kotlin" data-title="data/model/PixabayResponse.kt">
+data class Hit(
+    @SerializedName("id") val id: Int,
+    @SerializedName("webformatURL") val webformatURL: String,
+    @SerializedName("largeImageURL") val largeImageURL: String,
+    @SerializedName("user") val user: String
+)
+  </script>
+  <script type="text/plain" class="src" data-lang="proguard" data-title="app/proguard-rules.pro">
+# 1) Cách an toàn, dễ hiểu: giữ nguyên toàn bộ model dùng với Gson
+-keep class com.example.wallpaperapp.data.model.** { *; }
+
+# 2) Cách tinh gọn hơn (theo R8 compatibility FAQ): giữ field có @SerializedName, cho phép đổi tên
+# -keepclassmembers,allowobfuscation class * {
+#     @com.google.gson.annotations.SerializedName <fields>;
+# }
+
+# 3) Xoá Log.d / Log.v khỏi bản release (R8 coi như hàm không có tác dụng phụ)
+-assumenosideeffects class android.util.Log {
+    public static int d(...);
+    public static int v(...);
+}
+  </script>
+  <div class="verify">Build lại và cài lại: ảnh hiển thị bình thường. Logcat không còn dòng <code>D/PIXABAY</code>.</div></div></div>
+  <div class="step"><div class="n">4</div><div><p>So sánh bằng jadx: <code>jadx -d out_release app-release.apk</code>. Tìm lại key ở Lab 3. <b>Key vẫn còn</b>, nhưng tên class đã đổi thành <code>a</code>, <code>b</code>, <code>c</code>.</p></div></div>
+  <div class="step"><div class="n">5</div><div><p><b>Retrace:</b> thêm tạm một nút gây crash (<code>throw IllegalStateException("test R8")</code>), build release, bấm nút, chép stack trace từ Logcat vào <code>crash.txt</code>:</p>
+  <script type="text/plain" class="src" data-lang="bash" data-title="Terminal">
+retrace app/build/outputs/mapping/release/mapping.txt crash.txt
+# trước:  at c.a.b(Unknown Source:4)
+# sau:    at com.example.wallpaperapp.ui.DetailViewModel.crashForTest(DetailViewModel.kt:42)
+  </script>
+  <div class="verify">Stack trace sau khi retrace có tên class, tên hàm và số dòng thật. Hãy lưu lại <code>mapping.txt</code> của mỗi bản release.</div></div></div>
+  <ul class="checklist" data-lab="4">
+    <li><input type="checkbox" id="l4a"><label for="l4a">Bản release nhỏ hơn bản debug (ghi lại hai con số)</label></li>
+    <li><input type="checkbox" id="l4b"><label for="l4b">Tái hiện và sửa được lỗi Gson do R8</label></li>
+    <li><input type="checkbox" id="l4c"><label for="l4c">Log debug đã bị xoá ở bản release</label></li>
+    <li><input type="checkbox" id="l4d"><label for="l4d">Retrace thành công một crash</label></li>
+    <li><input type="checkbox" id="l4e"><label for="l4e">Xác nhận: R8 KHÔNG giấu được API key</label></li>
+  </ul>
+  </div>
+</div>
+
+<!-- ---------- LAB 5 ---------- -->
+<div class="lab" id="lab5">
+  <div class="lab-h"><div class="lno">LAB 5 · RE SỬA APP</div><h3>App mẫu “SecretNote”: sửa Smali, ký lại, rồi phòng thủ</h3>
+  <div class="lab-meta"><span>⏱ 90 phút</span><span>Công cụ: apktool, zipalign, apksigner, keytool</span><span>Mức: trung bình</span></div></div>
+  <div class="lab-b">
+  <p>Tự viết một app nhỏ có “khoá premium” phía client, rồi tự vượt qua nó. Mục đích là thấy tận mắt vì sao quyết định quan trọng phải nằm ở server.</p>
+  <div class="step"><div class="n">1</div><div><p>Tạo project Compose mới, package <code>com.example.secretnote</code>:</p>
+  <script type="text/plain" class="src" data-lang="kotlin" data-title="MainActivity.kt (app mẫu)">
+class LicenseChecker(private val prefs: SharedPreferences) {
+    fun isPremium(): Boolean {
+        val code = prefs.getString("code", "") ?: ""
+        return code == "MAD-2026"                 // ❌ bí mật nằm ở client (cố ý, để học)
+    }
+    fun save(code: String) = prefs.edit().putString("code", code).apply()
+}
+
+class MainActivity : ComponentActivity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        val checker = LicenseChecker(getSharedPreferences("lic", MODE_PRIVATE))
+        setContent {
+            var premium by remember { mutableStateOf(checker.isPremium()) }
+            var input by remember { mutableStateOf("") }
+            Column(Modifier.padding(24.dp)) {
+                Text(if (premium) "✅ Premium: Ghi chú bí mật là ..." else "🔒 Nhập mã để mở khoá",
+                     style = MaterialTheme.typography.titleLarge)
+                OutlinedTextField(input, { input = it }, label = { Text("Mã kích hoạt") })
+                Button(onClick = { checker.save(input); premium = checker.isPremium() }) { Text("Kích hoạt") }
+            }
+        }
+    }
+}
+  </script>
+  <div class="verify">Nhập sai mã thì vẫn hiện 🔒. Nhập <code>MAD-2026</code> thì hiện ✅.</div></div></div>
+  <div class="step"><div class="n">2</div><div><p>Build debug, gỡ dữ liệu cũ (<code>adb shell pm clear com.example.secretnote</code>), rồi dịch ngược sang smali:</p>
+  <script type="text/plain" class="src" data-lang="bash" data-title="Terminal">
+./gradlew :app:assembleDebug
+apktool d app/build/outputs/apk/debug/app-debug.apk -o secret_src -f
+grep -rl "isPremium" secret_src/smali*/com/example/secretnote/
+# → secret_src/smali_classesN/com/example/secretnote/LicenseChecker.smali
+  </script></div></div>
+  <div class="step"><div class="n">3</div><div><p>Mở <code>LicenseChecker.smali</code> và thay <b>thân</b> hàm <code>isPremium()Z</code> để nó luôn trả về true:</p>
+  <script type="text/plain" class="src" data-lang="smali" data-title="LicenseChecker.smali — sau khi sửa">
+.method public final isPremium()Z
+    .registers 2
+    const/4 v0, 0x1        # true
+    return v0
+.end method
+  </script></div></div>
+  <div class="step"><div class="n">4</div><div><p>Đóng gói lại, căn lề và ký bằng key <b>của bạn</b>:</p>
+  <script type="text/plain" class="src" data-lang="bash" data-title="Terminal">
+apktool b secret_src -o patched-unsigned.apk
+zipalign -p -f 4 patched-unsigned.apk patched-aligned.apk
+keytool -genkeypair -v -keystore lab.jks -alias lab -keyalg RSA -keysize 2048 -validity 365
+apksigner sign --ks lab.jks --ks-key-alias lab --out patched.apk patched-aligned.apk
+apksigner verify --print-certs patched.apk
+
+adb install -r patched.apk        # ❌ INSTALL_FAILED_UPDATE_INCOMPATIBLE (chữ ký khác)
+adb uninstall com.example.secretnote
+adb install patched.apk           # ✅
+  </script>
+  <div class="verify">Mở app thì thấy ngay ✅ Premium mà không cần nhập mã. Lỗi <code>INSTALL_FAILED_UPDATE_INCOMPATIBLE</code> ở lần cài đầu cho thấy Android bảo vệ app đã cài bằng chữ ký.</div></div></div>
+  <div class="step"><div class="n">5</div><div><p><b>Phòng thủ cấp 1 (chỉ làm chậm):</b> kiểm tra chữ ký lúc chạy. Lấy SHA-256 của chứng chỉ bằng <code>./gradlew signingReport</code>.</p>
+  <script type="text/plain" class="src" data-lang="kotlin" data-title="SignatureCheck.kt">
+private const val EXPECTED_SHA256 = "AB:CD:…"   // từ ./gradlew signingReport
+
+fun isOriginalSignature(ctx: Context): Boolean {
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.P) return true          // đơn giản hoá cho lab
+    val info = ctx.packageManager.getPackageInfo(ctx.packageName, PackageManager.GET_SIGNING_CERTIFICATES)
+    val cert = info.signingInfo?.apkContentsSigners?.firstOrNull()?.toByteArray() ?: return false
+    val sha = MessageDigest.getInstance("SHA-256").digest(cert).joinToString(":") { "%02X".format(it) }
+    return sha == EXPECTED_SHA256
+}
+  </script>
+  <p>Lặp lại bước 2–4. Lần này app phát hiện chữ ký lạ. <b>Nhưng</b> kẻ tấn công cũng sửa được hàm <code>isOriginalSignature</code> theo đúng cách vừa làm.</p></div></div>
+  <div class="step"><div class="n">6</div><div><p><b>Phòng thủ thật sự:</b> chuyển việc kiểm tra mã sang server. App gửi mã lên server (ví dụ một Firebase Cloud Function), server kiểm tra rồi trả về <b>nội dung</b> premium. Khi đó APK không còn chứa chuỗi <code>"MAD-2026"</code> hay ghi chú bí mật. Kết hợp thêm Play Integrity hoặc App Check để server từ chối các bản app đã bị sửa.</p></div></div>
+  <ul class="checklist" data-lab="5">
+    <li><input type="checkbox" id="l5a"><label for="l5a">Thấy chuỗi <code>MAD-2026</code> trong smali và trong jadx</label></li>
+    <li><input type="checkbox" id="l5b"><label for="l5b">Sửa smali, đóng gói lại, ký và cài thành công</label></li>
+    <li><input type="checkbox" id="l5c"><label for="l5c">Giải thích được <code>INSTALL_FAILED_UPDATE_INCOMPATIBLE</code></label></li>
+    <li><input type="checkbox" id="l5d"><label for="l5d">Cài kiểm tra chữ ký và hiểu giới hạn của nó</label></li>
+    <li><input type="checkbox" id="l5e"><label for="l5e">Phác thảo được kiến trúc kiểm tra ở server</label></li>
+  </ul>
+  </div>
+</div>
+
+<!-- ---------- LAB 6 ---------- -->
+<div class="lab" id="lab6">
+  <div class="lab-h"><div class="lno">LAB 6 · RE ĐỘNG</div><h3>Hook hàm lúc runtime bằng Frida (trên emulator)</h3>
+  <div class="lab-meta"><span>⏱ 60 phút</span><span>Công cụ: Frida 17, emulator Google APIs</span><span>Mức: nâng cao</span></div></div>
+  <div class="lab-b">
+  <p>Ở Lab 5 ta sửa file APK. Ở lab này ta <b>không sửa file nào</b> mà thay hành vi của hàm ngay trong bộ nhớ khi app đang chạy. Dùng bản SecretNote gốc (chưa patch).</p>
+  <div class="step"><div class="n">1</div><div><p>Đưa <code>frida-server</code> lên emulator. Tải đúng phiên bản trùng với <code>frida --version</code> và đúng ABI <code>android-x86_64</code> từ trang release của Frida trên GitHub:</p>
+  <script type="text/plain" class="src" data-lang="bash" data-title="Terminal">
+adb root
+unxz frida-server-17.*-android-x86_64.xz
+adb push frida-server-17.*-android-x86_64 /data/local/tmp/frida-server
+adb shell "chmod 755 /data/local/tmp/frida-server && /data/local/tmp/frida-server &"
+frida-ps -Uai | grep secretnote          # thấy app trong danh sách
+  </script></div></div>
+  <div class="step"><div class="n">2</div><div><p>Viết script hook:</p>
+  <script type="text/plain" class="src" data-lang="js" data-title="hook.js">
+Java.perform(() => {
+  const LC = Java.use("com.example.secretnote.LicenseChecker");
+  LC.isPremium.implementation = function () {
+    const real = this.isPremium();                       // gọi hàm thật
+    console.log("[*] isPremium() thật = " + real + "  → ép thành true");
+    return true;
+  };
+});
+  </script>
+  <script type="text/plain" class="src" data-lang="bash" data-title="Terminal">
+frida -U -f com.example.secretnote -l hook.js
+# Hoặc chỉ quan sát mọi lời gọi, chưa sửa gì:
+frida-trace -U -f com.example.secretnote -j 'com.example.secretnote.LicenseChecker!*'
+  </script>
+  <div class="verify">App mở ra với ✅ Premium. Console in <code>[*] isPremium() thật = false → ép thành true</code>. APK trên máy không bị thay đổi.</div>
+  <div class="callout warn"><b>Frida 17 thay đổi:</b> Java bridge không còn được tích hợp sẵn trong runtime. REPL <code>frida</code> và <code>frida-trace</code> vẫn kèm sẵn, nên lệnh trên chạy bình thường. Nếu nạp script qua Python API thì phải thêm <code>import Java from "frida-java-bridge"</code> và build bằng <code>frida-compile</code>.</div></div></div>
+  <div class="step"><div class="n">3</div><div><p><b>Thử với Wallpaper App (bản debug):</b> hook <code>PixabayWallpaperRepository.getImages</code> để in tham số <code>page</code> và <code>query</code> mỗi khi bạn kéo hoặc tìm kiếm. Với bản release đã R8 thì phải tra <code>mapping.txt</code> để biết tên mới của class.</p></div></div>
+  <div class="step"><div class="n">4</div><div><p><b>Thảo luận:</b> vì sao app ngân hàng thường từ chối chạy trên emulator, máy đã root, hoặc khi phát hiện Frida? Vì sao những kiểm tra đó vẫn bị vượt qua được, và Play Integrity hay App Check giúp gì khi kết quả được xác minh <b>ở server</b>?</p></div></div>
+  <ul class="checklist" data-lab="6">
+    <li><input type="checkbox" id="l6a"><label for="l6a">frida-server chạy, <code>frida-ps -U</code> thấy app</label></li>
+    <li><input type="checkbox" id="l6b"><label for="l6b">Hook thành công <code>isPremium()</code></label></li>
+    <li><input type="checkbox" id="l6c"><label for="l6c">Dùng <code>frida-trace</code> quan sát lời gọi hàm</label></li>
+    <li><input type="checkbox" id="l6d"><label for="l6d">Phân biệt được phân tích tĩnh và phân tích động</label></li>
+  </ul>
+  </div>
+</div>
+
+<!-- ---------- LAB 7 ---------- -->
+<div class="lab" id="lab7">
+  <div class="lab-h"><div class="lno">LAB 7 · DI + RE</div><h3>Hardening Wallpaper App: đưa API key ra khỏi APK</h3>
+  <div class="lab-meta"><span>⏱ 90 phút</span><span>Ghép kiến thức Lab 2, 3 và 4</span><span>Mức: nâng cao</span></div></div>
+  <div class="lab-b">
+  <p>Lab 3 cho thấy key Pixabay nằm trong APK. Lab này đặt key ở một <b>backend proxy</b>. Nhờ đã có DI, phía app chỉ cần sửa <b>một module</b>.</p>
+  <div class="step"><div class="n">1</div><div><p>Tạo proxy, ví dụ bằng Cloudflare Workers (gói miễn phí). Key được lưu dạng <i>secret</i> trên server: <code>npx wrangler secret put PIXABAY_KEY</code>.</p>
+  <script type="text/plain" class="src" data-lang="js" data-title="worker.js — proxy chỉ cho phép các tham số cần thiết">
+export default {
+  async fetch(req, env) {
+    const inUrl = new URL(req.url);
+    const out = new URL("https://pixabay.com/api/");
+    for (const p of ["q", "page", "per_page", "image_type", "safesearch"]) {
+      const v = inUrl.searchParams.get(p);
+      if (v) out.searchParams.set(p, v);
+    }
+    out.searchParams.set("key", env.PIXABAY_KEY);           // key chỉ nằm trên server
+    const res = await fetch(out, { headers: { Accept: "application/json" } });
+    return new Response(res.body, { status: res.status, headers: { "Content-Type": "application/json" } });
+  }
+};
+  </script>
+  <div class="callout warn"><b>Chưa đủ cho production:</b> ai cũng gọi được proxy này. Cần thêm giới hạn tần suất (rate limit), và xác minh token Firebase App Check hoặc Play Integrity trong header trước khi chuyển tiếp request.</div></div></div>
+  <div class="step"><div class="n">2</div><div><p>Sửa app: bỏ tham số <code>key</code> khỏi interface Retrofit, đổi <code>baseUrl</code>. <b>Chỉ đụng vào NetworkModule và PixabayApi</b>, còn ViewModel, UI và test giữ nguyên:</p>
+  <script type="text/plain" class="src" data-lang="kotlin" data-title="di/NetworkModule.kt — thay đổi">
+@Provides @Singleton
+fun provideRetrofit(client: OkHttpClient): Retrofit = Retrofit.Builder()
+    .baseUrl("https://pixabay.com/")                               //- xoá
+    .baseUrl("https://wallpaper-proxy.<ten-ban>.workers.dev/")     //+ thêm
+    .client(client).addConverterFactory(GsonConverterFactory.create()).build()
+
+@Provides @PixabayKey fun provideKey(): String = BuildConfig.PIXABAY_KEY   //- xoá
+  </script>
+  <p>Xoá <code>buildConfigField("String", "PIXABAY_KEY", …)</code> trong Gradle.</p></div></div>
+  <div class="step"><div class="n">3</div><div><p>Rà lại các mục còn lại: bật R8 (Lab 4), <code>HttpLoggingInterceptor</code> chỉ bật khi <code>BuildConfig.DEBUG</code>, mọi component không cần chia sẻ đều <code>exported="false"</code>, chỉ xin quyền cần thiết (Save ảnh qua MediaStore trên API 29+ không cần <code>WRITE_EXTERNAL_STORAGE</code>).</p></div></div>
+  <div class="step"><div class="n">4</div><div><p><b>Chạy lại Lab 3</b> trên bản release mới để xác nhận:</p>
+  <script type="text/plain" class="src" data-lang="bash" data-title="Terminal">
+./gradlew :app:assembleRelease
+jadx -d out_hardened app/build/outputs/apk/release/app-release.apk
+grep -rn "<chuoi-key-cua-ban>" out_hardened/ || echo "✅ Không tìm thấy key trong APK"
+  </script>
+  <div class="verify">Lệnh in ra <code>✅ Không tìm thấy key trong APK</code>, và app vẫn tải ảnh, kéo để tải thêm, tìm kiếm như trước.</div></div></div>
+  <ul class="checklist" data-lab="7">
+    <li><input type="checkbox" id="l7a"><label for="l7a">Proxy chạy được, key lưu dạng secret trên server</label></li>
+    <li><input type="checkbox" id="l7b"><label for="l7b">App chỉ sửa NetworkModule và interface API, test vẫn pass</label></li>
+    <li><input type="checkbox" id="l7c"><label for="l7c">jadx không còn tìm thấy key</label></li>
+    <li><input type="checkbox" id="l7d"><label for="l7d">Liệt kê được 3 việc cần làm thêm trước khi lên production</label></li>
+  </ul>
+  </div>
+</div>
+
+<h2 class="sec" id="final"><span class="no">✓</span>Checklist tổng, thuật ngữ và tài liệu</h2>
+<div class="grid2">
+<div class="card"><h4>Sau phần này bạn cần làm được</h4>
+<ul>
+<li>Giải thích DI, IoC, ba kiểu tiêm, và DI khác Service Locator thế nào</li>
+<li>Viết Manual DI với <code>AppContainer</code> và <code>ViewModelProvider.Factory</code></li>
+<li>Dùng Hilt: <code>@HiltAndroidApp</code>, <code>@AndroidEntryPoint</code>, <code>@HiltViewModel</code>, <code>@Module</code>, <code>@Provides</code>/<code>@Binds</code>, scope</li>
+<li>Viết unit test ViewModel bằng repository fake</li>
+<li>Mô tả được pipeline build và các thành phần của APK</li>
+<li>Dùng jadx, apktool, apksigner, Frida trên app của chính mình</li>
+<li>Bật R8 đúng cách và retrace được crash</li>
+<li>Đề xuất phòng thủ nhiều lớp theo MASVS</li>
+</ul></div>
+<div class="card"><h4>Thuật ngữ</h4>
+<dl class="kv">
+<dt>DEX</dt><dd>Dalvik Executable, bytecode chạy trên ART</dd>
+<dt>Smali</dt><dd>dạng văn bản của bytecode DEX</dd>
+<dt>R8</dt><dd>trình shrink, tối ưu và obfuscate của Android, thay cho ProGuard</dd>
+<dt>KSP</dt><dd>Kotlin Symbol Processing, sinh code từ annotation (Room, Hilt)</dd>
+<dt>Hook</dt><dd>chặn lời gọi hàm lúc runtime để xem hoặc đổi hành vi</dd>
+<dt>Scope</dt><dd>vòng đời mà trong đó DI dùng lại cùng một instance</dd>
+<dt>MASVS</dt><dd>tiêu chuẩn bảo mật ứng dụng mobile của OWASP</dd>
+</dl></div>
+</div>
+
+<h3>Nguồn tham khảo (đã đối chiếu 12/2026)</h3>
+<div class="tbl"><table>
+<tr><th>Chủ đề</th><th>Nguồn</th></tr>
+<tr><td>DI tổng quan, Manual DI</td><td><a href="https://developer.android.com/training/dependency-injection" target="_blank" rel="noopener">developer.android.com/training/dependency-injection</a> · <a href="https://developer.android.com/training/dependency-injection/manual" target="_blank" rel="noopener">…/manual</a></td></tr>
+<tr><td>Hilt</td><td><a href="https://developer.android.com/training/dependency-injection/hilt-android" target="_blank" rel="noopener">Hilt trên Android</a> · <a href="https://dagger.dev/hilt/" target="_blank" rel="noopener">dagger.dev/hilt</a> · <a href="https://developer.android.com/jetpack/androidx/releases/hilt" target="_blank" rel="noopener">androidx.hilt releases</a> · <a href="https://github.com/google/dagger/releases" target="_blank" rel="noopener">Dagger releases</a></td></tr>
+<tr><td>AGP 9 / built-in Kotlin</td><td><a href="https://developer.android.com/build/releases/agp-9-0-0-release-notes" target="_blank" rel="noopener">AGP 9.0 release notes</a> · <a href="https://developer.android.com/build/migrate-to-built-in-kotlin" target="_blank" rel="noopener">Migrate to built-in Kotlin</a></td></tr>
+<tr><td>Koin</td><td><a href="https://insert-koin.io/docs/reference/koin-android/viewmodel" target="_blank" rel="noopener">insert-koin.io</a></td></tr>
+<tr><td>R8 / Gson / Retrofit</td><td><a href="https://developer.android.com/build/shrink-code" target="_blank" rel="noopener">Shrink, obfuscate, optimize</a> · <a href="https://r8.googlesource.com/r8/+/refs/heads/main/compatibility-faq.md" target="_blank" rel="noopener">R8 compatibility FAQ</a></td></tr>
+<tr><td>Công cụ RE</td><td><a href="https://github.com/skylot/jadx" target="_blank" rel="noopener">jadx</a> · <a href="https://apktool.org" target="_blank" rel="noopener">apktool</a> · <a href="https://frida.re/docs/android/" target="_blank" rel="noopener">Frida Android</a> · <a href="https://frida.re/docs/bridges/" target="_blank" rel="noopener">Frida bridges (v17)</a></td></tr>
+<tr><td>Bảo mật mobile</td><td><a href="https://mas.owasp.org/MASVS/" target="_blank" rel="noopener">OWASP MASVS</a> · <a href="https://mas.owasp.org/MASTG/" target="_blank" rel="noopener">OWASP MASTG</a> · <a href="https://mas.owasp.org/crackmes/" target="_blank" rel="noopener">MAS Crackmes</a></td></tr>
+<tr><td>Play Integrity / App Check</td><td><a href="https://developer.android.com/google/play/integrity/verdicts" target="_blank" rel="noopener">Integrity verdicts</a> · <a href="https://firebase.google.com/docs/app-check" target="_blank" rel="noopener">Firebase App Check</a></td></tr>
+<tr><td>Bí mật và key</td><td><a href="https://developers.google.com/maps/documentation/android-sdk/secrets-gradle-plugin" target="_blank" rel="noopener">Secrets Gradle Plugin</a> · <a href="https://developer.android.com/jetpack/androidx/releases/security" target="_blank" rel="noopener">security-crypto (deprecated)</a></td></tr>
+<tr><td>Developer verification 2026</td><td><a href="https://developer.android.com/developer-verification/guides" target="_blank" rel="noopener">Android developer verification</a></td></tr>
+</table></div>
+</div><!-- /part C -->
+
+<footer>Tài liệu tự học mở rộng cho môn Mobile Application Development. Kiến thức nền (MVVM, Room, Retrofit, Firebase, Services, Midterm) lấy từ slide của môn; nội dung DI và RE được tổng hợp từ tài liệu chính thức nêu trên. Phiên bản thư viện thay đổi thường xuyên, hãy kiểm tra trang release trước khi dùng. Mọi kỹ thuật dịch ngược chỉ áp dụng cho app của bạn hoặc app được phép kiểm thử.</footer>
+</main>
+</div>
+
+<script>
+(function(){
+"use strict";
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>Array.from(r.querySelectorAll(s));
+const esc=s=>s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+const sp=(c,t)=>'<span class="t-'+c+'">'+esc(t)+'</span>';
+
+/* ---------- safe storage (file:// / private mode) ---------- */
+const store={get(k){try{return localStorage.getItem(k);}catch(e){return null;}},set(k,v){try{localStorage.setItem(k,v);}catch(e){}}};
+/* ---------- theme ---------- */
+const root=document.documentElement;
+const saved=store.get("mad-di-re-theme");
+if(saved) root.dataset.theme=saved;
+else if(matchMedia("(prefers-color-scheme: dark)").matches) root.dataset.theme="dark";
+$("#themeBtn").onclick=()=>{root.dataset.theme=root.dataset.theme==="dark"?"light":"dark";store.set("mad-di-re-theme",root.dataset.theme);};
+$("#menuBtn").onclick=()=>$("#toc").classList.toggle("open");
+$$("#toc a").forEach(a=>a.addEventListener("click",()=>$("#toc").classList.remove("open")));
+
+/* ---------- highlighter (per line) ---------- */
+const KW={
+ kotlin:new Set("package import class interface object fun val var if else when for while do return try catch finally throw is as in by companion data sealed enum abstract open override private protected internal public lateinit const suspend inline operator null true false this super init constructor typealias annotation".split(" ")),
+ java:new Set("package import class interface public private protected static final void return new this super extends implements if else for while try catch throw null true false int boolean long String Object".split(" ")),
+ js:new Set("const let var function return if else for of in new class export default async await true false null this import from".split(" ")),
+
+};
+function hlLine(line,lang){
+  let re,out="",last=0,m;
+  const emit=(s)=>{out+=s;};
+  if(lang==="kotlin"||lang==="java"||lang==="js"){
+    const kw=KW[lang];
+    re=/(\/\/.*$)|("(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'|`[^`]*`)|(@[A-Za-z_][\w.]*)|(\b\d[\d_]*(?:\.\d+)?[fFL]?\b)|([A-Za-z_$][\w$]*)/g;
+    while((m=re.exec(line))){
+      emit(esc(line.slice(last,m.index)));last=re.lastIndex;
+      if(m[1])emit(sp("c",m[1]));else if(m[2])emit(sp("s",m[2]));else if(m[3])emit(sp("a",m[3]));else if(m[4])emit(sp("n",m[4]));
+      else{const w=m[5];if(kw.has(w))emit(sp("k",w));else if(/^[A-Z]/.test(w))emit(sp("t",w));else if(line[re.lastIndex]==="(")emit(sp("f",w));else emit(esc(w));}
+    }
+  }else if(lang==="bash"){
+    re=/((?:^|\s)#.*$)|("(?:[^"\\]|\\.)*"|'[^']*')|(\s--?[A-Za-z][\w-]*)|(\$[A-Za-z_]\w*|\$\{[^}]*\}|\$\([^)]*\))|(^\s*[\w.\-\/]+)|(\|\||&&|\||>)/g;
+    while((m=re.exec(line))){
+      emit(esc(line.slice(last,m.index)));last=re.lastIndex;
+      if(m[1])emit(sp("c",m[1]));else if(m[2])emit(sp("s",m[2]));else if(m[3])emit(sp("a",m[3]));else if(m[4])emit(sp("n",m[4]));else if(m[5])emit(sp("f",m[5]));else emit(sp("k",m[6]));
+    }
+  }else if(lang==="smali"){
+    re=/(#.*$)|("(?:[^"\\]|\\.)*")|(^\s*\.[\w-]+)|(^\s*:\w+)|(^\s*[a-z][\w\-\/]*)|(\b[vp]\d+\b)|(L[\w\/$]+;)|(\b0x[0-9a-f]+\b)|(:\w+)/g;
+    while((m=re.exec(line))){
+      emit(esc(line.slice(last,m.index)));last=re.lastIndex;
+      if(m[1])emit(sp("c",m[1]));else if(m[2])emit(sp("s",m[2]));else if(m[3])emit(sp("k",m[3]));else if(m[4])emit(sp("l",m[4]));
+      else if(m[5])emit(sp("f",m[5]));else if(m[6])emit(sp("r",m[6]));else if(m[7])emit(sp("t",m[7]));else if(m[8])emit(sp("n",m[8]));else emit(sp("l",m[9]));
+    }
+  }else if(lang==="proguard"){
+    re=/(#.*$)|(^\s*-[\w]+|,\s*allow\w+)|(@[\w.]+)|(\b(?:class|public|static|int|void|interface|extends|implements)\b)|(<\w+>|\*\*|\*|\.\.\.)/g;
+    while((m=re.exec(line))){
+      emit(esc(line.slice(last,m.index)));last=re.lastIndex;
+      if(m[1])emit(sp("c",m[1]));else if(m[2])emit(sp("k",m[2]));else if(m[3])emit(sp("a",m[3]));else if(m[4])emit(sp("t",m[4]));else emit(sp("n",m[5]));
+    }
+  }else if(lang==="json"){
+    re=/(\/\/.*$)|("(?:[^"\\]|\\.)*")(\s*:)?|(\b-?\d+(?:\.\d+)?\b)|(\btrue\b|\bfalse\b|\bnull\b)/g;
+    while((m=re.exec(line))){
+      emit(esc(line.slice(last,m.index)));last=re.lastIndex;
+      if(m[1])emit(sp("c",m[1]));else if(m[2]){emit(sp(m[3]?"t":"s",m[2]));if(m[3])emit(esc(m[3]));}else if(m[4])emit(sp("n",m[4]));else emit(sp("k",m[5]));
+    }
+  }else if(lang==="xml"){
+    re=/(<!--.*?-->)|(<\/?[\w:.]+|\/?>)|([\w:.-]+(?==))|("(?:[^"\\]|\\.)*")/g;
+    while((m=re.exec(line))){
+      emit(esc(line.slice(last,m.index)));last=re.lastIndex;
+      if(m[1])emit(sp("c",m[1]));else if(m[2])emit(sp("k",m[2]));else if(m[3])emit(sp("a",m[3]));else emit(sp("s",m[4]));
+    }
+  }else return esc(line);
+  out+=esc(line.slice(last));
+  return out;
+}
+const LANG_LABEL={kotlin:"Kotlin",java:"Java",js:"JavaScript",bash:"Shell",smali:"Smali",proguard:"R8 rules",json:"JSON",xml:"XML"};
+$$("script.src").forEach(s=>{
+  const lang=s.dataset.lang||"text";
+  let lines=s.textContent.replace(/^\n+|\s+$/g,"").split("\n");
+  const ind=Math.min(...lines.filter(l=>l.trim()).map(l=>l.match(/^ */)[0].length));
+  lines=lines.map(l=>l.slice(ind));
+  const raw=[];
+  const html=lines.map(l=>{
+    let cls="";
+    if(/\/\/!/.test(l)){cls="hl";l=l.replace("//!","//");}
+    else if(/\/\/\+/.test(l)){cls="add";l=l.replace("//+","//");}
+    else if(/\/\/-/.test(l)){cls="del";l=l.replace("//-","//");}
+    raw.push(l);
+    return '<span class="ln '+cls+'">'+(hlLine(l,lang)||" ")+'</span>';
+  }).join("");
+  const box=document.createElement("div");box.className="code";
+  box.innerHTML='<div class="code-h"><span><span class="lang">'+(LANG_LABEL[lang]||lang)+'</span>'+esc(s.dataset.title||"")+'</span><button type="button">Copy</button></div><pre><code>'+html+'</code></pre>';
+  const text=raw.join("\n");
+  box.querySelector("button").onclick=e=>{
+    const b=e.currentTarget;
+    const done=()=>{b.textContent="Đã copy ✓";setTimeout(()=>b.textContent="Copy",1400);};
+    if(navigator.clipboard) navigator.clipboard.writeText(text).then(done,()=>{fallback(text);done();}); else {fallback(text);done();}
+  };
+  s.replaceWith(box);
+});
+function fallback(t){const ta=document.createElement("textarea");ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand("copy");}catch(e){}ta.remove();}
+
+/* ---------- reading bar + scrollspy ---------- */
+const links=$$("#toc a[href^='#']");
+const targets=links.map(a=>document.getElementById(a.getAttribute("href").slice(1))).filter(Boolean);
+function onScroll(){
+  const h=document.documentElement;const p=h.scrollTop/(h.scrollHeight-h.clientHeight||1);
+  $("#readBar").style.width=(p*100).toFixed(1)+"%";
+  let cur=targets[0];
+  for(const t of targets){if(t.getBoundingClientRect().top<120)cur=t;}
+  links.forEach(a=>a.classList.toggle("on",cur&&a.getAttribute("href")==="#"+cur.id));
+}
+addEventListener("scroll",onScroll,{passive:true});onScroll();
+
+/* ---------- DI swap widget ---------- */
+const IMPL={
+  pix:{name:"PixabayWallpaperRepository",desc:"gọi pixabay.com/api qua Retrofit",line:"PixabayWallpaperRepository(api, BuildConfig.PIXABAY_KEY)",out:"🏞️ 20 ảnh thật từ Pixabay"},
+  uns:{name:"UnsplashWallpaperRepository",desc:"gọi api.unsplash.com/photos, chuyển dữ liệu về cùng model",line:"UnsplashWallpaperRepository(unsplashApi, BuildConfig.UNSPLASH_KEY)",out:"🌄 20 ảnh thật từ Unsplash"},
+  room:{name:"CachedWallpaperRepository",desc:"đọc Room trước, hết hạn thì gọi mạng rồi lưu lại (offline-first)",line:"CachedWallpaperRepository(api, db.photoDao(), key)",out:"💾 hiện ảnh từ cache ngay, kể cả khi mất mạng"},
+  fake:{name:"FakeWallpaperRepository",desc:"trả về danh sách cố định, dùng cho unit test hoặc Preview",line:"FakeWallpaperRepository()",out:"🧪 [201, 202, 101, 102], test chạy trong vài ms, không cần mạng"}
+};
+const sw={mode:"di",impl:"pix"};
+function renderSwap(){
+  const i=IMPL[sw.impl];const di=sw.mode==="di";
+  $("#gImplName").textContent=i.name;$("#gImplDesc").textContent=i.desc;
+  const vm=$("#gVM"),cont=$("#gCont"),impl=$("#gImpl"),scr=$("#gScreen");
+  [vm,cont,impl,scr].forEach(n=>n.classList.remove("changed","same","swap"));
+  impl.classList.add("swap");scr.classList.add("same");
+  if(di){
+    vm.classList.add("same");cont.classList.add("changed");
+    $("#gVMs").innerHTML="class WallpaperViewModel(private val repo: WallpaperRepository): <b>không sửa dòng nào</b>";
+    $("#gContName").textContent="AppContainer / RepositoryModule";
+    $("#gContDesc").innerHTML="chỉ sửa 1 dòng: <code>"+esc(i.line)+"</code>";
+    $("#swapOut").innerHTML="✅ Kết quả: "+i.out+"<br><small>Số file phải sửa: <b>1</b> (container). ViewModel, UI và test cũ giữ nguyên.</small>";
+  }else{
+    vm.classList.add("changed");cont.classList.remove("changed");
+    $("#gVMs").innerHTML="<b>phải sửa</b>: <code>private val repo = "+esc(i.line)+"</code> nằm ngay trong ViewModel";
+    $("#gContName").textContent="(không có container)";
+    $("#gContDesc").textContent="ViewModel tự quyết định và tự tạo phụ thuộc";
+    $("#swapOut").innerHTML="⚠️ Kết quả: "+i.out+(sw.impl==="fake"?"<br><small><b>Nhưng</b> để test bằng Fake bạn phải sửa code thật của ViewModel rồi sửa lại sau, nên không thể vừa chạy app vừa chạy test.</small>":"<br><small>Số file phải sửa: ViewModel và <b>mọi</b> ViewModel khác có dùng repository.</small>");
+  }
+}
+$$("#swapW .seg").forEach(seg=>seg.addEventListener("click",e=>{
+  const b=e.target.closest("button");if(!b)return;
+  $$("button",seg).forEach(x=>x.classList.toggle("on",x===b));
+  sw[seg.dataset.g]=b.dataset.v;renderSwap();
+}));
+renderSwap();
+
+/* ---------- Hilt tree ---------- */
+const HINFO={
+  singleton:["SingletonComponent","Sống cùng <b>Application</b>: tạo khi app khởi động, huỷ khi process bị kill.<br>Scope: <code>@Singleton</code>. Đặt ở đây: Retrofit, OkHttpClient, AppDatabase, FirebaseAuth, Repository.<br>Context có sẵn: <code>@ApplicationContext</code>."],
+  retained:["ActivityRetainedComponent","Sống qua <b>configuration change</b> (xoay màn hình), giống ViewModel. Huỷ khi Activity kết thúc hẳn.<br>Scope: <code>@ActivityRetainedScoped</code>. Phù hợp với state dùng chung giữa nhiều ViewModel của cùng một Activity."],
+  vm:["ViewModelComponent","Sống cùng một <b>ViewModel</b>. Mỗi <code>@HiltViewModel</code> có một component riêng.<br>Scope: <code>@ViewModelScoped</code>. Binding có sẵn: <code>SavedStateHandle</code> (nhận tham số navigation, khôi phục state)."],
+  activity:["ActivityComponent","Sống cùng một instance <b>Activity</b>, bị tạo lại khi xoay màn hình.<br>Scope: <code>@ActivityScoped</code>. Context có sẵn: <code>@ActivityContext</code>, Activity. Ví dụ: một helper xin permission (A03) cần Activity."],
+  fragment:["FragmentComponent","Sống cùng một <b>Fragment</b> (bài A05.b). Scope: <code>@FragmentScoped</code>. Fragment phải có <code>@AndroidEntryPoint</code>, và Activity chứa nó cũng vậy."],
+  view:["ViewComponent","Sống cùng một <b>View</b> tự viết (custom View có <code>@AndroidEntryPoint</code>). Scope: <code>@ViewScoped</code>. Ít dùng khi làm app bằng Compose."],
+  service:["ServiceComponent","Sống cùng một <b>Service</b> (bài A16), kể cả <code>FirebaseMessagingService</code> (A15.5). Scope: <code>@ServiceScoped</code>. Tiêm bằng field injection: <code>@Inject lateinit var</code>."]
+};
+$$(".hnode").forEach(n=>n.addEventListener("click",()=>{
+  $$(".hnode").forEach(x=>x.classList.toggle("on",x===n));
+  const [t,d]=HINFO[n.dataset.k];$("#hinfo").innerHTML="<h4>"+t+"</h4>"+d;
+}));
+
+/* ---------- Build pipeline ---------- */
+const PIPE={
+  src:["Mã nguồn","Code <code>.kt</code>, layout <code>.xml</code>, <code>AndroidManifest.xml</code>, ảnh trong <code>res/</code>, file thô trong <code>assets/</code> (như <code>student.html</code> của Student App v3)."],
+  kotlinc:["kotlinc + KSP","Trước tiên KSP đọc annotation và <b>sinh thêm code</b>: Room sinh <code>AppDatabase_Impl</code>, Hilt sinh <code>Hilt_MainActivity</code> và các <code>*_Factory</code>. Sau đó kotlinc biên dịch toàn bộ thành <b>JVM bytecode</b> (<code>.class</code>)."],
+  d8:["D8 (debug) / R8 (release)","<b>D8</b> chuyển <code>.class</code> thành <b>DEX</b> (Dalvik Executable) và desugar để dùng được Java 8+ API trên máy cũ. Bản release bật minify thì <b>R8</b> làm thay D8, đồng thời shrink, optimize, obfuscate, và xuất <code>mapping.txt</code>. Một file DEX chứa tối đa 65.536 method reference, vượt quá thì tách thành <code>classes2.dex</code>…"],
+  aapt:["AAPT2","Biên dịch resource: XML thành <b>binary XML</b>, sinh bảng <code>resources.arsc</code> (ánh xạ <code>R.string.app_name</code> ↔ giá trị) và class <code>R</code>. Đây là lý do mở APK bằng unzip thì không đọc được XML mà phải dùng apktool hoặc jadx."],
+  pkg:["Đóng gói APK / AAB","Gộp DEX, resource, assets, <code>lib/*.so</code> vào một file ZIP. Khi lên Google Play thì nộp <b>AAB</b>, Play tự tạo <b>split APK</b> theo ABI, mật độ màn hình và ngôn ngữ cho từng máy. <code>zipalign</code> căn lề dữ liệu để đọc nhanh hơn."],
+  sign:["Ký (apksigner)","APK <b>bắt buộc phải được ký</b> mới cài được. Bản debug ký bằng <code>~/.android/debug.keystore</code>. Chữ ký v2/v3 nằm trong <b>APK Signing Block</b> và bảo vệ toàn bộ file, sửa 1 byte là mất hiệu lực. Android chỉ cho <b>cập nhật</b> một app khi chữ ký trùng với bản đang cài."],
+  art:["ART trên thiết bị","<b>Android Runtime</b> (thay Dalvik từ Android 5.0) chạy DEX: lúc đầu dùng interpreter/JIT, sau đó biên dịch AOT các đoạn code hay chạy dựa trên profile (Baseline Profile giúp app khởi động nhanh). Mỗi app chạy trong một <b>sandbox</b> với Linux UID riêng, dữ liệu nằm ở <code>/data/data/&lt;package&gt;</code>."]
+};
+$$("#pipe button").forEach(b=>b.addEventListener("click",()=>{
+  $$("#pipe button").forEach(x=>x.classList.toggle("on",x===b));
+  const [t,d]=PIPE[b.dataset.k];$("#pipeInfo").innerHTML="<b>"+t+"</b><br>"+d;
+}));
+
+/* ---------- APK explorer ---------- */
+const APK={
+  manifest:["AndroidManifest.xml","Dạng <b>binary XML</b> (AXML), không đọc trực tiếp được. jadx hoặc apktool giải mã ra XML.<br>Chứa: package, <code>uses-permission</code>, Activity, <b>Service</b>, Receiver, Provider, cờ <code>exported</code>, <code>debuggable</code>, <code>networkSecurityConfig</code>. <b>Đây là file người dịch ngược đọc đầu tiên</b> để biết app có những cửa vào nào."],
+  dex:["classes.dex","Toàn bộ <b>bytecode</b> của code bạn viết, của thư viện (Retrofit, Gson, Coil, Compose…) và của code KSP sinh ra. jadx dịch file này ra Java. Các chuỗi hằng như URL, key, tên bảng SQL đều đọc được bằng <code>strings classes.dex</code>."],
+  dex2:["classes2.dex …","<b>Multidex</b>: khi vượt 65.536 method reference thì code được tách sang file DEX tiếp theo. App Compose cùng nhiều thư viện thường có vài file DEX nếu chưa bật R8."],
+  arsc:["resources.arsc","<b>Bảng resource</b> đã biên dịch: ID ↔ giá trị của <code>strings</code>, <code>colors</code>, <code>dimens</code>… Plugin google-services đưa <code>google_api_key</code>, <code>firebase_database_url</code>, <code>project_id</code> vào đây (xem bằng <code>apktool d</code> trong <code>res/values/strings.xml</code>)."],
+  res:["res/","Layout, drawable, menu, font… <b>XML đã ở dạng nhị phân</b>, ảnh PNG/WebP giữ nguyên. Khi bật <code>isShrinkResources</code> và tối ưu resource, tên file có thể bị rút gọn."],
+  reslayout:["res/layout, res/drawable","Layout XML (với app dùng View) và ảnh. App 100% Compose có rất ít layout XML vì UI nằm trong DEX."],
+  assets:["assets/","File thô, <b>giữ nguyên định dạng</b>, đọc bằng <code>context.assets.open()</code>. Ví dụ <code>student.html</code> (Student App v3), file JSON mẫu, model ML. Ai mở APK cũng đọc được, nên đừng đặt dữ liệu nhạy cảm ở đây."],
+  lib:["lib/","Thư viện native <code>.so</code> (C/C++ qua NDK), chia theo kiến trúc CPU. Dịch ngược khó hơn DEX (cần Ghidra/IDA), nên một số app đặt logic nhạy cảm ở đây. Tuy vậy, code native vẫn bị Frida hook được."],
+  libabi:["lib/&lt;abi&gt;/*.so","<code>arm64-v8a</code> cho điện thoại thật, <code>x86_64</code> cho emulator. Từ Android 15, Google yêu cầu file <code>.so</code> căn lề theo trang 16 KB."],
+  meta:["META-INF/","Chữ ký kiểu cũ <b>v1 (JAR signing)</b>: <code>MANIFEST.MF</code>, <code>CERT.SF</code>, <code>CERT.RSA</code>, cùng các file <code>*.version</code> của thư viện AndroidX và Kotlin. apktool khi build lại sẽ bỏ chữ ký cũ, nên bạn phải ký lại."],
+  kotlin:["kotlin/","Metadata của thư viện chuẩn Kotlin (<code>*.kotlin_builtins</code>). Nhìn thấy thư mục này là biết app viết bằng Kotlin."],
+  sigblock:["APK Signing Block (v2/v3/v4)","<b>Không phải một file</b> trong ZIP mà là một vùng dữ liệu nằm trước Central Directory. Chữ ký v2 trở lên bảo vệ toàn bộ nội dung APK. v3 hỗ trợ <b>xoay key</b>. Kiểm tra bằng <code>apksigner verify --print-certs app.apk</code>."]
+};
+$$("#apkTree div").forEach(d=>d.addEventListener("click",()=>{
+  $$("#apkTree div").forEach(x=>x.classList.toggle("on",x===d));
+  const [t,i]=APK[d.dataset.k];$("#apkInfo").innerHTML="<h4>"+t+"</h4>"+i;
+}));
+
+/* ---------- Kotlin <-> Smali map ---------- */
+$$(".map2 span[data-g]").forEach(s=>{
+  s.addEventListener("mouseenter",()=>$$(".map2 span[data-g='"+s.dataset.g+"']").forEach(x=>x.classList.add("on")));
+  s.addEventListener("mouseleave",()=>$$(".map2 span.on").forEach(x=>x.classList.remove("on")));
+});
+
+/* ---------- R8 toggle ---------- */
+$("#r8seg").addEventListener("click",e=>{
+  const b=e.target.closest("button");if(!b)return;
+  $$("#r8seg button").forEach(x=>x.classList.toggle("on",x===b));
+  $$(".r8 .pane").forEach(p=>p.classList.toggle("on",p.dataset.p===b.dataset.v));
+});
+
+/* ---------- quizzes ---------- */
+$$(".quiz").forEach(q=>{
+  const items=$$(".mcq",q);const score=$(".score",q);let ok=0,done=0;
+  const upd=()=>score.textContent=ok+" / "+items.length+(done===items.length?(ok===items.length?" 🎉":""):"");
+  items.forEach(m=>{
+    $$("button.opt",m).forEach(b=>b.addEventListener("click",()=>{
+      if(m.classList.contains("done"))return;
+      m.classList.add("done");done++;
+      const right=b.dataset.k===m.dataset.answer;if(right)ok++;
+      b.classList.add(right?"ok":"no");
+      if(!right)$("button.opt[data-k='"+m.dataset.answer+"']",m).classList.add("ok");
+      upd();
+    }));
+  });
+  upd();
+});
+
+/* ---------- lab checklists (persist) ---------- */
+const KEY="mad-di-re-labs";
+let st={};try{st=JSON.parse(store.get(KEY)||"{}");}catch(e){}
+const boxes=$$(".checklist input[type=checkbox]");
+function updProg(){
+  const n=boxes.filter(b=>b.checked).length;
+  $("#labProg .bar b").style.width=(boxes.length?n/boxes.length*100:0)+"%";
+  $("#labProg .txt").textContent=n+"/"+boxes.length;
+}
+boxes.forEach(b=>{
+  b.checked=!!st[b.id];b.closest("li").classList.toggle("ok",b.checked);
+  b.addEventListener("change",()=>{st[b.id]=b.checked;store.set(KEY,JSON.stringify(st));b.closest("li").classList.toggle("ok",b.checked);updProg();});
+});
+updProg();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,326 @@
+      <!-- ===================================================================
+           CHAPTER 2: SIMPLE LISTVIEW (EXAMPLE 08.1)
+           =================================================================== -->
+      <section id="ch2-simple-listview" class="chapter-wrapper">
+        <div class="chapter-header">
+          <div class="chapter-meta">
+            <span class="chapter-tag">CHƯƠNG 02</span>
+            <span class="chapter-reading-time">Thời lượng tự học: ~40 phút</span>
+          </div>
+          <h2 class="chapter-title">Xây Dựng Giao Diện Danh Sách Cơ Bản Với Simple ListView (Demo 8.1)</h2>
+          <p class="chapter-desc">
+            Phân tích chi tiết Demo 8.1 trong slide bài giảng: Cấu trúc tệp bố cục hệ thống simple_list_item_1, các tham số khởi tạo của ArrayAdapter&lt;String&gt;, giải phẫu 4 tham số trong bộ lắng nghe sự kiện setOnItemClickListener, và kỹ thuật hiển thị bộ dữ liệu lớn (200+ phần tử) cuộn mượt mà.
+          </p>
+        </div>
+
+        <!-- Lesson 2.1 -->
+        <article id="lesson-2-1" class="lesson-card">
+          <div class="lesson-header">
+            <span class="lesson-badge">BÀI 2.1</span>
+            <h3 class="lesson-title">Bố Cục Từng Dòng Chuẩn: Giải Phẫu android.R.layout.simple_list_item_1</h3>
+          </div>
+
+          <div class="concept-box">
+            <h4>1. android.R.layout.simple_list_item_1 là gì?</h4>
+            <p>
+              Đây là một tệp layout XML có sẵn nằm bên trong hệ điều hành Android (chú ý tiền tố <code>android.R</code> thay vì <code>R</code> của ứng dụng). Mã nguồn gốc của nó trong Android SDK thực chất chỉ là một thẻ TextView đơn giản:
+            </p>
+            <div class="code-wrapper">
+              <button class="copy-code-btn" title="Copy code">Copy</button>
+              <pre><code class="language-xml">&lt;!-- Mã nguồn gốc của simple_list_item_1 trong Android SDK --&gt;
+&lt;TextView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@android:id/text1"
+    android:layout_width="match_parent"
+    android:layout_height="?android:attr/listPreferredItemHeight"
+    android:textAppearance="?android:attr/textAppearanceListItem"
+    android:gravity="center_vertical"
+    android:paddingStart="?android:attr/listPreferredItemPaddingStart"
+    android:paddingEnd="?android:attr/listPreferredItemPaddingEnd"
+    android:minHeight="?android:attr/listPreferredItemHeightSmall" /&gt;</code></pre>
+            </div>
+            <p>
+              Nhờ vậy, khi dùng layout này, mỗi dòng danh sách sẽ có sẵn chiều cao chuẩn theo hệ thống (khoảng 48dp - kích thước chuẩn cho ngón tay chạm của Google Material Design), căn giữa theo chiều dọc và tự động đổi màu theo Theme sáng/tối.
+            </p>
+          </div>
+
+          <div class="concept-box">
+            <h4>2. Thiết kế Layout màn hình chính trong Demo 8.1 (activity_main.xml)</h4>
+            <p>
+              Gồm một <code>TextView</code> (ID: <code>selectedTV</code>) ghim ở phía trên để hiển thị dòng vừa chọn, và một <code>ListView</code> (ID: <code>simpleListView</code>) chiếm toàn bộ phần diện tích còn lại:
+            </p>
+            <div class="code-wrapper">
+              <button class="copy-code-btn" title="Copy code">Copy</button>
+              <pre><code class="language-xml">&lt;?xml version="1.0" encoding="utf-8"?&gt;
+&lt;androidx.constraintlayout.widget.ConstraintLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"&gt;
+
+    &lt;!-- TextView hiển thị item được chọn --&gt;
+    &lt;TextView
+        android:id="@+id/selectedTV"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:padding="16dp"
+        android:text="Chưa có mục nào được chọn"
+        android:textSize="18sp"
+        android:textStyle="bold"
+        android:textColor="#2563EB"
+        app:layout_constraintLeft_toLeftOf="parent"
+        app:layout_constraintRight_toRightOf="parent"
+        app:layout_constraintTop_toTopOf="parent" /&gt;
+
+    &lt;!-- ListView chiếm toàn bộ phần còn lại (0dp match_constraint) --&gt;
+    &lt;ListView
+        android:id="@+id/simpleListView"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:layout_marginTop="8dp"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/selectedTV"
+        app:layout_constraintBottom_toBottomOf="parent" /&gt;
+
+&lt;/androidx.constraintlayout.widget.ConstraintLayout&gt;</code></pre>
+            </div>
+            <div class="figure-card">
+              <img src="images/p1_demo_simple_listview.png" alt="Demo Simple ListView" class="figure-img">
+              <div class="figure-caption">Hình 2.1: Trích xuất Slide A08 p1 (Trang 10-12) - Thiết kế giao diện Demo 8.1 Simple ListView</div>
+            </div>
+          </div>
+
+          <div class="task-item">
+            <input type="checkbox" id="task-2-1" class="task-checkbox" data-task-id="w4a-ch2-task-1">
+            <label for="task-2-1">Tôi đã hiểu cấu trúc bên trong simple_list_item_1 và cách neo ListView bằng ConstraintLayout.</label>
+          </div>
+        </article>
+
+        <!-- Lesson 2.2 -->
+        <article id="lesson-2-2" class="lesson-card">
+          <div class="lesson-header">
+            <span class="lesson-badge">BÀI 2.2</span>
+            <h3 class="lesson-title">Khởi Tạo ArrayAdapter: Phân Tích 3 Tham Số Cốt Lõi</h3>
+          </div>
+
+          <div class="concept-box">
+            <h4>1. Phân tích hàm dựng ArrayAdapter</h4>
+            <div class="code-wrapper">
+              <button class="copy-code-btn" title="Copy code">Copy</button>
+              <pre><code class="language-kotlin">val adapter = ArrayAdapter&lt;String&gt;(
+    this,                             // Tham số 1: Context của Activity hiện tại
+    android.R.layout.simple_list_item_1, // Tham số 2: ID tệp layout cho từng dòng
+    items                             // Tham số 3: Nguồn dữ liệu (ArrayList hoặc Array)
+)
+simpleListView.adapter = adapter</code></pre>
+            </div>
+            <ul>
+              <li><strong>Tham số 1 (<code>context: Context</code>):</strong> Cho phép Adapter truy cập vào dịch vụ hệ thống như <code>LayoutInflater</code> để bơm layout và lấy tài nguyên màu sắc, phông chữ.</li>
+              <li><strong>Tham số 2 (<code>resource: Int</code>):</strong> Mã định danh layout đại diện cho một dòng. Trong trường hợp của <code>ArrayAdapter&lt;T&gt;</code> cơ bản, layout này bắt buộc phải chứa một <code>TextView</code> (hoặc chính nó là một thẻ TextView).</li>
+              <li><strong>Tham số 3 (<code>objects: List&lt;T&gt;</code>):</strong> Danh sách các đối tượng dữ liệu trong bộ nhớ. Khi danh sách này thay đổi (thêm/xóa phần tử), chỉ cần gọi <code>adapter.notifyDataSetChanged()</code> là ListView tự động cập nhật lại!</li>
+            </ul>
+          </div>
+
+          <div class="task-item">
+            <input type="checkbox" id="task-2-2" class="task-checkbox" data-task-id="w4a-ch2-task-2">
+            <label for="task-2-2">Tôi đã nắm rõ ý nghĩa 3 tham số trong constructor của ArrayAdapter.</label>
+          </div>
+        </article>
+
+        <!-- Lesson 2.3 -->
+        <article id="lesson-2-3" class="lesson-card">
+          <div class="lesson-header">
+            <span class="lesson-badge">BÀI 2.3</span>
+            <h3 class="lesson-title">Xử Lý Sự Kiện Chạm Dòng: Giải Mã 4 Tham Số Trong setOnItemClickListener</h3>
+          </div>
+
+          <div class="concept-box">
+            <h4>1. Tại sao không dùng setOnClickListener cho ListView?</h4>
+            <p>
+              Nếu bạn gọi <code>simpleListView.setOnClickListener { ... }</code>, Android sẽ bỏ qua hoặc ném lỗi cảnh báo! Lý do là ListView chứa hàng trăm dòng con; bạn không click vào toàn bộ cái khung ListView mà là click vào <strong>một dòng cụ thể (an Item)</strong> trong đó. Vì thế, BẮT BUỘC phải dùng <code>setOnItemClickListener</code>!
+            </p>
+          </div>
+
+          <div class="concept-box">
+            <h4>2. Giải mã chi tiết 4 tham số trong Lambda Listener</h4>
+            <div class="code-wrapper">
+              <button class="copy-code-btn" title="Copy code">Copy</button>
+              <pre><code class="language-kotlin">simpleListView.setOnItemClickListener { parent, view, position, id ->
+    val text = "Vị trí index: $position\nDữ liệu: ${items[position]}"
+    selectedTV.text = text
+}</code></pre>
+            </div>
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Tham số</th>
+                    <th>Kiểu dữ liệu</th>
+                    <th>Ý nghĩa và mục đích sử dụng</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><code>parent</code> (hoặc <code>adapterView</code>)</td>
+                    <td><code>AdapterView&lt;*&gt;</code></td>
+                    <td>Đối tượng AdapterView chứa item vừa click (ở đây chính là đối tượng <code>simpleListView</code>). Dùng khi cần gọi hàm của ListView.</td>
+                  </tr>
+                  <tr>
+                    <td><code>view</code></td>
+                    <td><code>View</code></td>
+                    <td>Chính là đối tượng <code>View</code> (dòng) cụ thể đang được người dùng chạm vào. Dùng nếu bạn muốn đổi màu nền dòng đó hoặc tìm View con bên trong.</td>
+                  </tr>
+                  <tr>
+                    <td><strong><code>position</code></strong></td>
+                    <td><strong><code>Int</code></strong></td>
+                    <td><strong>Tham số quan trọng nhất!</strong> Chỉ số index (đếm từ 0) của item trong Adapter. Dùng số này để truy xuất đúng dữ liệu: <code>items[position]</code>!</td>
+                  </tr>
+                  <tr>
+                    <td><code>id</code></td>
+                    <td><code>Long</code></td>
+                    <td>Mã định danh hàng (row id) của item được trả về bởi hàm <code>adapter.getItemId(position)</code>. Thường dùng khi làm việc với Database (khóa chính SQLite).</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="figure-card">
+              <img src="images/p1_simple_listview_phone.png" alt="Kết quả chạy Demo 8.1 trên điện thoại" class="figure-img" style="max-height: 400px;">
+              <div class="figure-caption">Hình 2.2: Trích xuất Slide A08 p1 (Trang 14) - Kết quả chọn dòng hiển thị trên TextView</div>
+            </div>
+          </div>
+
+          <div class="task-item">
+            <input type="checkbox" id="task-2-3" class="task-checkbox" data-task-id="w4a-ch2-task-3">
+            <label for="task-2-3">Tôi đã hiểu rõ vai trò của 4 tham số parent, view, position, id trong setOnItemClickListener.</label>
+          </div>
+        </article>
+
+        <!-- Lesson 2.4 -->
+        <article id="lesson-2-4" class="lesson-card">
+          <div class="lesson-header">
+            <span class="lesson-badge">BÀI 2.4</span>
+            <h3 class="lesson-title">Xử Lý Bộ Dữ Liệu Lớn (200+ Items) &amp; Tối Ưu Hóa Cuộn Mượt</h3>
+          </div>
+
+          <div class="concept-box">
+            <h4>1. Mã nguồn hoàn chỉnh MainActivity.kt (Demo 8.1 trong slide)</h4>
+            <div class="code-wrapper">
+              <button class="copy-code-btn" title="Copy code">Copy</button>
+              <pre><code class="language-kotlin">class MainActivity : AppCompatActivity() {
+    private lateinit var selectedTV: TextView
+    private lateinit var simpleListView: ListView
+    private val items = arrayListOf&lt;String&gt;()
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setContentView(R.layout.activity_main)
+
+        simpleListView = findViewById(R.id.simpleListView)
+        selectedTV = findViewById(R.id.selectedTV)
+
+        // Tạo 201 phần tử dữ liệu: "Data 0", "Data 1", ..., "Data 200"
+        for (i in 0..200) {
+            items.add("Data $i")
+        }
+
+        // Tạo và gắn Adapter
+        val adapter = ArrayAdapter(this, android.R.layout.simple_list_item_1, items)
+        simpleListView.adapter = adapter
+
+        // Bắt sự kiện chọn item
+        simpleListView.setOnItemClickListener { _, _, position, _ ->
+            val text = "Position: $position\nData: ${items[position]}"
+            selectedTV.text = text
+        }
+    }
+}</code></pre>
+            </div>
+          </div>
+
+          <div class="concept-box">
+            <h4>2. Cảnh báo hiệu năng: Đừng bao giờ đặt layout_height="wrap_content" cho ListView!</h4>
+            <div class="alert-box warning">
+              <strong>Nguyên tắc vàng:</strong> Luôn đặt <code>android:layout_height="match_parent"</code> (hoặc <code>0dp</code> trong ConstraintLayout) cho ListView!
+              <br><em>Giải thích:</em> Nếu bạn đặt <code>layout_height="wrap_content"</code>, Android sẽ buộc phải chạy vòng lặp gọi <code>getView()</code> trên TẤT CẢ các item trong danh sách ngay khi khởi động để đo xem tổng chiều cao của danh sách là bao nhiêu. Nếu danh sách có 10,000 phần tử, ứng dụng sẽ bị đơ cứng (freeze) ngay lập tức!
+            </div>
+          </div>
+
+          <div class="task-item">
+            <input type="checkbox" id="task-2-4" class="task-checkbox" data-task-id="w4a-ch2-task-4">
+            <label for="task-2-4">Tôi đã nắm vững cách sinh dữ liệu lớn và nguyên tắc không đặt wrap_content cho chiều cao ListView.</label>
+          </div>
+        </article>
+
+        <!-- Lab 02 -->
+        <div id="lab-02" class="lab-card">
+          <div class="lab-header">
+            <span class="lab-badge">LAB THỰC HÀNH 02</span>
+            <h3 class="lab-title">Xây Dựng Bộ Chọn Tỉnh/Thành Phố (City Selector) Kèm Tìm Kiếm Vị Trí</h3>
+          </div>
+
+          <div class="lab-section">
+            <h4>Mục tiêu bài lab:</h4>
+            <p>Xây dựng một màn hình hiển thị danh sách 10 tỉnh thành phố lớn của Việt Nam bằng Simple ListView. Khi người dùng click vào một thành phố, hiển thị Toast thông báo tên thành phố và cập nhật TextView tiêu đề hiển thị mã bưu chính giả lập.</p>
+          </div>
+
+          <button class="solution-toggle-btn">
+            <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+            Xem Giải Pháp Chi Tiết
+          </button>
+          
+          <div class="solution-body">
+            <h5>Mã nguồn xử lý: <code>CitySelectorActivity.kt</code></h5>
+            <div class="code-wrapper">
+              <button class="copy-code-btn" title="Copy code">Copy</button>
+              <pre><code class="language-kotlin">class CitySelectorActivity : AppCompatActivity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setContentView(R.layout.activity_city_selector)
+
+        val tvSelectedCity = findViewById&lt;TextView&gt;(R.id.tvSelectedCity)
+        val lvCities = findViewById&lt;ListView&gt;(R.id.lvCities)
+
+        val cities = listOf(
+            "Thành phố Hồ Chí Minh (700000)",
+            "Thủ đô Hà Nội (100000)",
+            "Thành phố Đà Nẵng (550000)",
+            "Thành phố Hải Phòng (180000)",
+            "Thành phố Cần Thơ (900000)",
+            "Tỉnh Khánh Hòa - Nha Trang (650000)",
+            "Tỉnh Lâm Đồng - Đà Lạt (670000)",
+            "Tỉnh Thừa Thiên Huế (530000)",
+            "Tỉnh Quảng Ninh - Hạ Long (200000)",
+            "Tỉnh Bà Rịa - Vũng Tàu (790000)"
+        )
+
+        val adapter = ArrayAdapter(this, android.R.layout.simple_list_item_1, cities)
+        lvCities.adapter = adapter
+
+        lvCities.setOnItemClickListener { _, _, position, _ ->
+            val cityInfo = cities[position]
+            tvSelectedCity.text = "Địa điểm đã chọn: $cityInfo"
+            Toast.makeText(this, "Bạn đã chọn: $cityInfo", Toast.LENGTH_SHORT).show()
+        }
+    }
+}</code></pre>
+            </div>
+          </div>
+        </div>
+
+        <!-- Quiz 02 -->
+        <div id="quiz-02" class="quiz-card" data-correct="2" data-explanation="Tham số 'position' trong setOnItemClickListener trả về số nguyên Int chính xác chỉ vị trí index của phần tử trong danh sách dữ liệu của Adapter (bắt đầu từ 0).">
+          <div class="quiz-header">
+            <span class="badge-quiz">KIỂM TRA NHANH 02</span>
+            <h4 class="quiz-question">Trong khối Lambda của setOnItemClickListener { parent, view, position, id -> ... }, tham số nào cung cấp chỉ số index (0-based) để truy xuất dữ liệu trong mảng?</h4>
+          </div>
+          <div class="quiz-options">
+            <div class="quiz-option"><span class="opt-letter">A</span> parent</div>
+            <div class="quiz-option"><span class="opt-letter">B</span> view</div>
+            <div class="quiz-option"><span class="opt-letter">C</span> position</div>
+            <div class="quiz-option"><span class="opt-letter">D</span> id</div>
+          </div>
+          <button class="quiz-submit-btn">Kiểm Tra Câu Trả Lời</button>
+          <div class="quiz-feedback" style="display: none;"></div>
+        </div>
+
+      </section>

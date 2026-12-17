@@ -1,0 +1,3027 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Giáo Trình Tự Học Chuyên Sâu: Kiến Trúc Ứng Dụng Android, Vòng Đời, MVC/MVVM, Intent & Fragment</title>
+  
+  <!-- CSS Stylesheet -->
+  <link rel="stylesheet" href="style.css">
+  
+  <!-- KaTeX for Mathematics & Formulas -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
+  
+  <!-- Prism.js for Syntax Highlighting -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css">
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-kotlin.min.js"></script>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-markup.min.js"></script>
+  
+  <!-- Mermaid.js for Diagrams & Flowcharts -->
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", function() {
+      mermaid.initialize({
+        startOnLoad: true,
+        theme: document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'neutral',
+        flowchart: { curve: 'basis', useMaxWidth: true }
+      });
+    });
+  </script>
+</head>
+<body>
+
+  <!-- Top Sticky Navigation Bar -->
+  <header class="navbar">
+    <div class="nav-left">
+      <button class="menu-toggle-btn" id="menuToggleBtn" aria-label="Mở Menu">
+        <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path d="M4 6h16M4 12h16M4 18h16"/>
+        </svg>
+      </button>
+      <a href="#course-overview" class="brand">
+        <div class="brand-icon">AD</div>
+        <div class="brand-text">
+          <span class="brand-title">Android Architecture & UI</span>
+          <span class="brand-subtitle">FIT-HCMUS • Tuần 02 (A03, A04, A05a, A05b)</span>
+        </div>
+      </a>
+    </div>
+
+    <div class="nav-center">
+      <div class="search-box" id="searchTrigger">
+        <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/>
+        </svg>
+        <input type="text" placeholder="Tìm kiếm bài học, lifecycle, intent, fragment... (Ctrl+K)" readonly>
+        <span class="search-kbd">Ctrl+K</span>
+      </div>
+    </div>
+
+    <div class="nav-right">
+      <div class="progress-pill">
+        <span id="progressPillText">0% Hoàn thành</span>
+        <div class="progress-pill-bar">
+          <div class="progress-pill-fill" id="progressPillFill"></div>
+        </div>
+      </div>
+      <button class="theme-toggle-btn" id="themeToggleBtn" aria-label="Chuyển chế độ giao diện" title="Chuyển giao diện (T)">
+        <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- Reading Progress Bar at very top -->
+  <div class="reading-progress-track">
+    <div class="reading-progress-bar" id="readingProgressBar"></div>
+  </div>
+
+  <div class="app-container">
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <span class="sidebar-course-badge">Giáo trình Tự Học</span>
+        <h2 class="sidebar-course-title">Phát Triển Ứng Dụng Di Động (MAD)</h2>
+      </div>
+
+      <nav class="sidebar-nav">
+        <!-- Overview -->
+        <div class="nav-section">
+          <span class="nav-section-title">Tổng quan</span>
+          <ul class="nav-item-list">
+            <li>
+              <a href="#course-overview" class="nav-item-link active">
+                <span class="nav-item-text">
+                  <svg class="nav-item-icon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><path d="M9 22V12h6v10"/></svg>
+                  Giới thiệu Khóa học
+                </span>
+              </a>
+            </li>
+          </ul>
+        </div>
+
+        <!-- Chapter 1 -->
+        <div class="nav-section">
+          <span class="nav-section-title">01. Nền Tảng & Thành Phần Cốt Lõi</span>
+          <ul class="nav-item-list">
+            <li><a href="#lesson-1-1" class="nav-item-link"><span class="nav-item-text">1.1 Kiến trúc Stack & Build Pipeline</span></a></li>
+            <li><a href="#lesson-1-2" class="nav-item-link"><span class="nav-item-text">1.2 Sandbox Linux & Tiến trình</span></a></li>
+            <li><a href="#lesson-1-3" class="nav-item-link"><span class="nav-item-text">1.3 4 Thành phần Cốt lõi (Anatomy)</span></a></li>
+            <li><a href="#lab-01" class="nav-item-link"><span class="nav-item-text">Lab 01: Currency Converter</span><span class="nav-badge lab">Lab 1</span></a></li>
+            <li><a href="#quiz-01" class="nav-item-link"><span class="nav-item-text">Quiz 01: Fundamentals Check</span><span class="nav-badge quiz">Quiz</span></a></li>
+          </ul>
+        </div>
+
+        <!-- Chapter 2 -->
+        <div class="nav-section">
+          <span class="nav-section-title">02. Vòng Đời & Task Stack</span>
+          <ul class="nav-item-list">
+            <li><a href="#lesson-2-1" class="nav-item-link"><span class="nav-item-text">2.1 Cơ chế LMK & Độ ưu tiên</span></a></li>
+            <li><a href="#lesson-2-2" class="nav-item-link"><span class="nav-item-text">2.2 7 Callbacks Vòng đời Activity</span></a></li>
+            <li><a href="#lesson-2-3" class="nav-item-link"><span class="nav-item-text">2.3 Task & Activity Back Stack</span></a></li>
+            <li><a href="#lesson-2-4" class="nav-item-link"><span class="nav-item-text">2.4 Thay đổi Cấu hình & Xoay màn hình</span></a></li>
+            <li><a href="#simulator-section" class="nav-item-link"><span class="nav-item-text">Trình Mô phỏng Vòng đời</span><span class="nav-badge" style="background:var(--accent-light);color:var(--accent-primary)">Tool</span></a></li>
+            <li><a href="#lab-02" class="nav-item-link"><span class="nav-item-text">Lab 02: Transitioning States</span><span class="nav-badge lab">Lab 2</span></a></li>
+            <li><a href="#quiz-02" class="nav-item-link"><span class="nav-item-text">Quiz 02: Lifecycle Check</span><span class="nav-badge quiz">Quiz</span></a></li>
+          </ul>
+        </div>
+
+        <!-- Chapter 3 -->
+        <div class="nav-section">
+          <span class="nav-section-title">03. Tài Nguyên & Đa Ngôn Ngữ</span>
+          <ul class="nav-item-list">
+            <li><a href="#lesson-3-1" class="nav-item-link"><span class="nav-item-text">3.1 Cấu trúc Resource & Qualifiers</span></a></li>
+            <li><a href="#lesson-3-2" class="nav-item-link"><span class="nav-item-text">3.2 Localization & Translations Editor</span></a></li>
+            <li><a href="#lesson-3-3" class="nav-item-link"><span class="nav-item-text">3.3 Đổi Ngôn ngữ & Ảnh Runtime</span></a></li>
+            <li><a href="#lab-03" class="nav-item-link"><span class="nav-item-text">Lab 03: Localization App</span><span class="nav-badge lab">Lab 3</span></a></li>
+            <li><a href="#quiz-03" class="nav-item-link"><span class="nav-item-text">Quiz 03: Localization Check</span><span class="nav-badge quiz">Quiz</span></a></li>
+          </ul>
+        </div>
+
+        <!-- Chapter 4 -->
+        <div class="nav-section">
+          <span class="nav-section-title">04. Kiến Trúc UI: MVC, MVVM & Compose</span>
+          <ul class="nav-item-list">
+            <li><a href="#lesson-4-1" class="nav-item-link"><span class="nav-item-text">4.1 Mô hình MVC trong Android</span></a></li>
+            <li><a href="#lesson-4-2" class="nav-item-link"><span class="nav-item-text">4.2 Mô hình MVVM & StateFlow</span></a></li>
+            <li><a href="#lesson-4-3" class="nav-item-link"><span class="nav-item-text">4.3 Jetpack Compose & State Hoisting</span></a></li>
+            <li><a href="#lesson-4-4" class="nav-item-link"><span class="nav-item-text">4.4 Bảng So Sánh Kiến Trúc Toàn Diện</span></a></li>
+            <li><a href="#lab-04" class="nav-item-link"><span class="nav-item-text">Lab 04: Refactor MVC -> MVVM</span><span class="nav-badge lab">Lab 4</span></a></li>
+            <li><a href="#quiz-04" class="nav-item-link"><span class="nav-item-text">Quiz 04: Architecture Check</span><span class="nav-badge quiz">Quiz</span></a></li>
+          </ul>
+        </div>
+
+        <!-- Chapter 5 -->
+        <div class="nav-section">
+          <span class="nav-section-title">05. Giao Tiếp & Điều Hướng: Intent</span>
+          <ul class="nav-item-list">
+            <li><a href="#lesson-5-1" class="nav-item-link"><span class="nav-item-text">5.1 Bản chất Intent: Explicit vs Implicit</span></a></li>
+            <li><a href="#lesson-5-2" class="nav-item-link"><span class="nav-item-text">5.2 Cấu trúc Thông điệp Intent</span></a></li>
+            <li><a href="#lesson-5-3" class="nav-item-link"><span class="nav-item-text">5.3 Intent Filter & Cơ chế Phân giải</span></a></li>
+            <li><a href="#lesson-5-4" class="nav-item-link"><span class="nav-item-text">5.4 Trả Dữ liệu về: onActivityResult</span></a></li>
+            <li><a href="#lesson-5-5" class="nav-item-link"><span class="nav-item-text">5.5 Built-in Intent & ShareCompat</span></a></li>
+            <li><a href="#intent-builder-section" class="nav-item-link"><span class="nav-item-text">Công cụ Intent Builder</span><span class="nav-badge" style="background:var(--accent-light);color:var(--accent-primary)">Tool</span></a></li>
+            <li><a href="#lab-05" class="nav-item-link"><span class="nav-item-text">Lab 05: Intent Navigation & Result</span><span class="nav-badge lab">Lab 5</span></a></li>
+            <li><a href="#quiz-05" class="nav-item-link"><span class="nav-item-text">Quiz 05: Intent Check</span><span class="nav-badge quiz">Quiz</span></a></li>
+          </ul>
+        </div>
+
+        <!-- Chapter 6 -->
+        <div class="nav-section">
+          <span class="nav-section-title">06. Fragment: Giao Diện Module Hóa</span>
+          <ul class="nav-item-list">
+            <li><a href="#lesson-6-1" class="nav-item-link"><span class="nav-item-text">6.1 Khái niệm & Mục đích Fragment</span></a></li>
+            <li><a href="#lesson-6-2" class="nav-item-link"><span class="nav-item-text">6.2 Vòng Đời Fragment vs Activity</span></a></li>
+            <li><a href="#lesson-6-3" class="nav-item-link"><span class="nav-item-text">6.3 Fragment Tĩnh (XML) vs Động</span></a></li>
+            <li><a href="#lesson-6-4" class="nav-item-link"><span class="nav-item-text">6.4 Giao tiếp: Callback Interface</span></a></li>
+            <li><a href="#lab-06" class="nav-item-link"><span class="nav-item-text">Lab 06: Master-Detail Fragment</span><span class="nav-badge lab">Lab 6</span></a></li>
+            <li><a href="#quiz-06" class="nav-item-link"><span class="nav-item-text">Quiz 06: Fragment Check</span><span class="nav-badge quiz">Quiz</span></a></li>
+          </ul>
+        </div>
+
+        <!-- Chapter 7 & 8 -->
+        <div class="nav-section">
+          <span class="nav-section-title">07 & 08. Ôn Tập & Đánh Giá</span>
+          <ul class="nav-item-list">
+            <li><a href="#cheatsheet-section" class="nav-item-link"><span class="nav-item-text">Cheat Sheet Tổng Hợp</span></a></li>
+            <li><a href="#concept-map-section" class="nav-item-link"><span class="nav-item-text">Bản Đồ Khái Niệm Toàn Khóa</span></a></li>
+            <li><a href="#exam-prep-section" class="nav-item-link"><span class="nav-item-text">15 Câu Hỏi Thi & Phỏng Vấn</span></a></li>
+            <li><a href="#final-quiz-section" class="nav-item-link"><span class="nav-item-text">Bài Kiểm Tra Tổng Hợp</span><span class="nav-badge quiz">Final</span></a></li>
+            <li><a href="#final-challenge-section" class="nav-item-link"><span class="nav-item-text">Capstone Project Challenge</span><span class="nav-badge lab">Boss</span></a></li>
+          </ul>
+        </div>
+      </nav>
+    </aside>
+
+    <!-- Main Content Stream -->
+    <main class="main-content">
+      <div class="content-wrapper">
+
+        <!-- ==========================================
+             COURSE HERO / DASHBOARD
+             ========================================== -->
+        <section id="course-overview" class="course-hero">
+          <div class="hero-meta-bar">
+            <span class="badge badge-primary">CS422 • Mobile App Development</span>
+            <span class="badge badge-purple">Khoa CNTT - ĐH Khoa học Tự nhiên TP.HCM</span>
+            <span class="badge badge-success">Giảng viên: Nguyễn Lê Hoàng Dũng</span>
+            <span class="badge badge-warning">Tuần 02 • Core Architecture</span>
+          </div>
+
+          <h1 class="hero-title">Khóa Học Tự Học Chuyên Sâu: Nền Tảng Android, Vòng Đời, Kiến Trúc MVC/MVVM, Intent & Fragment</h1>
+          <p class="hero-desc">
+            Chuyển hóa toàn diện kiến thức từ 4 bộ bài giảng (A03, A04, A05a, A05b) cùng 2 dự án mã nguồn thực tế thành một giáo trình tự học trực quan. Khám phá sâu cơ chế Linux Sandbox, máy ảo ART thế hệ mới, cỗ máy trạng thái Lifecycle 7 pha, điều phối Intent liên ứng dụng, kiến trúc phân tầng MVC/MVVM với StateFlow, và xây dựng giao diện đa màn hình thích ứng linh hoạt bằng Fragment.
+          </p>
+
+          <div class="course-stats-grid">
+            <div class="stat-card">
+              <span class="stat-number">6</span>
+              <span class="stat-label">Chương Học Chuyên Sâu</span>
+            </div>
+            <div class="stat-card">
+              <span class="stat-number">23</span>
+              <span class="stat-label">Bài Giảng Lý Thuyết & Code</span>
+            </div>
+            <div class="stat-card">
+              <span class="stat-number">6</span>
+              <span class="stat-label">Bài Lab Thực Hành Từng Bước</span>
+            </div>
+            <div class="stat-card">
+              <span class="stat-number">8</span>
+              <span class="stat-label">Bộ Câu Hỏi Quiz Tương Tác</span>
+            </div>
+            <div class="stat-card">
+              <span class="stat-number">2</span>
+              <span class="stat-label">Công Cụ Trực Quan Hóa Tương Tác</span>
+            </div>
+          </div>
+
+          <!-- Visual Learning Roadmap -->
+          <div class="roadmap-container">
+            <h3 class="roadmap-title">
+              <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"/></svg>
+              Lộ Trình Học Tập Tự Nhiên (Pedagogical Flow)
+            </h3>
+            <div class="roadmap-flow">
+              <div class="roadmap-step">
+                <span class="roadmap-step-num">Chương 1</span>
+                <span>Nền tảng & 4 Trụ Cột Thành Phần</span>
+              </div>
+              <div class="roadmap-step">
+                <span class="roadmap-step-num">Chương 2</span>
+                <span>Vòng Đời & Quản Lý Bộ Nhớ OS</span>
+              </div>
+              <div class="roadmap-step">
+                <span class="roadmap-step-num">Chương 3</span>
+                <span>Tài Nguyên & Đa Bản Địa Hóa</span>
+              </div>
+              <div class="roadmap-step">
+                <span class="roadmap-step-num">Chương 4</span>
+                <span>Kiến Trúc UI: MVC -> MVVM -> Compose</span>
+              </div>
+              <div class="roadmap-step">
+                <span class="roadmap-step-num">Chương 5</span>
+                <span>Điều Hướng & Giao Tiếp Intent</span>
+              </div>
+              <div class="roadmap-step">
+                <span class="roadmap-step-num">Chương 6</span>
+                <span>Module Hóa UI Với Fragment</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==========================================
+             CHƯƠNG 01: NỀN TẢNG VÀ GIẢI PHẪU ỨNG DỤNG ANDROID
+             ========================================== -->
+        <section id="chapter-01" class="chapter-container">
+          <div class="chapter-header">
+            <div class="chapter-badge">Chương 01 • Bài giảng A03 & A04</div>
+            <h2 class="chapter-title">Nền Tảng Hệ Điều Hành & 4 Trụ Cột Thành Phần Cốt Lõi</h2>
+            <p class="chapter-lead">Khám phá cách Android vận hành trên nhân Linux, cơ chế cách ly bảo mật Sandbox, chuỗi đóng gói từ mã nguồn đến bytecode DEX trên máy ảo ART, và 4 khối cấu tạo (building blocks) cơ bản của mọi app Android.</p>
+          </div>
+
+          <!-- Lesson 1.1 -->
+          <article id="lesson-1-1" class="lesson-card">
+            <div class="lesson-header">
+              <span class="lesson-id">Bài học 1.1</span>
+              <h3 class="lesson-title">Kiến Trúc Android Stack, Công Cụ & Chuỗi Xây Dựng (Build Pipeline)</h3>
+            </div>
+
+            <div class="info-box objectives">
+              <div class="info-box-header">🎯 Mục tiêu bài học</div>
+              <ul>
+                <li>Hiểu rõ 5 tầng kiến trúc phần mềm của nền tảng Android.</li>
+                <li>Nắm bắt chính xác chu kỳ biến đổi từ mã nguồn Kotlin/Java sang DEX, AAB và APK.</li>
+                <li>Phân biệt cơ chế thực thi của máy ảo cổ điển Dalvik VM và máy ảo hiện đại Android Runtime (ART).</li>
+              </ul>
+            </div>
+
+            <div class="concept-grid">
+              <div class="concept-card">
+                <h4 class="concept-title">1. What is it? (Khái niệm)</h4>
+                <p class="step-desc">
+                  Android là một hệ điều hành di động mở phát triển trên nhân Linux kernel. Nó bao gồm hệ điều hành, middleware và các ứng dụng cốt lõi. Ngôn ngữ chính thức được Google khuyến nghị là <strong>Kotlin</strong> (bên cạnh Java và C++). Giao diện hiện đại được xây dựng bằng <strong>Jetpack Compose</strong> (khai báo - declarative) hoặc <strong>Views/XML</strong> (thụ động - imperative). Toàn bộ quá trình biên dịch và giải quyết thư viện phụ thuộc được tự động hóa qua <strong>Gradle</strong>.
+                </p>
+              </div>
+
+              <div class="concept-card">
+                <h4 class="concept-title">2. Why do we need it? (Tại sao cần thiết?)</h4>
+                <p class="step-desc">
+                  Phần cứng thiết bị Android vô cùng đa dạng (CPU 32-bit/64-bit, ARM/x86, hàng nghìn kích thước màn hình và dung lượng RAM khác nhau). Để một phần mềm có thể phân phối và chạy ổn định trên hàng tỷ thiết bị mà không cần biên dịch lại cho từng loại phần cứng, Android sử dụng kiến trúc máy ảo chuẩn hóa và cơ chế phân phối ứng dụng thích ứng thông minh (Dynamic Delivery).
+                </p>
+              </div>
+
+              <div class="concept-card">
+                <h4 class="concept-title">3. How does it work? (Chuỗi Pipeline biên dịch & thực thi)</h4>
+                <p class="step-desc">
+                  Quy trình đóng gói từ mã nguồn đến máy ảo ART trên thiết bị:
+                </p>
+                <div class="diagram-container">
+                  <div class="mermaid">
+flowchart LR
+    A["Mã nguồn Kotlin / Java"] --> B["D8 / R8 Compiler"]
+    C["Tài nguyên XML / Images"] --> D["AAPT2 Tool"]
+    B --> E["classes.dex<br/>(Dalvik Executable)"]
+    D --> F["resources.arsc<br/>+ Compiled XML"]
+    E & F --> G["AAB<br/>(Android App Bundle)"]
+    G -->|"Google Play Dynamic Delivery"| H["Optimized Split APK(s)"]
+    H -->|"Cài đặt qua PackageManager"| I["ART Execution Engine<br/>(AOT + JIT + Profiling)"]
+    
+    style A fill:#e0f2fe,stroke:#0284c7,stroke-width:2px
+    style G fill:#fef3c7,stroke:#d97706,stroke-width:2px
+    style H fill:#dcfce7,stroke:#16a34a,stroke-width:2px
+    style I fill:#f3e8ff,stroke:#7c3aed,stroke-width:2px
+                  </div>
+                  <div class="diagram-caption">Hình 1.1: Chuỗi biên dịch từ mã nguồn sang AAB, APK và máy ảo thực thi ART</div>
+                </div>
+
+                <div class="table-responsive">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Khái niệm</th>
+                        <th>Định nghĩa & Bản chất</th>
+                        <th>Môi trường xuất hiện</th>
+                        <th>Ưu điểm then chốt</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td><strong>AAB (Android App Bundle)</strong></td>
+                        <td>Định dạng <em>xuất bản (publishing format)</em> tải lên Google Play, chứa toàn bộ mã và tài nguyên cho mọi cấu hình. <strong>Không thể cài đặt trực tiếp lên thiết bị!</strong></td>
+                        <td>Google Play Console</td>
+                        <td>Giúp Google Play tự động chia tách thành các gói Split APK nhỏ nhất phù hợp với từng thiết bị, giảm 35-50% dung lượng tải.</td>
+                      </tr>
+                      <tr>
+                        <td><strong>APK (Android Package)</strong></td>
+                        <td>Gói lưu trữ nén (.zip) chứa <code>classes.dex</code>, tài nguyên biên dịch, manifest và chữ ký số. <strong>Định dạng trực tiếp cài đặt lên máy.</strong></td>
+                        <td>Thiết bị vật lý / Giả lập</td>
+                        <td>Chứa đầy đủ mã nhị phân tương thích để PackageManager của Android cài đặt và khởi chạy.</td>
+                      </tr>
+                      <tr>
+                        <td><strong>DEX (Dalvik Executable)</strong></td>
+                        <td>Bytecode đặc thù của Android được tối ưu theo kiến trúc thanh ghi (register-based), gộp chung chuỗi ký tự và lớp vào <code>classes.dex</code>.</td>
+                        <td>Bên trong APK</td>
+                        <td>Nhỏ gọn hơn nhiều so với tập hợp các file <code>.class</code> ngăn xếp (stack-based) của JVM truyền thống.</td>
+                      </tr>
+                      <tr>
+                        <td><strong>ART (Android Runtime)</strong></td>
+                        <td>Máy ảo thực thi hiện đại thay thế Dalvik VM. Sử dụng cơ chế lai: JIT (thông dịch nhanh), AOT (biên dịch trước sang mã máy) và PGO (Profile-Guided Optimization).</td>
+                        <td>Hệ điều hành Android (5.0+)</td>
+                        <td>Khởi động ứng dụng tức thì, tối ưu thời lượng pin, dọn rác (GC) êm dịu không giật lag.</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+              <div class="concept-card">
+                <h4 class="concept-title">4. Common Mistakes (Lỗi thường gặp)</h4>
+                <div class="info-box danger">
+                  <div class="info-box-header">⚠️ Nhầm lẫn tai hại trong thi cử và phỏng vấn</div>
+                  <ul>
+                    <li><strong>Nhầm AAB có thể copy vào điện thoại để cài đặt:</strong> AAB là định dạng lưu trữ trên Google Play, lệnh <code>adb install myapp.aab</code> sẽ bị từ chối ngay. Thiết bị chỉ cài đặt file APK.</li>
+                    <li><strong>Nghĩ rằng Kotlin chạy trực tiếp trên máy ảo Java (JVM) trên điện thoại:</strong> Android KHÔNG chứa JVM của Oracle. Mã Kotlin/Java biên dịch thành bytecode <code>.class</code>, sau đó trình nén D8/R8 tối ưu thành <code>classes.dex</code> để chạy trên <strong>ART</strong>.</li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+
+            <!-- Think First Block -->
+            <div class="think-first-box">
+              <div class="think-first-header">
+                🧠 Câu Hỏi Suy Ngẫm: Tại sao Google chuyển từ Dalvik (JIT hoàn toàn) sang ART (Lai AOT/JIT)?
+              </div>
+              <p class="think-first-prompt">
+                Nếu Dalvik dịch từng dòng bytecode sang mã máy mỗi khi ứng dụng chạy (Just-In-Time), điện thoại phải chịu chi phí tính toán gì về CPU và PIN? Và nếu AOT dịch toàn bộ sang mã máy khi vừa cài đặt (như Android 5.0 ban đầu), nhược điểm của nó là gì?
+              </p>
+              <div class="reveal-actions">
+                <button class="reveal-btn" data-target="think-art-ans">
+                  <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+                  Xem Lời Giải Thích Chuyên Sâu
+                </button>
+              </div>
+              <div class="reveal-content" id="think-art-ans">
+                <strong>Giải thích cơ chế ART hiện đại:</strong><br>
+                1. <em>Với Dalvik (JIT):</em> Mỗi lần mở app, CPU liên tục phải dịch bytecode -> máy nóng, hao pin, giao diện bị giật (frame drop).<br>
+                2. <em>Với AOT thuần túy (Android 5.0):</em> Cài đặt app tốn hàng chục phút, dung lượng chiếm bộ nhớ trong tăng gấp đôi, nâng cấp hệ điều hành mất hàng giờ để "Optimizing apps".<br>
+                3. <em>Giải pháp ART lai (Từ Android 7.0+):</em> Khi cài app, dùng JIT khởi động ngay lập tức. Khi người dùng sử dụng, ART ghi lại hồ sơ (profile) các hàm chạy thường xuyên nhất. Ban đêm khi điện thoại cắm sạc và nhàn rỗi, trình nền <code>dex2oat</code> sẽ biên dịch AOT riêng các hàm "nóng" đó thành mã máy cực nhanh!
+              </div>
+            </div>
+          </article>
+
+          <!-- Lesson 1.2 -->
+          <article id="lesson-1-2" class="lesson-card">
+            <div class="lesson-header">
+              <span class="lesson-id">Bài học 1.2</span>
+              <h3 class="lesson-title">Mô Hình Bảo Mật Linux Sandbox & Tiến Trình Độc Lập</h3>
+            </div>
+
+            <div class="concept-grid">
+              <div class="concept-card">
+                <h4 class="concept-title">1. What is it? (Hộp Cát Bảo Mật - Security Sandbox)</h4>
+                <p class="step-desc">
+                  Mỗi ứng dụng Android chạy bên trong một <strong>hộp cát bảo mật (security sandbox)</strong> riêng biệt trên nền tảng Linux đa người dùng (multi-user Linux). Mặc định, một ứng dụng không thể đọc ghi dữ liệu hoặc can thiệp vào tiến trình của ứng dụng khác nếu không được cấp phép rõ ràng.
+                </p>
+              </div>
+
+              <div class="concept-card">
+                <h4 class="concept-title">2. Cơ chế Hoạt Động Cốt Lõi (3 Nguyên Tắc Bất Di Bất Dịch)</h4>
+                <div class="diagram-container">
+                  <div class="mermaid">
+flowchart TD
+    subgraph LinuxKernel ["Nhân Linux (Multi-User Kernel)"]
+        subgraph AppA ["Ứng Dụng A (UID: 10145)"]
+            P1["Process độc lập"]
+            V1["Instance Máy Ảo ART riêng"]
+            F1["Thư mục /data/data/com.app.a<br/>(Quyền: rwx------ 10145)"]
+        end
+        subgraph AppB ["Ứng Dụng B (UID: 10146)"]
+            P2["Process độc lập"]
+            V2["Instance Máy Ảo ART riêng"]
+            F2["Thư mục /data/data/com.app.b<br/>(Quyền: rwx------ 10146)"]
+        end
+    end
+    F1 -. "CẤM TRUY CẬP (Permission Denied)" .- AppB
+    F2 -. "CẤM TRUY CẬP (Permission Denied)" .- AppA
+                  </div>
+                  <div class="diagram-caption">Hình 1.2: Mô hình cô lập UID và Máy ảo ART giữa các ứng dụng trên Android</div>
+                </div>
+
+                <ul style="padding-left:1.5rem; color:var(--text-muted); line-height:1.7;">
+                  <li><strong>Gán UID riêng biệt:</strong> Khi ứng dụng được cài đặt, hệ điều hành Android tự động cấp phát một mã định danh người dùng Linux duy nhất (User ID - ví dụ: <code>u0_a145</code>). Quyền sở hữu tập tin trong <code>/data/data/&lt;package_name&gt;</code> được khóa chặt theo UID này.</li>
+                  <li><strong>Tiến trình (Process) & Máy ảo độc lập:</strong> Mỗi ứng dụng chạy trong một tiến trình Linux riêng và sở hữu một instance máy ảo ART riêng. Nếu Ứng dụng A bị crash hoặc tràn bộ nhớ OutOfMemory, Ứng dụng B và hệ điều hành hoàn toàn không bị ảnh hưởng.</li>
+                  <li><strong>Trường hợp ngoại lệ (Shared User ID):</strong> Hai ứng dụng có thể cùng chạy chung một tiến trình Linux và truy cập chung dữ liệu nếu và chỉ nếu thỏa mãn đồng thời 2 điều kiện:
+                    <ol>
+                      <li>Khai báo cùng thuộc tính <code>android:sharedUserId</code> trong <code>AndroidManifest.xml</code>.</li>
+                      <li>Được ký bởi cùng một chứng chỉ số nhà phát triển (Developer Certificate Keystore).</li>
+                    </ol>
+                  </li>
+                </ul>
+              </div>
+
+              <div class="concept-card">
+                <h4 class="concept-title">3. Phân Loại Quyền Ứng Dụng (Permissions Model)</h4>
+                <p class="step-desc">
+                  Để truy cập dữ liệu nhạy cảm hoặc phần cứng thiết bị, ứng dụng phải xin quyền:
+                </p>
+                <div class="table-responsive">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Loại Quyền</th>
+                        <th>Đặc điểm & Rủi ro</th>
+                        <th>Cách cấp quyền</th>
+                        <th>Ví dụ tiêu biểu</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td><strong>Normal Permissions</strong></td>
+                        <td>Không gây nguy hại đến sự riêng tư của người dùng hoặc sự vận hành của thiết bị.</td>
+                        <td>Khai báo trong <code>AndroidManifest.xml</code>; hệ thống tự động cấp khi cài đặt.</td>
+                        <td><code>INTERNET</code>, <code>ACCESS_NETWORK_STATE</code>, <code>SET_WALLPAPER</code></td>
+                      </tr>
+                      <tr>
+                        <td><strong>Dangerous / Runtime Permissions</strong></td>
+                        <td>Có thể truy cập dữ liệu cá nhân nhạy cảm hoặc kiểm soát thiết bị phần cứng.</td>
+                        <td>Bắt buộc phải xin phép người dùng qua hộp thoại hệ thống tại <strong>Runtime</strong> (khi chuẩn bị thực hiện hành vi).</td>
+                        <td><code>ACCESS_FINE_LOCATION</code>, <code>CAMERA</code>, <code>READ_CONTACTS</code>, <code>RECORD_AUDIO</code></td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- Lesson 1.3 -->
+          <article id="lesson-1-3" class="lesson-card">
+            <div class="lesson-header">
+              <span class="lesson-id">Bài học 1.3</span>
+              <h3 class="lesson-title">Giải Phẫu Ứng Dụng: 4 Thành Phần Cốt Lõi (Core Building Blocks)</h3>
+            </div>
+
+            <div class="info-box big-picture">
+              <div class="info-box-header">🏛️ The Big Picture: 4 Khối Cấu Trúc Cơ Bản Của Android</div>
+              <p>Mọi ứng dụng Android đều được tạo nên từ 4 thành phần nền tảng (Core Components). Mỗi thành phần đảm nhiệm một vai trò chuyên biệt và có chu kỳ sống riêng biệt:</p>
+            </div>
+
+            <div class="diagram-container">
+              <div class="mermaid">
+flowchart TD
+    subgraph AndroidApp ["Giải Phẫu Ứng Dụng Android (4 Trụ Cột Cốt Lõi)"]
+        Act["1. Activity<br/>(Giao diện người dùng GUI & Tương tác)"]
+        Srv["2. Service<br/>(Tác vụ chạy nền không có UI)"]
+        Br["3. Broadcast Receiver<br/>(Lắng nghe sự kiện hệ thống toàn cục)"]
+        Cp["4. Content Provider<br/>(Kho dữ liệu chia sẻ đa ứng dụng)"]
+    end
+    
+    IntentMsg["Thông điệp Intent (Bất đồng bộ)"] -->|"startActivity()"| Act
+    IntentMsg -->|"startService() / bindService()"| Srv
+    IntentMsg -->|"sendBroadcast()"| Br
+    
+    CR["ContentResolver<br/>(query, insert, update, delete)"] -->|"URI (content://...)"| Cp
+
+    style Act fill:#dbeafe,stroke:#1d4ed8,stroke-width:2px
+    style Srv fill:#fef3c7,stroke:#b45309,stroke-width:2px
+    style Br fill:#dcfce7,stroke:#15803d,stroke-width:2px
+    style Cp fill:#f3e8ff,stroke:#6b21a8,stroke-width:2px
+              </div>
+              <div class="diagram-caption">Hình 1.3: Cơ chế kích hoạt 4 thành phần cốt lõi qua Intent và ContentResolver</div>
+            </div>
+
+            <div class="concept-grid">
+              <!-- Activity -->
+              <div class="concept-card">
+                <h4 class="concept-title">1. Activity Class — Màn Hình Trực Quan</h4>
+                <p class="step-desc">
+                  <strong>Khái niệm:</strong> Tương tự như một Form trên Windows hoặc một Webpage. Một Activity cung cấp đúng một cửa sổ giao diện đồ họa (GUI) cho người dùng để hiển thị và thu thập dữ liệu, kèm theo mã xử lý logic (code-behind).<br>
+                  <strong>Entry Point:</strong> Một ứng dụng thông thường có nhiều Activity, nhưng bắt buộc phải chỉ định đúng một Activity làm điểm vào chính (Main Entry), được cấu hình trong <code>AndroidManifest.xml</code> với:
+                </p>
+                <div class="code-wrapper">
+                  <div class="code-header">
+                    <span class="code-filename">AndroidManifest.xml</span>
+                    <button class="copy-code-btn">Copy</button>
+                  </div>
+                  <pre><code class="language-markup">&lt;activity android:name=".MainActivity" android:exported="true"&gt;
+    &lt;intent-filter&gt;
+        &lt;action android:name="android.intent.action.MAIN" /&gt;
+        &lt;category android:name="android.intent.category.LAUNCHER" /&gt;
+    &lt;/intent-filter&gt;
+&lt;/activity&gt;</code></pre>
+                </div>
+              </div>
+
+              <!-- Service -->
+              <div class="concept-card">
+                <h4 class="concept-title">2. Service Class — Công Nhân Chạy Nền Không UI</h4>
+                <p class="step-desc">
+                  <strong>Khái niệm:</strong> Thành phần chạy ngầm dưới nền, hoàn toàn không cung cấp giao diện người dùng (ví dụ: phát nhạc khi tắt màn hình, đồng bộ dữ liệu đám mây, theo dõi GPS cuốc xe).<br>
+                  <strong>Hai dạng chính:</strong>
+                  <ul style="padding-left:1.5rem; margin-top:0.4rem;">
+                    <li><strong>Foreground Service:</strong> Thực hiện tác vụ quan trọng mà người dùng phải nhận biết được. Bắt buộc phải gắn liền với một thông báo thường trực (Persistent Notification) trên thanh trạng thái (status bar). Ví dụ: Trình phát nhạc Spotify.</li>
+                    <li><strong>Bound Service:</strong> Hoạt động theo mô hình Client-Server. Cho phép các Activity hoặc thành phần khác kết nối (bind) vào để gọi trực tiếp các phương thức IPC thông qua đối tượng <code>IBinder</code>.</li>
+                  </ul>
+                </p>
+              </div>
+
+              <!-- Broadcast Receiver -->
+              <div class="concept-card">
+                <h4 class="concept-title">3. Broadcast Receiver Class — Tai Lắng Nghe Sự Kiện Toàn Cục</h4>
+                <p class="step-desc">
+                  <strong>Khái niệm:</strong> Bộ lắng nghe chuyên dụng đợi các thông điệp phát thanh (broadcasts) từ hệ điều hành hoặc ứng dụng khác (ví dụ: pin yếu <code>ACTION_BATTERY_LOW</code>, mất mạng WiFi, có cuộc gọi đến, cắm tai nghe).<br>
+                  <strong>Đặc điểm:</strong> Hoàn toàn không có UI. Khi sự kiện xảy ra khớp với bộ lọc (filter), phương thức <code>onReceive()</code> được kích hoạt trong tối đa vài giây để gửi Notification hoặc khởi động một Service/Activity.
+                </p>
+              </div>
+
+              <!-- Content Provider -->
+              <div class="concept-card">
+                <h4 class="concept-title">4. Content Provider Class — Cầu Nối Chia Sẻ Dữ Liệu</h4>
+                <p class="step-desc">
+                  <strong>Khái niệm:</strong> Thành phần trừu tượng hóa kho dữ liệu bền vững (thường là SQLite database nội bộ) và cung cấp giao diện chuẩn CRUD để chia sẻ an toàn cho các ứng dụng khác.<br>
+                  <strong>Cách truy cập:</strong> Ứng dụng ngoài không thể chạm vào SQLite file của ứng dụng khác, mà phải thông qua <code>ContentResolver</code> cùng địa chỉ định danh <code>content://</code> (URI). Ví dụ truy cập danh bạ hệ thống: <code>content://contacts/people</code>.
+                </p>
+              </div>
+            </div>
+          </article>
+
+          <!-- Lab 01 -->
+          <div id="lab-01" class="lab-card">
+            <div class="lab-header">
+              <div class="lab-meta">
+                <span class="lab-tag">Thực Hành Cấp Độ 1 • Cơ Bản (Starter)</span>
+                <h3 class="lab-title">Lab 01: Ứng Dụng Chuyển Đổi Tiền Tệ (Currency Converter)</h3>
+              </div>
+              <span class="badge badge-success">Thời lượng: 25 phút</span>
+            </div>
+
+            <div class="info-box objectives">
+              <div class="info-box-header">🎯 Mục tiêu Lab</div>
+              <p>Hiện thực hóa dự án <strong>Example1 (Slide A03) & A02_Kotlin-Starter</strong>: làm chủ cách tương tác giữa file giao diện ConstraintLayout XML và mã nguồn Kotlin, bắt sự kiện click nút bấm, định dạng số thập phân tiền tệ bằng DecimalFormat, và bảo vệ chống crash ứng dụng khi người dùng nhập sai.</p>
+            </div>
+
+            <h4 class="lab-section-title">📋 Kịch Bản & Yêu Cầu Kỹ Thuật</h4>
+            <p>Xây dựng màn hình chuyển đổi tiền tệ từ USD sang Đồng Việt Nam (VND) và Đô la Canada (CAD) với tỷ giá cố định:</p>
+            <ul>
+              <li><strong>1 USD = 23,172.50 VND</strong></li>
+              <li><strong>1 USD = 1.32 CAD</strong></li>
+            </ul>
+
+            <div class="task-list">
+              <div class="task-item">
+                <input type="checkbox" class="task-checkbox" data-task-id="lab1-t1">
+                <div class="task-label"><strong>Nhiệm vụ 1:</strong> Thiết kế layout <code>activity_main.xml</code> sử dụng ConstraintLayout với các ID: <code>etUSD</code>, <code>etCAD</code>, <code>etVND</code>, <code>btnConvert</code>, <code>btnClear</code>.</div>
+              </div>
+              <div class="task-item">
+                <input type="checkbox" class="task-checkbox" data-task-id="lab1-t2">
+                <div class="task-label"><strong>Nhiệm vụ 2:</strong> Ánh xạ các Widget bằng <code>findViewById</code> trong <code>onCreate()</code> hoặc khai báo an toàn.</div>
+              </div>
+              <div class="task-item">
+                <input type="checkbox" class="task-checkbox" data-task-id="lab1-t3">
+                <div class="task-label"><strong>Nhiệm vụ 3:</strong> Xử lý sự kiện <code>btnConvert.setOnClickListener</code>: đọc số tiền USD, nhân với tỷ giá, định dạng bằng <code>DecimalFormat("###,###,###,###.##")</code> và hiển thị ra <code>etCAD</code>, <code>etVND</code>.</div>
+              </div>
+              <div class="task-item">
+                <input type="checkbox" class="task-checkbox" data-task-id="lab1-t4">
+                <div class="task-label"><strong>Nhiệm vụ 4:</strong> Xử lý nút <code>btnClear</code> để xóa trắng toàn bộ 3 ô nhập liệu. Bổ sung kiểm tra ngoại lệ chống crash nếu người dùng nhấn Convert khi ô USD rỗng!</div>
+              </div>
+            </div>
+
+            <!-- Solution Container -->
+            <div class="solution-container">
+              <button class="solution-toggle-btn">
+                <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+                Xem Lời Giải Chi Tiết & Mã Nguồn Chuẩn Hóa
+              </button>
+              <div class="solution-body">
+                <div class="code-wrapper">
+                  <div class="code-header">
+                    <span class="code-filename">MainActivity.kt (Refactored & Production Ready)</span>
+                    <button class="copy-code-btn">Copy</button>
+                  </div>
+                  <pre><code class="language-kotlin">package com.hd.a02_kotlin
+
+import android.os.Bundle
+import android.widget.Button
+import android.widget.EditText
+import android.widget.Toast
+import androidx.activity.enableEdgeToEdge
+import androidx.appcompat.app.AppCompatActivity
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
+import java.text.DecimalFormat
+
+class MainActivity : AppCompatActivity() {
+    // Định dạng số tiền tệ chuẩn có dấu phân cách hàng nghìn
+    private val usaDf = DecimalFormat("###,###,###,###.##")
+    private val usd2cad = 1.32
+    private val usd2vnd = 23172.50
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        enableEdgeToEdge() // Hỗ trợ hiển thị tràn viền chuẩn Android hiện đại
+        setContentView(R.layout.activity_main)
+
+        // Xử lý WindowInsets để giao diện không bị thanh StatusBar/NavigationBar che khuất
+        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main)) { v, insets ->
+            val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
+            v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom)
+            insets
+        }
+
+        // 1. Ánh xạ View từ layout XML
+        val etUSD = findViewById&lt;EditText&gt;(R.id.etUSD)
+        val etCAD = findViewById&lt;EditText&gt;(R.id.etCAD)
+        val etVND = findViewById&lt;EditText&gt;(R.id.etVND)
+        val btnConvert = findViewById&lt;Button&gt;(R.id.btnConvert)
+        val btnClear = findViewById&lt;Button&gt;(R.id.btnClear)
+
+        // 2. Bắt sự kiện Chuyển đổi
+        btnConvert.setOnClickListener {
+            val inputStr = etUSD.text.toString().trim()
+            if (inputStr.isEmpty()) {
+                Toast.makeText(this, "Vui lòng nhập số tiền USD!", Toast.LENGTH_SHORT).show()
+                return@setOnClickListener
+            }
+
+            try {
+                val usdVal = inputStr.toDouble()
+                val cadVal = usdVal * usd2cad
+                val vndVal = usdVal * usd2vnd
+
+                etCAD.setText(usaDf.format(cadVal))
+                etVND.setText(usaDf.format(vndVal))
+            } catch (e: NumberFormatException) {
+                Toast.makeText(this, "Định dạng số không hợp lệ!", Toast.LENGTH_SHORT).show()
+            }
+        }
+
+        // 3. Bắt sự kiện Xóa dữ liệu (khắc phục lỗi lặp biến trong slide gốc)
+        btnClear.setOnClickListener {
+            etUSD.text.clear()
+            etCAD.text.clear()
+            etVND.text.clear()
+            etUSD.requestFocus() // Đưa con trỏ quay lại ô USD
+        }
+    }
+}</code></pre>
+                </div>
+                <div class="solution-explanation">
+                  <strong>Phân Tích Giải Thuật & Lỗi Sửa Từ Slide:</strong><br>
+                  • <em>Phát hiện lỗi slide gốc (Slide A03, trang 8 & 9):</em> Trong slide của giảng viên, nút clear bị viết lặp hai lần <code>cadET!!.setText("")</code> mà quên xóa <code>usdET</code>! Code chuẩn đã sửa thành <code>etUSD.text.clear()</code>.<br>
+                  • <em>Tránh toán tử <code>!!</code> (Not-null assertion):</em> Trong slide cũ dùng <code>usdET!!.text</code> có nguy cơ văng <code>NullPointerException</code>. Bằng cách gán biến cục bộ ngay trong <code>onCreate()</code>, ta loại bỏ hoàn toàn các toán tử nguy hiểm <code>!!</code>.<br>
+                  • <em>Chống Crash:</em> Bọc khối chuyển đổi chuỗi <code>inputStr.toDouble()</code> trong <code>try-catch</code> và kiểm tra <code>isEmpty()</code> đảm bảo app không bao giờ bị dừng đột ngột (ANR/Crash).
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Quiz 01 -->
+          <div id="quiz-01" class="quiz-card" data-correct="2" data-explanation="AAB là gói xuất bản cho Google Play Store, hoàn toàn KHÔNG THỂ cài đặt hoặc thực thi trực tiếp trên thiết bị Android! Google Play sẽ sử dụng AAB để tách và xuất ra các file Split APK tối ưu cho từng loại màn hình và CPU của người dùng.">
+            <div class="quiz-header">
+              <span class="quiz-badge">Kiểm tra nhanh 01 • Fundamentals</span>
+              <h4 class="quiz-question">Phát biểu nào sau đây về gói ứng dụng Android (AAB vs APK) là ĐÚNG?</h4>
+            </div>
+            <div class="quiz-options">
+              <div class="quiz-option">A. File AAB có thể copy vào điện thoại và người dùng mở lên để cài đặt trực tiếp như file APK.</div>
+              <div class="quiz-option">B. ART thực thi trực tiếp các file .java và .class mà không cần thông qua file DEX.</div>
+              <div class="quiz-option">C. AAB chỉ là định dạng xuất bản trên Google Play; thiết bị vật lý chỉ cài đặt và thực thi các file APK được sinh ra từ AAB.</div>
+              <div class="quiz-option">D. Mỗi ứng dụng Android chạy chung một Linux User ID (UID) để tiết kiệm tài nguyên bộ nhớ RAM.</div>
+            </div>
+            <button class="quiz-submit-btn">Kiểm Tra Câu Trả Lời</button>
+            <div class="quiz-feedback"></div>
+          </div>
+        </section>
+
+        <!-- ==========================================
+             CHƯƠNG 02: VÒNG ĐỜI VÀ CƠ CHẾ SỐNG CÒN TRONG ANDROID
+             ========================================== -->
+        <section id="chapter-02" class="chapter-container">
+          <div class="chapter-header">
+            <div class="chapter-badge">Chương 02 • Bài giảng A04</div>
+            <h2 class="chapter-title">Cỗ Máy Trạng Thái Vòng Đời (Lifecycle) & Cơ Chế Sống Còn (Life & Death)</h2>
+            <p class="chapter-lead">Khám phá cách Android quản lý vòng đời ứng dụng khi tài nguyên cạn kiệt, cỗ máy 7 trạng thái của Activity, cấu trúc ngăn xếp Back Stack và nguyên nhân sâu xa vì sao xoay màn hình lại hủy hoàn toàn Activity.</p>
+          </div>
+
+          <!-- Lesson 2.1 -->
+          <article id="lesson-2-1" class="lesson-card">
+            <div class="lesson-header">
+              <span class="lesson-id">Bài học 2.1</span>
+              <h3 class="lesson-title">Cơ Chế Sống Còn: Mức Ưu Tiên Tiến Trình & Bộ Hủy LMK (Low-Memory Killer)</h3>
+            </div>
+
+            <div class="concept-grid">
+              <div class="concept-card">
+                <h4 class="concept-title">1. Why does Android kill processes? (Bản chất hệ thống)</h4>
+                <p class="step-desc">
+                  Không giống như hệ điều hành máy tính để bàn (Windows hay macOS) nơi ứng dụng tự quyết định khi nào thoát, <strong>trên Android, ứng dụng hoàn toàn KHÔNG kiểm soát trọn vẹn sự kết thúc vòng đời của mình!</strong><br>
+                  Khi tài nguyên RAM của thiết bị xuống mức thấp tới hạn, trình quản lý bộ nhớ của Linux nhân Android (gọi là <strong>Low-Memory Killer - LMK</strong>) sẽ ra lệnh cưỡng chế tiêu diệt (SIGKILL) bất kỳ tiến trình nào để lấy lại RAM.
+                </p>
+              </div>
+
+              <div class="concept-card">
+                <h4 class="concept-title">2. Bảng Xếp Hạng Ưu Tiên Tiến Trình Bị Hủy (Slide A04 Trang 23)</h4>
+                <p class="step-desc">
+                  Quyết định tiêu diệt tiến trình của hệ điều hành dựa trên mức độ quan trọng đối với người dùng tại thời điểm đó:
+                </p>
+
+                <div class="table-responsive">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Khả Năng Bị Kill</th>
+                        <th>Trạng Thái Tiến Trình (Process State)</th>
+                        <th>Trạng Thái Activity Tương Ứng</th>
+                        <th>Mô Tả & Trải Nghiệm Thực Tế</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr style="background: var(--success-bg);">
+                        <td><strong style="color:var(--success);">Least (Ít nguy cơ nhất - An toàn nhất)</strong></td>
+                        <td><strong>Foreground Process</strong></td>
+                        <td><code>Created</code><br><code>Started</code><br><code>Resumed</code></td>
+                        <td>Ứng dụng đang hiển thị ở tiền cảnh và đang có tiêu điểm (focus) từ người dùng. Hệ thống chỉ kill tiến trình này như là giải pháp đường cùng khi toàn bộ bộ nhớ máy đã sập.</td>
+                      </tr>
+                      <tr style="background: var(--warning-bg);">
+                        <td><strong style="color:var(--warning);">More (Nguy cơ trung bình)</strong></td>
+                        <td><strong>Visible / Background (Lost focus)</strong></td>
+                        <td><code>Paused</code></td>
+                        <td>Activity vẫn nhìn thấy một phần trên màn hình nhưng đã mất tiêu điểm tương tác (ví dụ: bị che bởi một thông báo dạng Popup Dialog, thanh thông báo cuộc gọi, hoặc chế độ chia đôi màn hình Split-screen).</td>
+                      </tr>
+                      <tr style="background: var(--danger-bg);">
+                        <td><strong style="color:var(--danger);">Most (Nguy cơ cao nhất - Bị trảm đầu tiên)</strong></td>
+                        <td><strong>Background Process (Not visible)</strong></td>
+                        <td><code>Stopped</code></td>
+                        <td>Activity hoàn toàn bị che khuất và không còn nhìn thấy (ví dụ: người dùng bấm nút HOME hoặc chuyển sang app khác). Tiến trình được đưa vào hàng đợi LRU (Least-Recently Used) để sẵn sàng bị dọn dẹp khi cần RAM.</td>
+                      </tr>
+                      <tr>
+                        <td><strong>Immediate</strong></td>
+                        <td><strong>Empty Process</strong></td>
+                        <td><code>Destroyed</code></td>
+                        <td>Tiến trình không chứa bất kỳ thành phần nào đang hoạt động, chỉ được giữ lại trong RAM để nếu người dùng mở lại thì nạp nhanh hơn. Sẽ bị dọn dẹp ngay tức thì.</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- Lesson 2.2 -->
+          <article id="lesson-2-2" class="lesson-card">
+            <div class="lesson-header">
+              <span class="lesson-id">Bài học 2.2</span>
+              <h3 class="lesson-title">7 Phương Thức Callback Vòng Đời Của Activity</h3>
+            </div>
+
+            <div class="diagram-container">
+              <div class="mermaid">
+stateDiagram-v2
+    [*] --> NonExistent: App chưa khởi chạy
+    NonExistent --> Created: onCreate()
+    Created --> Started: onStart()
+    Started --> Resumed: onResume()
+    
+    state "RESUMED (Running)" as Resumed {
+        [*] --> InForeground: Có tiêu điểm tương tác
+    }
+    
+    Resumed --> Paused: onPause() [Mất focus / Bị che 1 phần]
+    Paused --> Resumed: onResume() [Lấy lại focus]
+    
+    Paused --> Stopped: onStop() [Không còn nhìn thấy]
+    Stopped --> Started: onRestart() -> onStart() [Mở lại app]
+    
+    Stopped --> Destroyed: onDestroy() [Thoát finish()]
+    Stopped --> NonExistent: Hệ thống Kill Process [Thiếu RAM]
+    Destroyed --> [*]
+              </div>
+              <div class="diagram-caption">Hình 2.1: Cỗ máy trạng thái hoàn chỉnh của Activity Lifecycle trong Android</div>
+            </div>
+
+            <div class="concept-grid">
+              <div class="concept-card">
+                <h4 class="concept-title">Chi Tiết Từng Callback & Nguyên Tắc Vàng</h4>
+                <div class="table-responsive">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Callback</th>
+                        <th>Đặc điểm hiển thị & Focus</th>
+                        <th>Hành động BẮT BUỘC thực hiện</th>
+                        <th>Hành động TUYỆT ĐỐI TRÁNH</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td><code>onCreate()</code></td>
+                        <td>Chưa hiển thị; được gọi đúng 1 lần khi Activity khởi tạo.</td>
+                        <td>Nạp layout XML (<code>setContentView</code>), khởi tạo biến, gắn listener, khôi phục trạng thái từ <code>savedInstanceState</code>.</td>
+                        <td>Thực hiện tác vụ IO mạng dài gây nghẽn luồng chính (Main Thread / UI Thread) làm app bị đơ quá 5 giây (báo lỗi ANR).</td>
+                      </tr>
+                      <tr>
+                        <td><code>onStart()</code></td>
+                        <td>Activity <strong>bắt đầu hiển thị</strong> với người dùng, nhưng chưa thể tương tác bấm chạm.</td>
+                        <td>Đăng ký các bộ lắng nghe cần thiết khi UI xuất hiện (ví dụ: đăng ký BroadcastReceiver theo dõi trạng thái mạng).</td>
+                        <td>Bật các tác vụ nặng tương tác UI vì người dùng chưa thể chạm vào màn hình.</td>
+                      </tr>
+                      <tr>
+                        <td><code>onResume()</code></td>
+                        <td>Activity ở <strong>tiền cảnh (Foreground)</strong> và có tiêu điểm (Interactive Focus).</td>
+                        <td>Khởi động camera preview, kích hoạt hiệu ứng hoạt họa, bộ cảm biến vị trí (Location updates).</td>
+                        <td>Để lãng phí tài nguyên nếu không thực sự cần thiết.</td>
+                      </tr>
+                      <tr>
+                        <td><code>onPause()</code></td>
+                        <td>Activity <strong>mất focus</strong> nhưng vẫn còn nhìn thấy một phần.</td>
+                        <td>Tạm dừng phát video, dừng hoạt họa tiêu tốn CPU, lưu nhẹ các dữ liệu tạm thời chưa commit.</td>
+                        <td><strong>Gọi tác vụ ghi cơ sở dữ liệu lớn hoặc gọi API mạng</strong> vì <code>onPause()</code> phải trả về cực nhanh để Activity tiếp theo kịp xuất hiện!</td>
+                      </tr>
+                      <tr>
+                        <td><code>onStop()</code></td>
+                        <td>Activity <strong>hoàn toàn bị che khuất</strong> (không còn nhìn thấy pixel nào).</td>
+                        <td>Giải phóng các tài nguyên nặng, ngắt kết nối GPS, lưu trạng thái lâu dài xuống Database hoặc SharedPreferences.</td>
+                        <td>Giữ kết nối phần cứng camera hay sensor, làm hao pin khi app nằm dưới nền.</td>
+                      </tr>
+                      <tr>
+                        <td><code>onDestroy()</code></td>
+                        <td>Callback cuối cùng trước khi instance của Activity bị hủy khỏi bộ nhớ.</td>
+                        <td>Dọn dẹp triệt để các luồng (threads), giải phóng Observable/Coroutine để tránh rò rỉ bộ nhớ (Memory Leak).</td>
+                        <td>Nghĩ rằng <code>onDestroy()</code> luôn luôn được gọi! Khi OS kill tiến trình do thiếu RAM ở trạng thái Stopped, <code>onDestroy()</code> hoàn toàn KHÔNG ĐƯỢC GỌI!</td>
+                      </tr>
+                      <tr>
+                        <td><code>onRestart()</code></td>
+                        <td>Được gọi khi Activity từ trạng thái <code>Stopped</code> chuẩn bị quay lại màn hình.</td>
+                        <td>Thực hiện các thiết lập đặc thù chỉ cần làm lại khi tái kích hoạt mà không cần làm lúc mới sinh ra ở <code>onCreate()</code>.</td>
+                        <td>Gắn lặp lại các listener đã gán ở <code>onCreate()</code>.</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- Lesson 2.3 -->
+          <article id="lesson-2-3" class="lesson-card">
+            <div class="lesson-header">
+              <span class="lesson-id">Bài học 2.3</span>
+              <h3 class="lesson-title">Cấu Trúc Ngăn Xếp Task & Activity Back Stack</h3>
+            </div>
+
+            <div class="concept-grid">
+              <div class="concept-card">
+                <h4 class="concept-title">1. Khái Niệm Task & Cơ Chế LIFO</h4>
+                <p class="step-desc">
+                  Một <strong>Task</strong> là một tập hợp các Activity mà người dùng tương tác khi thực hiện một chuỗi công việc cụ thể. Các Activity này được sắp xếp trong một ngăn xếp (stack) gọi là <strong>Back Stack</strong> theo thứ tự <em>Last-In, First-Out (Vào sau, Ra trước)</em>.
+                </p>
+                <div class="diagram-container">
+                  <div class="mermaid">
+flowchart TD
+    subgraph Action1 ["1. Khởi động App"]
+        S1["[Đáy Stack] Activity A (RESUMED) [Đỉnh Stack]"]
+    end
+    subgraph Action2 ["2. Khởi chạy Activity B"]
+        S2_1["[Đáy Stack] Activity A (STOPPED)"]
+        S2_2["Activity B (RESUMED) [Đỉnh Stack]"]
+        S2_1 --> S2_2
+    end
+    subgraph Action3 ["3. Người dùng bấm nút BACK"]
+        S3_1["Activity B bị POP & DESTROY!"]
+        S3_2["Activity A trở lại Đỉnh: onRestart() -> onStart() -> onResume()"]
+    end
+    Action1 -->|"startActivity(intentB)"| Action2
+    Action2 -->|"finish() hoặc phím Back"| Action3
+                  </div>
+                  <div class="diagram-caption">Hình 2.2: Quy trình đẩy vào (Push) và lấy ra (Pop) của ngăn xếp Activity Back Stack</div>
+                </div>
+              </div>
+
+              <div class="concept-card">
+                <h4 class="concept-title">2. Hành Vi Trải Nghiệm Người Dùng</h4>
+                <ul style="padding-left:1.5rem; color:var(--text-muted); line-height:1.7;">
+                  <li>Khi Activity hiện tại khởi động một Activity mới, Activity mới được đẩy lên đỉnh ngăn xếp và nhận tiêu điểm. Activity trước đó bị chặn lại và rơi vào trạng thái <code>Stopped</code>.</li>
+                  <li>Khi người dùng nhấn phím Back hoặc gọi <code>finish()</code>, Activity trên đỉnh bị đẩy ra khỏi ngăn xếp (Popped) và bị tiêu hủy (Destroyed). Activity liền kề phía dưới trở lại đỉnh ngăn xếp và tiếp tục chạy.</li>
+                  <li>Nếu người dùng tiếp tục bấm Back cho đến khi ngăn xếp trống rỗng, Task đó sẽ kết thúc và đưa người dùng về màn hình Home.</li>
+                </ul>
+              </div>
+            </div>
+          </article>
+
+          <!-- Lesson 2.4 -->
+          <article id="lesson-2-4" class="lesson-card">
+            <div class="lesson-header">
+              <span class="lesson-id">Bài học 2.4</span>
+              <h3 class="lesson-title">Thay Đổi Cấu Hình (Configuration Changes) & Xoay Màn Hình</h3>
+            </div>
+
+            <div class="concept-grid">
+              <div class="concept-card">
+                <h4 class="concept-title">1. Bản Chất Hiện Tượng Xoay Màn Hình</h4>
+                <p class="step-desc">
+                  <strong>Hiện tượng:</strong> Khi người dùng xoay điện thoại từ Dọc (Portrait) sang Ngang (Landscape), hệ điều hành Android theo mặc định sẽ <strong>HỦY HOÀN TOÀN instance Activity hiện tại và TẠO MỚI một instance khác!</strong><br>
+                  Chuỗi callback thực thi:
+                  <code>onPause()</code> ➔ <code>onStop()</code> ➔ <code>onDestroy()</code> ➔ <code>onCreate()</code> ➔ <code>onStart()</code> ➔ <code>onResume()</code>.<br>
+                  <strong>Nguyên nhân cốt lõi:</strong> Hướng hiển thị và độ rộng màn hình thay đổi. Android cần nạp lại tài nguyên phù hợp nhất (ví dụ từ thư mục <code>res/layout-land/</code> thay vì <code>res/layout/</code>).<br>
+                  <strong>Mã xoay màn hình (Display Rotation Codes - Slide A04 trang 28):</strong>
+                  <ul style="padding-left:1.5rem; margin-top:0.35rem;">
+                    <li><code>0 - Surface.ROTATION_0</code> (Hướng Bắc - Dọc chuẩn 0°)</li>
+                    <li><code>1 - Surface.ROTATION_90</code> (Hướng Tây - Xoay ngang 90°)</li>
+                    <li><code>2 - Surface.ROTATION_180</code> (Hướng Nam - Dọc ngược 180°)</li>
+                    <li><code>3 - Surface.ROTATION_270</code> (Hướng Đông - Xoay ngang 270°)</li>
+                  </ul>
+                </p>
+              </div>
+
+              <div class="concept-card">
+                <h4 class="concept-title">2. Cách Tiếp Cận Từ Slide A04 vs Kiến Trúc Hiện Đại</h4>
+                <p class="step-desc">
+                  Trong Slide A04 trang 29, giảng viên minh họa cách chặn việc hủy Activity bằng cách khai báo trong Manifest:
+                </p>
+                <div class="code-wrapper">
+                  <div class="code-header">
+                    <span class="code-filename">AndroidManifest.xml & Activity (Cách tiếp cận Slide A04)</span>
+                    <button class="copy-code-btn">Copy</button>
+                  </div>
+                  <pre><code class="language-markup">&lt;!-- Khai báo chặn hủy Activity khi xoay màn hình --&gt;
+&lt;activity android:name=".MainActivity"
+    android:configChanges="orientation|screenSize" /&gt;</code></pre>
+                </div>
+                <div class="code-wrapper">
+                  <div class="code-header">
+                    <span class="code-filename">Đọc hướng xoay trong Kotlin (Slide A04 Trang 29)</span>
+                    <button class="copy-code-btn">Copy</button>
+                  </div>
+                  <pre><code class="language-kotlin">// Lấy thông số góc quay của màn hình thiết bị
+val screenOrientation = (getSystemService(Context.WINDOW_SERVICE) as WindowManager).defaultDisplay.rotation
+when (screenOrientation) {
+    Surface.ROTATION_0 -> Log.i("d", "Hướng dọc chuẩn (0 độ)")
+    Surface.ROTATION_90 -> Log.i("d", "Hướng ngang xoay trái (90 độ)")
+    Surface.ROTATION_180 -> Log.i("d", "Hướng dọc ngược (180 độ)")
+    Surface.ROTATION_270 -> Log.i("d", "Hướng ngang xoay phải (270 độ)")
+}</code></pre>
+                </div>
+                <div class="info-box tip">
+                  <div class="info-box-header">💡 Khuyến nghị công nghiệp (Industry Best Practice)</div>
+                  <p>Google khuyến nghị: <strong>Hạn chế dùng <code>android:configChanges</code></strong> vì nó ngăn cản Android nạp các tài nguyên layout/dimens tối ưu cho màn hình ngang. Cách chuẩn mực hiện đại là để Activity hủy và tái tạo tự nhiên, đồng thời bảo tồn dữ liệu bằng <strong>Android Jetpack ViewModel</strong> hoặc <code>SavedStateHandle</code>.</p>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- Interactive Lifecycle Simulator Tool -->
+          <div id="simulator-section" class="simulator-widget">
+            <div class="simulator-header">
+              <div class="simulator-title">
+                <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"/><path d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                Trình Mô Phỏng Vòng Đời Tương Tác (Live Lifecycle Simulator)
+              </div>
+              <button class="reveal-btn" id="simClearLogBtn">Xóa Log</button>
+            </div>
+            <p style="font-size:0.9rem; color:var(--text-muted); margin-bottom:1rem;">
+              Bấm vào các nút mô phỏng tình huống thực tế bên dưới để quan sát chuỗi callback chuyển trạng thái của Activity và xác suất bị hệ thống Android tiêu diệt:
+            </p>
+
+            <div class="simulator-controls">
+              <button class="sim-btn" id="simBtnLaunch">🚀 1. Mở Ứng Dụng</button>
+              <button class="sim-btn" id="simBtnHome">🏠 2. Bấm Nút HOME</button>
+              <button class="sim-btn" id="simBtnReturn">🔄 3. Mở Lại Từ Recents</button>
+              <button class="sim-btn" id="simBtnCallDialog">📞 4. Cuộc Gọi Đến (Dialog Banner)</button>
+              <button class="sim-btn" id="simBtnCallAccept">📱 5. Nhấc Máy Toàn Màn Hình</button>
+              <button class="sim-btn" id="simBtnCallEnd">📴 6. Kết Thúc Cuộc Gọi</button>
+              <button class="sim-btn" id="simBtnRotate">🔁 7. Xoay Màn Hình (Rotate)</button>
+              <button class="sim-btn danger" id="simBtnFinish">🛑 8. Gọi finish()</button>
+              <button class="sim-btn danger" id="simBtnKill">⚡ 9. OS Thiếu RAM (Kill Process)</button>
+            </div>
+
+            <div class="simulator-display">
+              <div class="sim-state-panel">
+                <span class="sim-state-title">Trạng Thái Activity Hiện Tại</span>
+                <div class="sim-current-badge destroyed" id="simCurrentState">DESTROYED</div>
+                
+                <div style="margin-top:0.75rem; font-size:0.85rem; display:flex; flex-direction:column; gap:0.4rem;">
+                  <div>Tiến trình Linux: <strong id="simProcessState">Chưa khởi chạy</strong></div>
+                  <div>Nguy cơ bị OS Kill: <strong id="simKillLikelihood" style="color:var(--text-dim)">Chưa có</strong></div>
+                </div>
+              </div>
+
+              <div>
+                <span class="sim-state-title" style="display:block; margin-bottom:0.5rem;">Log Chuỗi Callback Hệ Thống (Logcat Real-time)</span>
+                <div class="sim-log-panel" id="simLogPanel">
+                  <div class="sim-log-entry sys">[Hệ Thống] Sẵn sàng mô phỏng. Bấm "1. Mở Ứng Dụng" để bắt đầu...</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Lab 02 -->
+          <div id="lab-02" class="lab-card">
+            <div class="lab-header">
+              <div class="lab-meta">
+                <span class="lab-tag">Thực Hành Cấp Độ 2 • Trung Cấp (Inspection)</span>
+                <h3 class="lab-title">Lab 02: Quan Sát Chuyển Trạng Thái (TransitioningStates App)</h3>
+              </div>
+              <span class="badge badge-success">Thời lượng: 30 phút • Bài tập Lab 4.1 từ Slide A04</span>
+            </div>
+
+            <div class="info-box objectives">
+              <div class="info-box-header">🎯 Mục tiêu Lab</div>
+              <p>Hiện thực trọn vẹn <strong>Lab 4.1 (Slide A04 trang 24 - 26)</strong>: gắn vết (trace) 7 hàm callback bằng <code>Log.i("d", ...)</code>, mô phỏng các kịch bản tương tác người dùng trên Emulator (nhận cuộc gọi, nhấn HOME, tin nhắn SMS) để hiểu tường tận cơ chế chuyển giao trạng thái.</p>
+            </div>
+
+            <div class="task-list">
+              <div class="task-item">
+                <input type="checkbox" class="task-checkbox" data-task-id="lab2-t1">
+                <div class="task-label"><strong>Nhiệm vụ 1:</strong> Tạo giao diện gồm <code>msgET</code> (EditText), <code>exitBtn</code> (Button gọi <code>finish()</code>), và <code>contentTV</code> (TextView).</div>
+              </div>
+              <div class="task-item">
+                <input type="checkbox" class="task-checkbox" data-task-id="lab2-t2">
+                <div class="task-label"><strong>Nhiệm vụ 2:</strong> Ghi đè (override) đầy đủ 7 sự kiện: <code>onCreate</code>, <code>onStart</code>, <code>onResume</code>, <code>onPause</code>, <code>onStop</code>, <code>onDestroy</code>, <code>onRestart</code> với lệnh ghi log chuẩn: <code>Log.i("d", "onXXX")</code>.</div>
+              </div>
+              <div class="task-item">
+                <input type="checkbox" class="task-checkbox" data-task-id="lab2-t3">
+                <div class="task-label"><strong>Nhiệm vụ 3:</strong> Chạy app trên Emulator, mở cửa sổ Logcat (lọc tag <code>tag:d</code>) và thực hiện tuần tự: Bấm nút EXIT -> Bấm nút HOME -> Mở lại app -> Gọi cuộc gọi giả lập vào Emulator.</div>
+              </div>
+            </div>
+
+            <!-- Solution -->
+            <div class="solution-container">
+              <button class="solution-toggle-btn">
+                <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+                Xem Lời Giải & Phân Tích Hiện Tượng Lab 4.1
+              </button>
+              <div class="solution-body">
+                <div class="code-wrapper">
+                  <div class="code-header">
+                    <span class="code-filename">TransitioningStatesActivity.kt</span>
+                    <button class="copy-code-btn">Copy</button>
+                  </div>
+                  <pre><code class="language-kotlin">package com.dnd.transitioningstates
+
+import android.os.Bundle
+import android.util.Log
+import android.widget.Button
+import androidx.appcompat.app.AppCompatActivity
+
+class MainActivity : AppCompatActivity() {
+    private val TAG = "d"
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setContentView(R.layout.activity_main)
+        Log.i(TAG, "onCreate: Activity được khởi tạo lần đầu")
+
+        val exitBtn = findViewById&lt;Button&gt;(R.id.exitBtn)
+        exitBtn.setOnClickListener {
+            Log.i(TAG, "Người dùng nhấn Exit -> Gọi finish()")
+            finish() // Yêu cầu hệ thống đóng Activity này
+        }
+    }
+
+    override fun onStart() {
+        super.onStart()
+        Log.i(TAG, "onStart: Activity bắt đầu nhìn thấy trên màn hình")
+    }
+
+    override fun onResume() {
+        super.onResume()
+        Log.i(TAG, "onResume: Activity có focus tương tác đầy đủ")
+    }
+
+    override fun onPause() {
+        super.onPause()
+        Log.i(TAG, "onPause: Activity mất focus (chuẩn bị bị che khuất)")
+    }
+
+    override fun onStop() {
+        super.onStop()
+        Log.i(TAG, "onStop: Activity hoàn toàn không còn nhìn thấy")
+    }
+
+    override fun onRestart() {
+        super.onRestart()
+        Log.i(TAG, "onRestart: Activity chuẩn bị hiển thị trở lại từ Stopped")
+    }
+
+    override fun onDestroy() {
+        super.onDestroy()
+        Log.i(TAG, "onDestroy: Activity chuẩn bị bị hủy giải phóng khỏi bộ nhớ")
+    }
+}</code></pre>
+                </div>
+
+                <div class="solution-explanation">
+                  <strong>Giải Đáp Các Câu Hỏi Thực Nghiệm Trong Slide (Trang 26):</strong><br>
+                  1. <em>Nhấn nút EXIT:</em> Chuỗi hiển thị là <code>onPause</code> ➔ <code>onStop</code> ➔ <code>onDestroy</code>. Activity được tháo khỏi Back Stack.<br>
+                  2. <em>Nhấn nút HOME:</em> Chuỗi hiển thị là <code>onPause</code> ➔ <code>onStop</code>. <strong>Lưu ý: <code>onDestroy</code> KHÔNG ĐƯỢC GỌI!</strong> Activity vẫn nằm trên bộ nhớ RAM.<br>
+                  3. <em>Mở lại app từ icon:</em> Chuỗi hiển thị là <code>onRestart</code> ➔ <code>onStart</code> ➔ <code>onResume</code>.<br>
+                  4. <em>Nhận cuộc gọi đến (CALL):</em> Nếu cuộc gọi hiển thị dạng Heads-up banner che 1 phần đỉnh màn hình thì chỉ kích hoạt <code>onPause</code>. Nếu người dùng vuốt nhận cuộc gọi toàn màn hình, lập tức kích hoạt <code>onStop</code>.
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Quiz 02 -->
+          <div id="quiz-02" class="quiz-card" data-correct="1" data-explanation="Khi người dùng bấm nút HOME, ứng dụng không còn nhìn thấy nữa nên rơi vào trạng thái STOPPED (onPause -> onStop). Ở trạng thái này, nguy cơ bị Android LMK tiêu diệt khi thiếu RAM là cao nhất (Most likely) trong số các tiến trình đang sống.">
+            <div class="quiz-header">
+              <span class="quiz-badge">Kiểm tra nhanh 02 • Lifecycle & Memory</span>
+              <h4 class="quiz-question">Khi người dùng đang chơi game và nhấn nút HOME để ra màn hình chính đọc tin nhắn, Activity của game sẽ rơi vào trạng thái nào và có nguy cơ gì?</h4>
+            </div>
+            <div class="quiz-options">
+              <div class="quiz-option">A. Trạng thái Resumed; hoàn toàn không có nguy cơ bị kill.</div>
+              <div class="quiz-option">B. Trạng thái Stopped; tiến trình nằm ở nền (Background) và có nguy cơ bị hệ điều hành tiêu diệt cao nhất khi thiếu RAM.</div>
+              <div class="quiz-option">C. Trạng thái Destroyed; game lập tức bị xóa sổ khỏi bộ nhớ và hủy luôn file save.</div>
+              <div class="quiz-option">D. Trạng thái Paused; game vẫn chạy đồ họa 60 FPS bình thường dưới nền.</div>
+            </div>
+            <button class="quiz-submit-btn">Kiểm Tra Câu Trả Lời</button>
+            <div class="quiz-feedback"></div>
+          </div>
+        </section>
+
+        <!-- ==========================================
+             CHƯƠNG 03: QUẢN LÝ TÀI NGUYÊN VÀ ĐA BẢN ĐỊA HÓA (LOCALIZATION)
+             ========================================== -->
+        <section id="chapter-03" class="chapter-container">
+          <div class="chapter-header">
+            <div class="chapter-badge">Chương 03 • Bài giảng A04 (Demo 02)</div>
+            <h2 class="chapter-title">Hệ Thống Quản Lý Tài Nguyên & Bản Địa Hóa (Localization)</h2>
+            <p class="chapter-lead">Tìm hiểu nguyên lý tách biệt UI khỏi mã xử lý, cơ chế khớp thư mục tài nguyên thông qua định danh Qualifier, sử dụng Translations Editor và hỗ trợ đa ngôn ngữ/hình ảnh động tại runtime.</p>
+          </div>
+
+          <!-- Lesson 3.1 -->
+          <article id="lesson-3-1" class="lesson-card">
+            <div class="lesson-header">
+              <span class="lesson-id">Bài học 3.1</span>
+              <h3 class="lesson-title">Cấu Trúc Tài Nguyên & Thư Mục Định Danh (Resource Qualifiers)</h3>
+            </div>
+
+            <div class="concept-grid">
+              <div class="concept-card">
+                <h4 class="concept-title">1. Nguyên Tắc Cốt Lõi: Tách Biệt Tuyệt Đối Mã Xử Lý Và Dữ Liệu UI</h4>
+                <p class="step-desc">
+                  Một trong những nguyên tắc vàng của Android là <strong>không bao giờ hard-code chuỗi ký tự hay ảnh trực tiếp trong mã nguồn Kotlin</strong>. Toàn bộ chuỗi văn bản, màu sắc, kích thước, ảnh và bố cục phải được đặt trong thư mục <code>res/</code>.<br>
+                  Mã Kotlin chỉ tham chiếu thông qua lớp định danh <code>R</code> tự động sinh: <code>R.string.&lt;name&gt;</code> hoặc <code>R.drawable.&lt;name&gt;</code>.
+                </p>
+              </div>
+
+              <div class="concept-card">
+                <h4 class="concept-title">2. Cấu Trúc Đặt Tên Thư Mục Định Danh (Qualifiers Syntax)</h4>
+                <p class="step-desc">
+                  Android cho phép lập trình viên tạo nhiều thư mục tài nguyên song song bằng cách gắn thêm các đuôi định danh (qualifiers) theo cú pháp: <code>res/&lt;resource_name&gt;-&lt;qualifier&gt;/</code>:
+                </p>
+                <div class="table-responsive">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Tên Thư Mục</th>
+                        <th>Loại Qualifier Áp Dụng</th>
+                        <th>Ý Nghĩa Thực Tế</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td><code>res/values/strings.xml</code></td>
+                        <td>Mặc định (Default Locale)</td>
+                        <td>Chứa chuỗi ngôn ngữ dự phòng bắt buộc (tiếng Anh).</td>
+                      </tr>
+                      <tr>
+                        <td><code>res/values-vi/strings.xml</code></td>
+                        <td>Ngôn ngữ (Language Qualifier: <code>vi</code>)</td>
+                        <td>Chuỗi ghi đè bằng Tiếng Việt khi thiết bị đặt ngôn ngữ Việt Nam.</td>
+                      </tr>
+                      <tr>
+                        <td><code>res/drawable/</code></td>
+                        <td>Mặc định (Default Graphic)</td>
+                        <td>Ảnh icon hoặc cờ quốc tế mặc định.</td>
+                      </tr>
+                      <tr>
+                        <td><code>res/drawable-vi/</code></td>
+                        <td>Ngôn ngữ cho hình ảnh (Drawable Qualifier)</td>
+                        <td>Ảnh cờ đỏ sao vàng Việt Nam hoặc banner tiếng Việt.</td>
+                      </tr>
+                      <tr>
+                        <td><code>res/layout-land/</code></td>
+                        <td>Hướng hiển thị (Orientation: Landscape)</td>
+                        <td>Bố cục giao diện thiết kế riêng cho màn hình xoay ngang.</td>
+                      </tr>
+                      <tr>
+                        <td><code>res/values-night/</code></td>
+                        <td>Chế độ màu (Night Mode: Dark Theme)</td>
+                        <td>Bộ màu sắc cho giao diện nền tối.</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- Lesson 3.2 -->
+          <article id="lesson-3-2" class="lesson-card">
+            <div class="lesson-header">
+              <span class="lesson-id">Bài học 3.2</span>
+              <h3 class="lesson-title">Thuật Toán Phân Giải Tài Nguyên & Android Studio Translations Editor</h3>
+            </div>
+
+            <div class="concept-grid">
+              <div class="concept-card">
+                <h4 class="concept-title">1. Thuật Toán Tìm Kiếm & Cơ Chế Fallback</h4>
+                <div class="diagram-container">
+                  <div class="mermaid">
+flowchart TD
+    Req["Hệ thống yêu cầu chuỗi: R.string.welcome<br/>(Ngôn ngữ máy: Tiếng Việt - vi)"] --> CheckVi{"Tồn tại thư mục<br/>res/values-vi/strings.xml?"}
+    CheckVi -- Có --> FindKey{"Có chứa khóa<br/>'welcome'?"}
+    FindKey -- Có --> UseVi["Nạp chuỗi Tiếng Việt:<br/>'Chào mừng bạn!'"]
+    
+    CheckVi -- Không --> Default["Rơi về mặc định (Fallback):<br/>res/values/strings.xml"]
+    FindKey -- Không --> Default
+    
+    Default --> CheckDef{"Tồn tại khóa 'welcome'<br/>trong default?"}
+    CheckDef -- Có --> UseDef["Nạp chuỗi Tiếng Anh:<br/>'Welcome!'"]
+    CheckDef -- Không --> Crash["CRASH ỨNG DỤNG!<br/>Resources$NotFoundException"]
+
+    style UseVi fill:#dcfce7,stroke:#16a34a,stroke-width:2px
+    style UseDef fill:#fef3c7,stroke:#d97706,stroke-width:2px
+    style Crash fill:#fee2e2,stroke:#dc2626,stroke-width:2px
+                  </div>
+                  <div class="diagram-caption">Hình 3.1: Cơ chế phân giải tài nguyên đa ngôn ngữ và quy trình Fallback an toàn</div>
+                </div>
+
+                <div class="info-box danger">
+                  <div class="info-box-header">⚠️ Nguyên Tắc Bắt Buộc Với Default strings.xml</div>
+                  <p>
+                    Tệp <code>res/values/strings.xml</code> là <strong>nguồn dự phòng bắt buộc</strong>. Nếu thiết bị đặt ngôn ngữ tiếng Pháp hoặc Nhật (mà app bạn chưa dịch), hệ thống sẽ fallback về <code>values/strings.xml</code>. Nếu khóa string bị thiếu tại đây, app sẽ văng crash ngoại lệ <code>Resources$NotFoundException</code> ngay lập tức!
+                  </p>
+                </div>
+              </div>
+
+              <div class="concept-card">
+                <h4 class="concept-title">2. Quản Lý Đa Ngôn Ngữ Bằng Translations Editor</h4>
+                <p class="step-desc">
+                  Android Studio cung cấp công cụ <strong>Translations Editor</strong> dạng ma trận bảng (Grid View) để quản lý bản dịch:<br>
+                  • Mở <code>res/values/strings.xml</code> ➔ Bấm vào liên kết <em>"Open editor"</em> ở góc trên bên phải.<br>
+                  • Bấm icon Quả Địa Cầu (Add Locale) ➔ Chọn <code>Vietnamese (vi)</code>.<br>
+                  • Đánh dấu tích <code>Untranslatable</code> cho các chuỗi thương hiệu, số điện thoại hoặc mã token không cần dịch.
+                </p>
+              </div>
+            </div>
+          </article>
+
+          <!-- Lesson 3.3 -->
+          <article id="lesson-3-3" class="lesson-card">
+            <div class="lesson-header">
+              <span class="lesson-id">Bài học 3.3</span>
+              <h3 class="lesson-title">Bản Địa Hóa Hình Ảnh & Thay Đổi Ngôn Ngữ Tại Runtime</h3>
+            </div>
+
+            <div class="concept-grid">
+              <div class="concept-card">
+                <h4 class="concept-title">1. Tạo Thư Mục Ảnh Bản Địa Hóa (res/drawable-vi/)</h4>
+                <p class="step-desc">
+                  Trong Slide A04 trang 38-43, giảng viên hướng dẫn tạo thư mục ảnh theo ngôn ngữ:<br>
+                  1. Chuột phải vào <code>res</code> ➔ Chọn <strong>New ➔ Android Resource Directory</strong>.<br>
+                  2. Chọn Resource type: <code>drawable</code>.<br>
+                  3. Chọn Available qualifiers: <code>Locale</code> ➔ Nhấn <code>&gt;&gt;</code>.<br>
+                  4. Chọn Language: <code>vi: Vietnamese</code> ➔ Region: <code>Any Region</code>.<br>
+                  5. Android Studio tạo thư mục <code>res/drawable-vi/</code>. Thả ảnh cờ Việt Nam trùng tên (ví dụ: <code>flag.png</code>) vào đây, trong khi cờ quốc tế mặc định đặt ở <code>res/drawable/flag.png</code>.
+                </p>
+              </div>
+
+              <div class="concept-card">
+                <h4 class="concept-title">2. Kỹ Thuật Đổi Ngôn Ngữ Động Không Cần Khởi Động Lại Máy</h4>
+                <p class="step-desc">
+                  Mặc dù người dùng có thể đổi ngôn ngữ trong Cài đặt hệ thống, nhiều ứng dụng muốn cung cấp nút đổi trực tiếp trong app. Mã nguồn xử lý cập nhật cấu hình:
+                </p>
+                <div class="code-wrapper">
+                  <div class="code-header">
+                    <span class="code-filename">Cập nhật Locale động trong Kotlin</span>
+                    <button class="copy-code-btn">Copy</button>
+                  </div>
+                  <pre><code class="language-kotlin">fun setAppLocale(context: Context, languageCode: String) {
+    val locale = java.util.Locale(languageCode)
+    java.util.Locale.setDefault(locale)
+    val config = context.resources.configuration
+    config.setLocale(locale)
+    context.resources.updateConfiguration(config, context.resources.displayMetrics)
+}</code></pre>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- Lab 03 -->
+          <div id="lab-03" class="lab-card">
+            <div class="lab-header">
+              <div class="lab-meta">
+                <span class="lab-tag">Thực Hành Cấp Độ 2 • Bản Địa Hóa</span>
+                <h3 class="lab-title">Lab 03: Ứng Dụng Đa Ngôn Ngữ & Cờ Quốc Gia (Localization App)</h3>
+              </div>
+              <span class="badge badge-success">Thời lượng: 25 phút • Demo 02 Slide A04</span>
+            </div>
+
+            <div class="info-box objectives">
+              <div class="info-box-header">🎯 Mục tiêu Lab</div>
+              <p>Hiện thực trọn vẹn <strong>Demo 02 (Slide A04 trang 30-43)</strong>: xây dựng ứng dụng hỗ trợ cả Tiếng Anh và Tiếng Việt, tự động thay đổi nhãn văn bản và tự động thay đổi hình ảnh lá cờ khi chuyển đổi ngôn ngữ máy.</p>
+            </div>
+
+            <div class="task-list">
+              <div class="task-item">
+                <input type="checkbox" class="task-checkbox" data-task-id="lab3-t1">
+                <div class="task-label"><strong>Nhiệm vụ 1:</strong> Khai báo các chuỗi trong <code>res/values/strings.xml</code>: <code>app_name</code>, <code>welcome_msg</code>, <code>change_lang_btn</code>.</div>
+              </div>
+              <div class="task-item">
+                <input type="checkbox" class="task-checkbox" data-task-id="lab3-t2">
+                <div class="task-label"><strong>Nhiệm vụ 2:</strong> Tạo thư mục <code>res/values-vi/strings.xml</code> và dịch toàn bộ các chuỗi trên sang Tiếng Việt.</div>
+              </div>
+              <div class="task-item">
+                <input type="checkbox" class="task-checkbox" data-task-id="lab3-t3">
+                <div class="task-label"><strong>Nhiệm vụ 3:</strong> Tạo thư mục <code>res/drawable-vi/</code> và đặt file ảnh <code>flag.png</code> (cờ Việt Nam). Đặt ảnh cờ Mỹ/Anh cùng tên vào <code>res/drawable/flag.png</code>.</div>
+              </div>
+              <div class="task-item">
+                <input type="checkbox" class="task-checkbox" data-task-id="lab3-t4">
+                <div class="task-label"><strong>Nhiệm vụ 4:</strong> Chạy ứng dụng trên Emulator, đổi ngôn ngữ máy trong Android Settings (System -> Languages -> Tiếng Việt) và quan sát văn bản cùng hình ảnh tự động biến đổi!</div>
+              </div>
+            </div>
+
+            <!-- Solution -->
+            <div class="solution-container">
+              <button class="solution-toggle-btn">
+                <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+                Xem Cấu Trúc Mã Nguồn Hoàn Chỉnh Lab 03
+              </button>
+              <div class="solution-body">
+                <div class="code-wrapper">
+                  <div class="code-header">
+                    <span class="code-filename">res/values/strings.xml (Default)</span>
+                    <button class="copy-code-btn">Copy</button>
+                  </div>
+                  <pre><code class="language-markup">&lt;resources&gt;
+    &lt;string name="app_name"&gt;Localization Demo&lt;/string&gt;
+    &lt;string name="welcome_msg"&gt;Welcome to Mobile Application Development!&lt;/string&gt;
+    &lt;string name="change_lang_btn"&gt;Change Language in Settings&lt;/string&gt;
+&lt;/resources&gt;</code></pre>
+                </div>
+
+                <div class="code-wrapper">
+                  <div class="code-header">
+                    <span class="code-filename">res/values-vi/strings.xml (Tiếng Việt)</span>
+                    <button class="copy-code-btn">Copy</button>
+                  </div>
+                  <pre><code class="language-markup">&lt;resources&gt;
+    &lt;string name="app_name"&gt;Demo Đa Ngôn Ngữ&lt;/string&gt;
+    &lt;string name="welcome_msg"&gt;Chào mừng bạn đến với Môn Phát Triển Ứng Dụng Di Động!&lt;/string&gt;
+    &lt;string name="change_lang_btn"&gt;Đổi ngôn ngữ trong Cài Đặt&lt;/string&gt;
+&lt;/resources&gt;</code></pre>
+                </div>
+
+                <div class="solution-explanation">
+                  <strong>Nguyên Lý Vận Hành:</strong> Khi bạn khai báo <code>@drawable/flag</code> trong ImageView của XML layout, Android không quan tâm ảnh là cờ nước nào. Nó chỉ tra cứu mã định danh ngôn ngữ hiện tại của máy: nếu là <code>vi</code>, nó lấy ảnh trong <code>drawable-vi/</code>; ngược lại nó tự động rơi về <code>drawable/</code> mặc định.
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Quiz 03 -->
+          <div id="quiz-03" class="quiz-card" data-correct="3" data-explanation="Khi hệ điều hành không tìm thấy chuỗi trong thư mục ngôn ngữ chuyên biệt (ví dụ values-fr/ không có), hệ điều hành sẽ rơi về thư mục mặc định res/values/strings.xml. Nếu tệp mặc định cũng thiếu chuỗi đó, ứng dụng sẽ văng ngoại lệ Resources$NotFoundException và crash ngay lập tức.">
+            <div class="quiz-header">
+              <span class="quiz-badge">Kiểm tra nhanh 03 • Localization</span>
+              <h4 class="quiz-question">Điều gì xảy ra nếu người dùng Pháp (ngôn ngữ fr) mở ứng dụng của bạn, nhưng dự án chỉ có thư mục values-vi/ và values/, trong đó chuỗi 'app_title' bị thiếu trong values/?</h4>
+            </div>
+            <div class="quiz-options">
+              <div class="quiz-option">A. Hệ thống tự động dịch chuỗi từ tiếng Việt sang tiếng Pháp thông qua Google Dịch.</div>
+              <div class="quiz-option">B. Ứng dụng sẽ hiển thị chuỗi tiếng Việt trong values-vi/.</div>
+              <div class="quiz-option">C. Ứng dụng để trống màn hình và không hiển thị tiêu đề.</div>
+              <div class="quiz-option">D. Ứng dụng sẽ bị văng crash ngay lập tức với lỗi android.content.res.Resources$NotFoundException.</div>
+            </div>
+            <button class="quiz-submit-btn">Kiểm Tra Câu Trả Lời</button>
+            <div class="quiz-feedback"></div>
+          </div>
+        </section>
+
+        <!-- ==========================================
+             CHƯƠNG 04: CÁC KIẾN TRÚC GIAO DIỆN: MVC, MVVM & JETPACK COMPOSE
+             ========================================== -->
+        <section id="chapter-04" class="chapter-container">
+          <div class="chapter-header">
+            <div class="chapter-badge">Chương 04 • Bài giảng A05.a</div>
+            <h2 class="chapter-title">Kiến Trúc UI Hiện Đại: Từ MVC Truyền Thống, MVVM StateFlow Đến Jetpack Compose</h2>
+            <p class="chapter-lead">Mổ xẻ chi tiết 3 mô hình kiến trúc giao diện quan trọng nhất trong lộ trình phát triển Android: tách biệt trách nhiệm trong MVC, luồng dữ liệu đơn hướng (UDF) và sống sót qua xoay màn hình với MVVM, cùng mô hình giao diện khai báo (Declarative UI) với Jetpack Compose.</p>
+          </div>
+
+          <!-- Lesson 4.1 -->
+          <article id="lesson-4-1" class="lesson-card">
+            <div class="lesson-header">
+              <span class="lesson-id">Bài học 4.1</span>
+              <h3 class="lesson-title">Mô Hình Model-View-Controller (MVC) Trong Android</h3>
+            </div>
+
+            <div class="concept-grid">
+              <div class="concept-card">
+                <h4 class="concept-title">1. What is MVC? (Bản chất phân vai)</h4>
+                <p class="step-desc">
+                  Mô hình MVC phân định rõ 3 thành phần nhằm tách rời UI, dữ liệu và logic điều khiển:
+                </p>
+                <div class="diagram-container">
+                  <div class="mermaid">
+flowchart LR
+    User(["Người dùng"]) -->|"1. Tương tác nhấn nút (+1)"| V["VIEW<br/>(activity_counter.xml)"]
+    V -->|"2. Phát sinh sự kiện Click"| C["CONTROLLER<br/>(CounterActivity.kt)"]
+    C -->|"3. Gọi nghiệp vụ increment()"| M["MODEL<br/>(CounterModel.kt)"]
+    M -->|"4. Trả về count mới (0 -> 1)"| C
+    C -->|"5. Gọi lệnh render():<br/>tvCount.text = '1'"| V
+
+    style M fill:#e0e7ff,stroke:#4338ca,stroke-width:2px
+    style V fill:#dcfce7,stroke:#15803d,stroke-width:2px
+    style C fill:#fef3c7,stroke:#b45309,stroke-width:2px
+                  </div>
+                  <div class="diagram-caption">Hình 4.1: Vòng lặp luân chuyển sự kiện và cập nhật giao diện trong mô hình MVC Android</div>
+                </div>
+
+                <div class="table-responsive">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Thành Phần</th>
+                        <th>Hiện Thực Trong Android</th>
+                        <th>Trách Nhiệm Cốt Lõi</th>
+                        <th>Quy Tắc Vàng</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td><strong>Model</strong></td>
+                        <td><code>CounterModel.kt</code> (Thuần Kotlin)</td>
+                        <td>Chứa dữ liệu ứng dụng (state) và các hàm biến đổi logic (business rules).</td>
+                        <td><strong>TUYỆT ĐỐI KHÔNG tham chiếu đến TextView, Button, Activity hay Android Context!</strong> Có thể viết Unit Test chạy độc lập mà không cần bật máy ảo.</td>
+                      </tr>
+                      <tr>
+                        <td><strong>View</strong></td>
+                        <td><code>activity_counter.xml</code></td>
+                        <td>Định dạng layout hiển thị và các widget đồ họa trực quan.</td>
+                        <td>Không chứa bất kỳ dòng logic tính toán nghiệp vụ nào.</td>
+                      </tr>
+                      <tr>
+                        <td><strong>Controller</strong></td>
+                        <td><code>CounterActivity.kt</code></td>
+                        <td>Nhận sự kiện bấm nút từ View, gọi Model cập nhật dữ liệu, và chủ động gọi hàm <code>render()</code> để đổi text trên TextView.</td>
+                        <td>Đóng vai trò nhạc trưởng điều phối.</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+              <!-- Code MVC Sample -->
+              <div class="concept-card">
+                <h4 class="concept-title">2. Mã Nguồn Mẫu Hoàn Chỉnh: Simple Counter App (MVC)</h4>
+                <div class="code-wrapper">
+                  <div class="code-header">
+                    <span class="code-filename">CounterModel.kt (Model Thuần Túy)</span>
+                    <button class="copy-code-btn">Copy</button>
+                  </div>
+                  <pre><code class="language-kotlin">class CounterModel {
+    // Biến lưu trạng thái bộ đếm, chỉ cho phép đọc từ ngoài, sửa đổi nội bộ
+    var count: Int = 0
+        private set
+
+    fun increment() {
+        count++
+    }
+
+    fun reset() {
+        count = 0
+    }
+}</code></pre>
+                </div>
+
+                <div class="code-wrapper">
+                  <div class="code-header">
+                    <span class="code-filename">CounterActivity.kt (Controller Điều Phối)</span>
+                    <button class="copy-code-btn">Copy</button>
+                  </div>
+                  <pre><code class="language-kotlin">class CounterActivity : AppCompatActivity() {
+    private val model = CounterModel()
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setContentView(R.layout.activity_counter)
+
+        val tvCount = findViewById&lt;TextView&gt;(R.id.tvCount)
+        fun render() { tvCount.text = model.count.toString() }
+
+        findViewById&lt;Button&gt;(R.id.btnAdd).setOnClickListener {
+            model.increment()
+            render() // Controller chủ động cập nhật View
+        }
+
+        findViewById&lt;Button&gt;(R.id.btnReset).setOnClickListener {
+            model.reset()
+            render()
+        }
+
+        render() // Khởi tạo giao diện lần đầu
+    }
+}</code></pre>
+                </div>
+
+                <div class="info-box danger">
+                  <div class="info-box-header">⚠️ Nhược Điểm Chí Mạng Của MVC Trong Android</div>
+                  <ul>
+                    <li><strong>Mất dữ liệu khi xoay màn hình:</strong> Do <code>CounterModel()</code> được khởi tạo trực tiếp trong <code>CounterActivity</code>, khi người dùng xoay điện thoại, Activity bị hủy ➔ Model bị hủy theo ➔ Biến <code>count</code> bị reset về 0!</li>
+                    <li><strong>Vi phạm nguyên tắc Single Responsibility:</strong> Activity vừa đóng vai trò nạp View, vừa nhận sự kiện, vừa làm Controller. Trong các dự án lớn, Activity nhanh chóng phình to hàng ngàn dòng code (hiện tượng "God Activity").</li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- Lesson 4.2 -->
+          <article id="lesson-4-2" class="lesson-card">
+            <div class="lesson-header">
+              <span class="lesson-id">Bài học 4.2</span>
+              <h3 class="lesson-title">Mô Hình Model-View-ViewModel (MVVM) Với StateFlow</h3>
+            </div>
+
+            <div class="concept-grid">
+              <div class="concept-card">
+                <h4 class="concept-title">1. Cải Tiến Vượt Trội Của MVVM</h4>
+                <p class="step-desc">
+                  Kiến trúc MVVM giải quyết triệt để 2 vấn đề của MVC bằng cách đưa vào <strong>Android Jetpack ViewModel</strong>: một đối tượng có khả năng <strong>sống sót qua các đợt thay đổi cấu hình (Configuration Changes / Rotation)</strong> và phát ra dòng dữ liệu trạng thái (StateFlow) để giao diện tự quan sát lắng nghe.
+                </p>
+                <div class="diagram-container">
+                  <div class="mermaid">
+flowchart TD
+    subgraph UI ["Tầng Hiển Thị (View)"]
+        Activity["CounterMvvmActivity.kt"]
+        XML["activity_counter_mvvm.xml"]
+    end
+    
+    subgraph VM ["Tầng ViewModel"]
+        ViewModel["CounterViewModel : ViewModel()"]
+        State["StateFlow&lt;Int&gt; (Bất biến)"]
+    end
+    
+    subgraph Data ["Tầng Dữ Liệu (Model)"]
+        Repo["CounterRepository.kt"]
+    end
+
+    Activity -->|"1. Người dùng bấm +1 -> Gửi Event: vm.increment()"| ViewModel
+    ViewModel -->|"2. Thay đổi dữ liệu"| Repo
+    Repo -->|"3. Trả về kết quả mới"| ViewModel
+    ViewModel -->|"4. Đẩy giá trị vào StateFlow"| State
+    State -.->|"5. Tự động thông báo tới Coroutine Collector"| Activity
+    Activity -->|"6. Cập nhật tvCount.text"| XML
+
+    style UI fill:#dcfce7,stroke:#15803d,stroke-width:2px
+    style VM fill:#dbeafe,stroke:#1d4ed8,stroke-width:2px
+    style Data fill:#fef3c7,stroke:#b45309,stroke-width:2px
+                  </div>
+                  <div class="diagram-caption">Hình 4.2: Luồng dữ liệu đơn hướng (Unidirectional Data Flow - UDF) trong kiến trúc MVVM</div>
+                </div>
+              </div>
+
+              <!-- Code MVVM -->
+              <div class="concept-card">
+                <h4 class="concept-title">2. Mã Nguồn Mẫu MVVM Chuẩn Jetpack (Slide A05.a Trang 12-14)</h4>
+                <div class="code-wrapper">
+                  <div class="code-header">
+                    <span class="code-filename">CounterRepository.kt (Model)</span>
+                    <button class="copy-code-btn">Copy</button>
+                  </div>
+                  <pre><code class="language-kotlin">class CounterRepository {
+    private var count = 0
+    fun current(): Int = count
+    fun increment(): Int = ++count
+    fun reset() { count = 0 }
+}</code></pre>
+                </div>
+
+                <div class="code-wrapper">
+                  <div class="code-header">
+                    <span class="code-filename">CounterViewModel.kt (Quản Lý Trạng Thái UI)</span>
+                    <button class="copy-code-btn">Copy</button>
+                  </div>
+                  <pre><code class="language-kotlin">import androidx.lifecycle.ViewModel
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+
+class CounterViewModel : ViewModel() {
+    private val repo = CounterRepository()
+
+    // 1. MutableStateFlow nội bộ để ViewModel thay đổi giá trị
+    private val _count = MutableStateFlow(repo.current())
+
+    // 2. StateFlow công khai chỉ cho phép View quan sát (Read-only)
+    val count: StateFlow&lt;Int&gt; = _count.asStateFlow()
+
+    fun increment() {
+        _count.value = repo.increment()
+    }
+
+    fun reset() {
+        repo.reset()
+        _count.value = repo.current()
+    }
+}</code></pre>
+                </div>
+
+                <div class="code-wrapper">
+                  <div class="code-header">
+                    <span class="code-filename">CounterMvvmActivity.kt (View Quan Sát Luồng)</span>
+                    <button class="copy-code-btn">Copy</button>
+                  </div>
+                  <pre><code class="language-kotlin">import android.os.Bundle
+import android.widget.Button
+import android.widget.TextView
+import androidx.activity.viewModels
+import androidx.appcompat.app.AppCompatActivity
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
+import kotlinx.coroutines.launch
+
+class CounterMvvmActivity : AppCompatActivity() {
+    // Khởi tạo ViewModel sống sót qua Rotation bằng delegate by viewModels()
+    private val vm: CounterViewModel by viewModels()
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setContentView(R.layout.activity_counter_mvvm)
+
+        val tvCount = findViewById&lt;TextView&gt;(R.id.tvCount)
+
+        findViewById&lt;Button&gt;(R.id.btnAdd).setOnClickListener { vm.increment() }
+        findViewById&lt;Button&gt;(R.id.btnReset).setOnClickListener { vm.reset() }
+
+        // Lắng nghe dòng dữ liệu an toàn theo vòng đời với repeatOnLifecycle
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                vm.count.collect { newCount ->
+                    tvCount.text = newCount.toString()
+                }
+            }
+        }
+    }
+}</code></pre>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- Lesson 4.3 -->
+          <article id="lesson-4-3" class="lesson-card">
+            <div class="lesson-header">
+              <span class="lesson-id">Bài học 4.3</span>
+              <h3 class="lesson-title">Jetpack Compose & Cơ Chế Nâng Trạng Thái (State Hoisting)</h3>
+            </div>
+
+            <div class="concept-grid">
+              <div class="concept-card">
+                <h4 class="concept-title">1. Bước Tiến Mới: Jetpack Compose (Giao Diện Khai Báo)</h4>
+                <p class="step-desc">
+                  Trong Jetpack Compose, toàn bộ file layout XML bị loại bỏ. Giao diện được mô tả bằng các hàm Kotlin có đánh dấu <code>@Composable</code>.<br>
+                  Nguyên tắc cốt lõi là <strong>Nâng trạng thái (State Hoisting)</strong>: Composable không tự lưu trạng thái nội bộ, mà nhận trạng thái từ trên truyền xuống (State ↓) và phát ra sự kiện bắn ngược lên (Events ↑).
+                </p>
+
+                <div class="code-wrapper">
+                  <div class="code-header">
+                    <span class="code-filename">CounterScreen.kt (Stateless Composable - Slide A05.a Trang 16)</span>
+                    <button class="copy-code-btn">Copy</button>
+                  </div>
+                  <pre><code class="language-kotlin">@Composable
+fun CounterScreen(
+    count: Int,               // State truyền từ trên xuống
+    onAdd: () -> Unit,        // Event phát ngược lên
+    onReset: () -> Unit
+) {
+    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+        Text("Count: $count")
+        Button(onClick = onAdd) { Text("+1") }
+        OutlinedButton(onClick = onReset) { Text("Reset") }
+    }
+}</code></pre>
+                </div>
+
+                <div class="code-wrapper">
+                  <div class="code-header">
+                    <span class="code-filename">MainActivity.kt (Tích hợp Compose + ViewModel - Slide A05.a Trang 15)</span>
+                    <button class="copy-code-btn">Copy</button>
+                  </div>
+                  <pre><code class="language-kotlin">class MainActivity : ComponentActivity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setContent {
+            val vm: CounterViewModel = viewModel()
+            val count by vm.count.collectAsStateWithLifecycle()
+            CounterScreen(
+                count = count,
+                onAdd = vm::increment,
+                onReset = vm::reset
+            )
+        }
+    }
+}</code></pre>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- Lesson 4.4 -->
+          <article id="lesson-4-4" class="lesson-card">
+            <div class="lesson-header">
+              <span class="lesson-id">Bài học 4.4</span>
+              <h3 class="lesson-title">Bảng So Sánh Kiến Trúc Toàn Diện (MVC vs MVVM vs Compose)</h3>
+            </div>
+
+            <div class="concept-grid">
+              <div class="concept-card">
+                <h4 class="concept-title">Bảng Ma Trận Đánh Giá 5 Tiêu Chí</h4>
+                <div class="table-responsive">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Tiêu Chí So Sánh</th>
+                        <th>MVC (Truyền Thống)</th>
+                        <th>MVVM (Tiêu Chuẩn Android)</th>
+                        <th>Jetpack Compose (Hiện Đại)</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td><strong>Công nghệ View</strong></td>
+                        <td>XML Layouts + <code>findViewById</code></td>
+                        <td>XML Layouts + ViewBinding / DataBinding</td>
+                        <td>Mã nguồn Kotlin thuần (<code>@Composable</code>)</td>
+                      </tr>
+                      <tr>
+                        <td><strong>Sống sót qua Rotation</strong></td>
+                        <td>❌ Không (Trừ khi lưu thủ công bằng Bundle)</td>
+                        <td>✅ Có (ViewModel tồn tại trong ViewModelStore)</td>
+                        <td>✅ Có (Kết hợp ViewModel & <code>rememberSaveable</code>)</td>
+                      </tr>
+                      <tr>
+                        <td><strong>Độ gắn kết (Coupling)</strong></td>
+                        <td>Rất cao (Activity vừa là View vừa là Controller)</td>
+                        <td>Thấp (View chỉ lắng nghe State, không biết logic)</td>
+                        <td>Cực kỳ thấp (Composable hoàn toàn Stateless)</td>
+                      </tr>
+                      <tr>
+                        <td><strong>Khả năng Unit Test</strong></td>
+                        <td>Khó test tầng Controller vì dính chặt Android SDK</td>
+                        <td>Rất dễ test ViewModel và Repository độc lập</td>
+                        <td>Dễ dàng viết Compose UI Test và Preview tương tác</td>
+                      </tr>
+                      <tr>
+                        <td><strong>Luồng dữ liệu</strong></td>
+                        <td>Hai chiều, phân tán</td>
+                        <td>Đơn hướng (UDF: State xuống, Event lên)</td>
+                        <td>Đơn hướng tuyệt đối (State Hoisting)</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+
+                <div class="info-box tip">
+                  <div class="info-box-header">🚀 Lời Khuyên Chọn Lựa Kiến Trúc Khi Đi Làm</div>
+                  <p>
+                    • Dự án mới khởi tạo hôm nay: Bắt buộc chọn <strong>Jetpack Compose + MVVM (hoặc MVI)</strong>.<br>
+                    • Dự án bảo trì doanh nghiệp đã viết bằng XML: Chuẩn mực tối ưu là <strong>MVVM + ViewBinding + Coroutine/StateFlow</strong>.<br>
+                    • Tránh xa việc viết code theo kiểu MVC nhồi toàn bộ logic vào Activity.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- Lab 04 -->
+          <div id="lab-04" class="lab-card">
+            <div class="lab-header">
+              <div class="lab-meta">
+                <span class="lab-tag">Thực Hành Cấp Độ 3 • Tái Cấu Trúc (Refactoring)</span>
+                <h3 class="lab-title">Lab 04: Thử Thách Tái Cấu Trúc: Từ MVC Sang MVVM & Compose</h3>
+              </div>
+              <span class="badge badge-purple">Kiến Trúc Nâng Cao</span>
+            </div>
+
+            <div class="info-box objectives">
+              <div class="info-box-header">🎯 Mục tiêu Lab</div>
+              <p>Thực hành nâng cấp toàn diện ứng dụng đếm Counter từ mô hình MVC sơ khai (bị mất dữ liệu khi xoay màn hình) sang kiến trúc chuẩn MVVM với StateFlow sống sót qua Rotation, và chuyển đổi tầng View sang Jetpack Compose.</p>
+            </div>
+
+            <div class="task-list">
+              <div class="task-item">
+                <input type="checkbox" class="task-checkbox" data-task-id="lab4-t1">
+                <div class="task-label"><strong>Nhiệm vụ 1:</strong> Tạo lớp <code>CounterRepository</code> quản lý biến <code>count</code> với các phương thức <code>increment()</code>, <code>reset()</code>, <code>current()</code>.</div>
+              </div>
+              <div class="task-item">
+                <input type="checkbox" class="task-checkbox" data-task-id="lab4-t2">
+                <div class="task-label"><strong>Nhiệm vụ 2:</strong> Tạo <code>CounterViewModel : ViewModel()</code> đóng gói <code>_count: MutableStateFlow</code> nội bộ và <code>count: StateFlow</code> công khai.</div>
+              </div>
+              <div class="task-item">
+                <input type="checkbox" class="task-checkbox" data-task-id="lab4-t3">
+                <div class="task-label"><strong>Nhiệm vụ 3:</strong> Hiện thực <code>CounterMvvmActivity</code> kết nối ViewModel bằng <code>by viewModels()</code> và lắng nghe luồng với <code>repeatOnLifecycle(Lifecycle.State.STARTED)</code>.</div>
+              </div>
+              <div class="task-item">
+                <input type="checkbox" class="task-checkbox" data-task-id="lab4-t4">
+                <div class="task-label"><strong>Nhiệm vụ 4:</strong> Viết hàm Composable <code>CounterScreen</code> áp dụng mẫu State Hoisting nhận <code>count</code> và 2 callback <code>onAdd</code>, <code>onReset</code>.</div>
+              </div>
+            </div>
+
+            <!-- Solution -->
+            <div class="solution-container">
+              <button class="solution-toggle-btn">
+                <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+                Xem Hướng Dẫn Tái Cấu Trúc Toàn Diện
+              </button>
+              <div class="solution-body">
+                <div class="solution-explanation">
+                  <strong>3 Bước Vàng Khi Chuyển Đổi Từ MVC Sang MVVM:</strong><br>
+                  1. <em>Tách Data Source thành Repository:</em> Giúp code có thể thay đổi nguồn dữ liệu từ biến nhớ RAM sang Room SQLite hoặc Retrofit REST API mà tầng UI không hề hay biết.<br>
+                  2. <em>Đưa ViewModel vào làm lớp đệm:</em> Kế thừa từ <code>androidx.lifecycle.ViewModel</code>. Đây là chìa khóa giúp dữ liệu không bị reset khi người dùng xoay điện thoại.<br>
+                  3. <em>Dùng StateFlow thay vì cập nhật thủ công:</em> Loại bỏ hoàn toàn hàm <code>render()</code> cồng kềnh của Controller. UI chỉ cần đóng vai trò là "Observer" quan sát dữ liệu và tự động vẽ lại khi có số mới.
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Quiz 04 -->
+          <div id="quiz-04" class="quiz-card" data-correct="1" data-explanation="StateFlow là luồng dữ liệu liên tục. Nếu lắng nghe bằng lifecycleScope thông thường, khi app rơi vào nền (onStop), Coroutine vẫn tiếp tục chạy và cập nhật TextView gây lãng phí CPU và pin. repeatOnLifecycle(STARTED) tự động tạm ngưng Coroutine khi Activity vào onStop và tự động tái kích hoạt khi vào onStart.">
+            <div class="quiz-header">
+              <span class="quiz-badge">Kiểm tra nhanh 04 • MVVM & Coroutines</span>
+              <h4 class="quiz-question">Tại sao trong CounterMvvmActivity bắt buộc phải gom lệnh vm.count.collect vào khối repeatOnLifecycle(Lifecycle.State.STARTED)?</h4>
+            </div>
+            <div class="quiz-options">
+              <div class="quiz-option">A. Để đảm bảo code chạy trên Background Thread thay vì Main Thread.</div>
+              <div class="quiz-option">B. Để tự động ngừng thu thập dữ liệu khi Activity không hiển thị (tiết kiệm pin, CPU) và tự động thu thập lại khi Activity quay lại màn hình.</div>
+              <div class="quiz-option">C. Để cho phép ViewModel tự do gọi các hàm của Activity.</div>
+              <div class="quiz-option">D. Vì nếu không có repeatOnLifecycle thì app sẽ không thể biên dịch được.</div>
+            </div>
+            <button class="quiz-submit-btn">Kiểm Tra Câu Trả Lời</button>
+            <div class="quiz-feedback"></div>
+          </div>
+        </section>
+
+        <!-- ==========================================
+             CHƯƠNG 05: GIAO TIẾP VÀ ĐIỀU HƯỚNG BẰNG INTENT
+             ========================================== -->
+        <section id="chapter-05" class="chapter-container">
+          <div class="chapter-header">
+            <div class="chapter-badge">Chương 05 • Bài giảng A05.b</div>
+            <h2 class="chapter-title">Thông Điệp Điều Hướng & Giao Tiếp Liên Tiến Trình: Intent</h2>
+            <p class="chapter-lead">Hiểu sâu cơ chế gửi thông điệp bất đồng bộ trong Android, phân biệt Explicit Intent và Implicit Intent, cấu trúc dữ liệu Bundle, thuật toán phân giải Intent Filter và kỹ thuật nhận dữ liệu trả về từ màn hình con.</p>
+          </div>
+
+          <!-- Lesson 5.1 -->
+          <article id="lesson-5-1" class="lesson-card">
+            <div class="lesson-header">
+              <span class="lesson-id">Bài học 5.1</span>
+              <h3 class="lesson-title">Bản Chất Của Intent: Explicit vs Implicit Intents</h3>
+            </div>
+
+            <div class="concept-grid">
+              <div class="concept-card">
+                <h4 class="concept-title">1. What is an Intent? (Bản chất thông điệp)</h4>
+                <p class="step-desc">
+                  Một <strong>Intent</strong> là một đối tượng thông điệp bất đồng bộ mà bạn sử dụng để yêu cầu một hành động từ một thành phần ứng dụng khác (Activity, Service hoặc BroadcastReceiver). Nó đóng vai trò là "chất keo" liên kết các màn hình và kết nối các ứng dụng khác nhau trên Android.
+                </p>
+              </div>
+
+              <div class="concept-card">
+                <h4 class="concept-title">2. Phân Biệt Explicit Intent vs Implicit Intent</h4>
+                <div class="table-responsive">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Đặc Tính</th>
+                        <th>Explicit Intent (Tường Minh)</th>
+                        <th>Implicit Intent (Không Tường Minh)</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td><strong>Đích đến</strong></td>
+                        <td>Chỉ định đích danh tên lớp component: <code>SecondActivity::class.java</code></td>
+                        <td>Không chỉ định tên lớp; chỉ khai báo một hành động chung (Action) cần làm.</td>
+                      </tr>
+                      <tr>
+                        <td><strong>Mục đích sử dụng</strong></td>
+                        <td>Chuyển đổi qua lại giữa các màn hình <strong>bên trong cùng một ứng dụng</strong>.</td>
+                        <td>Yêu cầu <strong>ứng dụng khác bên ngoài hệ thống</strong> thực hiện giúp (mở web, gọi điện thoại, chia sẻ ảnh).</td>
+                      </tr>
+                      <tr>
+                        <td><strong>Cơ chế xử lý của Android</strong></td>
+                        <td>Hệ thống mở ngay component được chỉ định.</td>
+                        <td>Hệ thống thực hiện <em>Intent Resolution</em>: quét toàn bộ các app trên máy có khai báo <code>&lt;intent-filter&gt;</code> phù hợp để hiển thị hộp thoại chọn ứng dụng.</td>
+                      </tr>
+                      <tr>
+                        <td><strong>Ví dụ cú pháp</strong></td>
+                        <td><code>Intent(this, SecondActivity::class.java)</code></td>
+                        <td><code>Intent(Intent.ACTION_VIEW, Uri.parse("https://..."))</code></td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- Lesson 5.2 -->
+          <article id="lesson-5-2" class="lesson-card">
+            <div class="lesson-header">
+              <span class="lesson-id">Bài học 5.2</span>
+              <h3 class="lesson-title">Cấu Trúc Giải Phẫu Của Thông Điệp Intent</h3>
+            </div>
+
+            <div class="concept-grid">
+              <div class="concept-card">
+                <h4 class="concept-title">6 Trường Thông Tin Cốt Lõi (Slide A05.b Trang 8-11)</h4>
+                <ul style="padding-left:1.5rem; color:var(--text-muted); line-height:1.7;">
+                  <li><strong>Component Name:</strong> Tên đầy đủ của lớp xử lý (gồm package + tên class). Nếu có trường này ➔ Explicit Intent. Nếu để trống ➔ Implicit Intent.</li>
+                  <li><strong>Action:</strong> Chuỗi định danh hành vi chung cần thực thi (ví dụ: <code>ACTION_VIEW</code> xem dữ liệu, <code>ACTION_DIAL</code> quay số, <code>ACTION_SEND</code> chia sẻ, <code>ACTION_EDIT</code> chỉnh sửa).</li>
+                  <li><strong>Data:</strong> Địa chỉ URI định danh dữ liệu cần thao tác (ví dụ: <code>tel:0901234567</code>, <code>content://contacts/people/1</code>, <code>https://google.com</code>).</li>
+                  <li><strong>Type (MIME Type):</strong> Kiểu dữ liệu tường minh (ví dụ: <code>text/plain</code>, <code>image/jpeg</code>, <code>video/*</code>).</li>
+                  <li><strong>Category:</strong> Thông tin nhóm phân loại hành động (ví dụ: <code>CATEGORY_LAUNCHER</code> để hiển thị icon ngoài màn hình chính, <code>CATEGORY_DEFAULT</code>).</li>
+                  <li><strong>Extras:</strong> Một gói <code>Bundle</code> chứa các cặp khóa-giá trị (Key-Value) dùng để truyền dữ liệu tham số: <code>putExtra(KEY, value)</code>.</li>
+                </ul>
+              </div>
+            </div>
+          </article>
+
+          <!-- Lesson 5.3 -->
+          <article id="lesson-5-3" class="lesson-card">
+            <div class="lesson-header">
+              <span class="lesson-id">Bài học 5.3</span>
+              <h3 class="lesson-title">Intent Filter & Thuật Toán Phân Giải Của Android</h3>
+            </div>
+
+            <div class="concept-grid">
+              <div class="concept-card">
+                <h4 class="concept-title">1. Khai Báo Bộ Lọc Intent Filter Trong AndroidManifest.xml</h4>
+                <p class="step-desc">
+                  Để Activity của bạn có thể xuất hiện trong danh sách lựa chọn của người dùng khi một ứng dụng khác bắn ra Implicit Intent, bạn phải đăng ký bộ lọc <code>&lt;intent-filter&gt;</code>:
+                </p>
+                <div class="code-wrapper">
+                  <div class="code-header">
+                    <span class="code-filename">AndroidManifest.xml (Slide A05.b Trang 13-14)</span>
+                    <button class="copy-code-btn">Copy</button>
+                  </div>
+                  <pre><code class="language-markup">&lt;!-- Activity chính xuất hiện trong danh sách Launcher của thiết bị --&gt;
+&lt;activity android:name=".MainActivity" android:exported="true"&gt;
+    &lt;intent-filter&gt;
+        &lt;action android:name="android.intent.action.MAIN" /&gt;
+        &lt;category android:name="android.intent.category.LAUNCHER" /&gt;
+    &lt;/intent-filter&gt;
+&lt;/activity&gt;
+
+&lt;!-- ShareActivity nhận dữ liệu chia sẻ dạng TEXT và MEDIA từ các app khác --&gt;
+&lt;activity android:name=".ShareActivity" android:exported="true"&gt;
+    &lt;intent-filter&gt;
+        &lt;action android:name="android.intent.action.SEND" /&gt;
+        &lt;category android:name="android.intent.category.DEFAULT" /&gt;
+        &lt;data android:mimeType="text/plain" /&gt;
+    &lt;/intent-filter&gt;
+    &lt;intent-filter&gt;
+        &lt;action android:name="android.intent.action.SEND" /&gt;
+        &lt;action android:name="android.intent.action.SEND_MULTIPLE" /&gt;
+        &lt;category android:name="android.intent.category.DEFAULT" /&gt;
+        &lt;data android:mimeType="image/*" /&gt;
+        &lt;data android:mimeType="video/*" /&gt;
+    &lt;/intent-filter&gt;
+&lt;/activity&gt;</code></pre>
+                </div>
+              </div>
+
+              <div class="concept-card">
+                <h4 class="concept-title">2. Thuật Toán Phân Giải 3 Bước (Intent Resolution)</h4>
+                <p class="step-desc">
+                  Khi một Implicit Intent được gửi đi, Android sẽ so sánh đối chiếu trên 3 tiêu chí:
+                  <ol style="padding-left:1.5rem; margin-top:0.35rem; line-height:1.7;">
+                    <li><strong>Khớp Action:</strong> Action trong Intent phải khớp với ít nhất một thẻ <code>&lt;action&gt;</code> trong bộ lọc.</li>
+                    <li><strong>Khớp Category:</strong> Mọi category trong Intent phải có mặt trong bộ lọc (Lưu ý: các Implicit Intent gửi qua <code>startActivity</code> luôn tự động kèm theo category <code>CATEGORY_DEFAULT</code>).</li>
+                    <li><strong>Khớp Data & MIME:</strong> URI và kiểu MIME phải trùng khớp hoặc bao hàm kiểu dữ liệu được khai báo trong thẻ <code>&lt;data&gt;</code>.</li>
+                  </ol>
+                </p>
+              </div>
+            </div>
+          </article>
+
+          <!-- Lesson 5.4 -->
+          <article id="lesson-5-4" class="lesson-card">
+            <div class="lesson-header">
+              <span class="lesson-id">Bài học 5.4</span>
+              <h3 class="lesson-title">Kỹ Thuật Nhận Dữ Liệu Trả Về Từ Activity Con</h3>
+            </div>
+
+            <div class="concept-grid">
+              <div class="concept-card">
+                <h4 class="concept-title">1. Quy Trình Hai Chiều (Slide A05.b Example 2)</h4>
+                <div class="diagram-container">
+                  <div class="mermaid">
+sequenceDiagram
+    autonumber
+    actor User as Người dùng
+    participant Main as MainActivity
+    participant Second as SecondActivity
+    
+    User->>Main: Nhấn nút "Đi đến Activity 2"
+    Main->>Second: startActivityForResult(intent, REQUEST_CODE)
+    Note over Main: MainActivity vào onPause() -> onStop()
+    Second-->>User: Màn hình SecondActivity xuất hiện
+    User->>Second: Nhập tin nhắn & Nhấn "Back / Hoàn tất"
+    Second->>Second: val reply = Intent()<br/>reply.putExtra(KEY, "Giá trị từ màn hình 2")<br/>setResult(Activity.RESULT_OK, reply)<br/>finish()
+    Second-->>Main: SecondActivity đóng lại
+    Note over Main: MainActivity chạy onRestart() -> onStart()
+    Main->>Main: onActivityResult(requestCode, resultCode, data)<br/>Đọc kết quả và hiển thị lên TextView!
+                  </div>
+                  <div class="diagram-caption">Hình 5.1: Chu trình trao đổi dữ liệu 2 chiều giữa MainActivity và SecondActivity</div>
+                </div>
+              </div>
+
+              <!-- Code Example 2 -->
+              <div class="concept-card">
+                <h4 class="concept-title">2. Mã Nguồn Chuẩn Gửi & Nhận Dữ Liệu (Slide A05.b Trang 20-22)</h4>
+                <div class="code-wrapper">
+                  <div class="code-header">
+                    <span class="code-filename">MainActivity.kt (Gửi & Đón Nhận Kết Quả)</span>
+                    <button class="copy-code-btn">Copy</button>
+                  </div>
+                  <pre><code class="language-kotlin">class MainActivity : AppCompatActivity() {
+    private val REQUEST_CODE = 1111
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setContentView(R.layout.activity_main)
+
+        findViewById&lt;Button&gt;(R.id.gotoSecondBtn).setOnClickListener {
+            val intent = Intent(this, SecondActivity::class.java)
+            intent.putExtra("MESSAGE_TO_2ND", "Xin chào từ Main Activity!")
+            startActivityForResult(intent, REQUEST_CODE)
+        }
+    }
+
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode == REQUEST_CODE && resultCode == Activity.RESULT_OK) {
+            val reply = data?.getStringExtra("REPLY_MESSAGE")
+            findViewById&lt;TextView&gt;(R.id.contentTv).text = reply
+        }
+    }
+}</code></pre>
+                </div>
+
+                <div class="code-wrapper">
+                  <div class="code-header">
+                    <span class="code-filename">SecondActivity.kt (Đọc Tham Số & Đóng Gói Trả Về)</span>
+                    <button class="copy-code-btn">Copy</button>
+                  </div>
+                  <pre><code class="language-kotlin">class SecondActivity : AppCompatActivity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setContentView(R.layout.activity_second)
+
+        // Đọc dữ liệu gửi từ MainActivity
+        val receivedMsg = intent.getStringExtra("MESSAGE_TO_2ND")
+        findViewById&lt;TextView&gt;(R.id.contentTv).text = receivedMsg
+
+        // Bấm nút trả lời và kết thúc
+        findViewById&lt;Button&gt;(R.id.backBtn).setOnClickListener {
+            val replyIntent = Intent()
+            replyIntent.putExtra("REPLY_MESSAGE", "Dữ liệu trả lời từ Màn Hình 2!")
+            setResult(Activity.RESULT_OK, replyIntent)
+            finish() // Đóng Activity con
+        }
+    }
+}</code></pre>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- Lesson 5.5 -->
+          <article id="lesson-5-5" class="lesson-card">
+            <div class="lesson-header">
+              <span class="lesson-id">Bài học 5.5</span>
+              <h3 class="lesson-title">Các Built-in Intent Thường Dùng & Trình Chia Sẻ ShareCompat</h3>
+            </div>
+
+            <div class="concept-grid">
+              <div class="concept-card">
+                <h4 class="concept-title">4 Mẫu Gọi Intent Hệ Thống Phổ Biến Nhất (Slide A05.b Trang 23-26)</h4>
+                
+                <div class="code-wrapper">
+                  <div class="code-header">
+                    <span class="code-filename">1. Mở Danh Bạ Điện Thoại (Example 3)</span>
+                    <button class="copy-code-btn">Copy</button>
+                  </div>
+                  <pre><code class="language-kotlin">val contactsIntent = Intent(Intent.ACTION_VIEW, Uri.parse("content://contacts/people"))
+startActivity(contactsIntent)</code></pre>
+                </div>
+
+                <div class="code-wrapper">
+                  <div class="code-header">
+                    <span class="code-filename">2. Mở Bàn Phím Quay Số Gọi Điện</span>
+                    <button class="copy-code-btn">Copy</button>
+                  </div>
+                  <pre><code class="language-kotlin">// ACTION_DIAL chỉ mở bàn phím số (không cần xin quyền nguy hiểm)
+val dialIntent = Intent(Intent.ACTION_DIAL, Uri.parse("tel:0901234567"))
+startActivity(dialIntent)</code></pre>
+                </div>
+
+                <div class="code-wrapper">
+                  <div class="code-header">
+                    <span class="code-filename">3. Mở Trình Duyệt Xem Trang Web (Example 4)</span>
+                    <button class="copy-code-btn">Copy</button>
+                  </div>
+                  <pre><code class="language-kotlin">try {
+    val webpage: Uri = Uri.parse("https://hcmus.edu.vn")
+    val webIntent = Intent(Intent.ACTION_VIEW, webpage)
+    startActivity(webIntent)
+} catch (e: Exception) {
+    Log.e("ImplicitIntents", "Không tìm thấy trình duyệt phù hợp!")
+}</code></pre>
+                </div>
+
+                <div class="code-wrapper">
+                  <div class="code-header">
+                    <span class="code-filename">4. Hộp Thoại Chia Sẻ Văn Bản Bằng ShareCompat (Example 5)</span>
+                    <button class="copy-code-btn">Copy</button>
+                  </div>
+                  <pre><code class="language-kotlin">ShareCompat.IntentBuilder.from(this)
+    .setType("text/plain")
+    .setChooserTitle("Chọn ứng dụng để chia sẻ bài viết")
+    .setText("Nội dung bài học Android tại FIT-HCMUS rất hay!")
+    .startChooser()</code></pre>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- Interactive Intent Builder Tool -->
+          <div id="intent-builder-section" class="simulator-widget">
+            <div class="simulator-header">
+              <div class="simulator-title">
+                <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+                Công Cụ Thiết Kế & Kiểm Thử Intent Trực Quan (Intent Builder)
+              </div>
+            </div>
+            <p style="font-size:0.9rem; color:var(--text-muted); margin-bottom:1.25rem;">
+              Tùy biến các tham số Intent để xem mã nguồn Kotlin sinh tự động cùng lời giải thích cơ chế phân giải của hệ điều hành:
+            </p>
+
+            <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap:1rem; margin-bottom:1.25rem;">
+              <div>
+                <label style="font-size:0.8rem; font-weight:700; color:var(--text-dim); display:block; margin-bottom:0.35rem;">Loại Intent:</label>
+                <select id="intentTypeSelect" style="width:100%; padding:0.5rem; border:1px solid var(--border-color); border-radius:var(--radius-sm); background:var(--bg-tertiary); color:var(--text-main);">
+                  <option value="explicit">Explicit Intent (Nội bộ)</option>
+                  <option value="implicit" selected>Implicit Intent (Hệ thống)</option>
+                </select>
+              </div>
+
+              <div>
+                <label style="font-size:0.8rem; font-weight:700; color:var(--text-dim); display:block; margin-bottom:0.35rem;">Hành động (Action):</label>
+                <select id="intentActionSelect" style="width:100%; padding:0.5rem; border:1px solid var(--border-color); border-radius:var(--radius-sm); background:var(--bg-tertiary); color:var(--text-main);">
+                  <option value="ACTION_VIEW">ACTION_VIEW (Mở URL / Danh bạ)</option>
+                  <option value="ACTION_SEND">ACTION_SEND (Chia sẻ văn bản / Ảnh)</option>
+                  <option value="ACTION_DIAL">ACTION_DIAL (Mở bàn phím số)</option>
+                </select>
+              </div>
+
+              <div>
+                <label style="font-size:0.8rem; font-weight:700; color:var(--text-dim); display:block; margin-bottom:0.35rem;">URI Dữ Liệu:</label>
+                <input type="text" id="intentUriInput" value="https://hcmus.edu.vn" placeholder="https://..., tel:..., content://..." style="width:100%; padding:0.5rem; border:1px solid var(--border-color); border-radius:var(--radius-sm); background:var(--bg-tertiary); color:var(--text-main);">
+              </div>
+
+              <div>
+                <label style="font-size:0.8rem; font-weight:700; color:var(--text-dim); display:block; margin-bottom:0.35rem;">Extra Key / Value:</label>
+                <div style="display:flex; gap:0.5rem;">
+                  <input type="text" id="intentExtraKey" value="USER_NAME" placeholder="Key" style="width:45%; padding:0.5rem; border:1px solid var(--border-color); border-radius:var(--radius-sm); background:var(--bg-tertiary); color:var(--text-main);">
+                  <input type="text" id="intentExtraVal" value="Nguyen Van A" placeholder="Value" style="width:55%; padding:0.5rem; border:1px solid var(--border-color); border-radius:var(--radius-sm); background:var(--bg-tertiary); color:var(--text-main);">
+                </div>
+              </div>
+            </div>
+
+            <div class="code-wrapper">
+              <div class="code-header">
+                <span class="code-filename">Kotlin Code Sinh Tự Động</span>
+                <button class="copy-code-btn">Copy</button>
+              </div>
+              <pre><code class="language-kotlin" id="intentCodeOutput">// Đang tính toán...</code></pre>
+            </div>
+
+            <div id="intentExplanationOutput" style="margin-top:1rem; padding:1rem; background:var(--bg-tertiary); border-radius:var(--radius-sm); font-size:0.9rem; line-height:1.6;">
+              <!-- Dynamic Explanation -->
+            </div>
+          </div>
+
+          <!-- Lab 05 -->
+          <div id="lab-05" class="lab-card">
+            <div class="lab-header">
+              <div class="lab-meta">
+                <span class="lab-tag">Thực Hành Cấp Độ 2 • Điều Hướng</span>
+                <h3 class="lab-title">Lab 05: Chuyển Màn Hình & Trả Dữ Liệu Hai Chiều</h3>
+              </div>
+              <span class="badge badge-success">Thời lượng: 30 phút • Example 1 & 2 Slide A05.b</span>
+            </div>
+
+            <div class="info-box objectives">
+              <div class="info-box-header">🎯 Mục tiêu Lab</div>
+              <p>Xây dựng dự án 2 màn hình hoàn chỉnh: từ <code>MainActivity</code> gửi thông điệp sang <code>SecondActivity</code> bằng Explicit Intent, người dùng chỉnh sửa dữ liệu tại <code>SecondActivity</code> và gửi trả lại cho <code>MainActivity</code> qua <code>setResult()</code> và <code>onActivityResult()</code>.</p>
+            </div>
+
+            <div class="task-list">
+              <div class="task-item">
+                <input type="checkbox" class="task-checkbox" data-task-id="lab5-t1">
+                <div class="task-label"><strong>Nhiệm vụ 1:</strong> Tạo <code>SecondActivity</code> (Empty Views Activity) và kiểm tra nó đã được tự động đăng ký trong <code>AndroidManifest.xml</code> chưa.</div>
+              </div>
+              <div class="task-item">
+                <input type="checkbox" class="task-checkbox" data-task-id="lab5-t2">
+                <div class="task-label"><strong>Nhiệm vụ 2:</strong> Trong <code>MainActivity</code>, khi bấm nút, truyền chuỗi qua <code>intent.putExtra()</code> và gọi <code>startActivityForResult(intent, 1111)</code>.</div>
+              </div>
+              <div class="task-item">
+                <input type="checkbox" class="task-checkbox" data-task-id="lab5-t3">
+                <div class="task-label"><strong>Nhiệm vụ 3:</strong> Trong <code>SecondActivity</code>, lấy chuỗi ra hiển thị, sau đó cung cấp nút "Hoàn tất" để đóng gói kết quả phản hồi vào <code>setResult(RESULT_OK, replyIntent)</code> rồi gọi <code>finish()</code>.</div>
+              </div>
+              <div class="task-item">
+                <input type="checkbox" class="task-checkbox" data-task-id="lab5-t4">
+                <div class="task-label"><strong>Nhiệm vụ 4:</strong> Ghi đè <code>onActivityResult()</code> trong <code>MainActivity</code> để nhận dữ liệu và hiển thị lên màn hình.</div>
+              </div>
+            </div>
+
+            <!-- Solution -->
+            <div class="solution-container">
+              <button class="solution-toggle-btn">
+                <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+                Xem Hướng Dẫn Giải Pháp Lab 05
+              </button>
+              <div class="solution-body">
+                <div class="solution-explanation">
+                  <strong>Lưu Ý Quan Trọng Về Manifest (Slide A05.b Trang 17):</strong><br>
+                  Để hỗ trợ nút "Up Navigation" (mũi tên quay lại trên Action Bar), bạn có thể thêm thuộc tính <code>android:parentActivityName=".MainActivity"</code> vào thẻ <code>&lt;activity android:name=".SecondActivity"&gt;</code> trong <code>AndroidManifest.xml</code>.
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Quiz 05 -->
+          <div id="quiz-05" class="quiz-card" data-correct="2" data-explanation="Nếu một Implicit Intent được kích hoạt bằng startActivity() mà không có bất kỳ ứng dụng nào trên hệ thống đăng ký Intent Filter tương ứng để xử lý, Android sẽ quăng ngoại lệ android.content.ActivityNotFoundException làm ứng dụng bị dừng đột ngột (Crash).">
+            <div class="quiz-header">
+              <span class="quiz-badge">Kiểm tra nhanh 05 • Implicit Intents</span>
+              <h4 class="quiz-question">Điều gì xảy ra nếu ứng dụng gọi startActivity() với một Implicit Intent mà trên điện thoại của người dùng hoàn toàn không cài bất kỳ app nào có thể xử lý hành động đó?</h4>
+            </div>
+            <div class="quiz-options">
+              <div class="quiz-option">A. Android tự động tải app phù hợp nhất từ Google Play Store về máy.</div>
+              <div class="quiz-option">B. Lệnh startActivity() tự động bị bỏ qua và không có chuyện gì xảy ra.</div>
+              <div class="quiz-option">C. Ứng dụng bị văng lỗi crash ngay lập tức với ngoại lệ ActivityNotFoundException.</div>
+              <div class="quiz-option">D. Hệ thống tự động chuyển đổi sang Explicit Intent nhắm vào màn hình chính.</div>
+            </div>
+            <button class="quiz-submit-btn">Kiểm Tra Câu Trả Lời</button>
+            <div class="quiz-feedback"></div>
+          </div>
+        </section>
+
+        <!-- ==========================================
+             CHƯƠNG 06: FRAGMENT: GIAO DIỆN MODULE HÓA
+             ========================================== -->
+        <section id="chapter-06" class="chapter-container">
+          <div class="chapter-header">
+            <div class="chapter-badge">Chương 06 • Bài giảng A05.b & Dự án Example6</div>
+            <h2 class="chapter-title">Fragment: Kiến Trúc Giao Diện Module Hóa Đa Màn Hình</h2>
+            <p class="chapter-lead">Tìm hiểu sâu về "tiểu Activity" (Sub-activity) ra đời từ Android 3.0 API 11 để phục vụ màn hình máy tính bảng, sự ràng buộc giữa vòng đời Fragment và Activity chủ, kỹ thuật hoán đổi động qua FragmentTransaction và mẫu thiết kế chuẩn Interface Callback.</p>
+          </div>
+
+          <!-- Lesson 6.1 -->
+          <article id="lesson-6-1" class="lesson-card">
+            <div class="lesson-header">
+              <span class="lesson-id">Bài học 6.1</span>
+              <h3 class="lesson-title">Bản Chất Của Fragment & Sự Ra Đời Từ Android 3.0 (API 11)</h3>
+            </div>
+
+            <div class="concept-grid">
+              <div class="concept-card">
+                <h4 class="concept-title">1. What is a Fragment? (Khái niệm cốt lõi)</h4>
+                <p class="step-desc">
+                  Một <strong>Fragment</strong> đại diện cho một phần hành vi hoặc một phần giao diện người dùng (UI) bên trong một <code>FragmentActivity</code>. Bạn có thể kết hợp nhiều Fragment vào một Activity duy nhất để xây dựng giao diện đa bảng điều khiển (multi-pane UI), hoặc tái sử dụng một Fragment ở nhiều Activity khác nhau.
+                </p>
+              </div>
+
+              <div class="concept-card">
+                <h4 class="concept-title">2. Bối Cảnh Lịch Sử & Vấn Đề Mà Fragment Giải Quyết</h4>
+                <p class="step-desc">
+                  Trước Android 3.0 Honeycomb (API 11), mỗi màn hình chỉ có thể là một Activity riêng rẽ. Khi máy tính bảng (Tablet) màn hình lớn 10 inch ra đời, việc chỉ hiển thị một danh sách đơn giản trên toàn màn hình gây lãng phí không gian nghiêm trọng.<br>
+                  Fragment ra đời như một <strong>"tiểu Activity" (Sub-activity)</strong> cho phép chia màn hình tablet thành 2 cột: Cột trái chứa danh sách (<code>ListFragment</code>) và Cột phải chứa chi tiết (<code>DetailFragment</code>), trong khi trên điện thoại nhỏ thì 2 Fragment này có thể hiển thị tuần tự ở 2 màn hình riêng biệt.
+                </p>
+                <div class="diagram-container">
+                  <div class="mermaid">
+flowchart TD
+    subgraph Tablet ["Giao diện Máy Tính Bảng (1 Màn hình - 2 Cột)"]
+        subgraph MainActTab ["MainActivity duy nhất"]
+            F1["ListFragment (Danh sách)"]
+            F2["DetailFragment (Chi tiết)"]
+        end
+    end
+    
+    subgraph Handset ["Giao diện Điện Thoại (2 Màn hình Tuần Tự)"]
+        subgraph Screen1 ["Màn hình 1 (MainActivity)"]
+            HF1["ListFragment"]
+        end
+        subgraph Screen2 ["Màn hình 2 (DetailActivity)"]
+            HF2["DetailFragment"]
+        end
+    end
+
+    style Tablet fill:#dbeafe,stroke:#1d4ed8,stroke-width:2px
+    style Handset fill:#fef3c7,stroke:#b45309,stroke-width:2px
+                  </div>
+                  <div class="diagram-caption">Hình 6.1: Khả năng tái sử dụng linh hoạt của Fragment trên Tablet và Smartphone</div>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- Lesson 6.2 -->
+          <article id="lesson-6-2" class="lesson-card">
+            <div class="lesson-header">
+              <span class="lesson-id">Bài học 6.2</span>
+              <h3 class="lesson-title">Vòng Đời Phức Hợp 11 Giai Đoạn Của Fragment</h3>
+            </div>
+
+            <div class="concept-grid">
+              <div class="concept-card">
+                <h4 class="concept-title">1. Mối Ràng Buộc Với Vòng Đời Của Activity Chủ</h4>
+                <p class="step-desc">
+                  Vòng đời của Fragment gắn chặt và chịu sự điều khiển trực tiếp từ Activity chủ: khi Activity bị tạm dừng (Paused), toàn bộ Fragment bên trong nó cũng bị tạm dừng; khi Activity bị hủy bỏ (Destroyed), toàn bộ Fragment bên trong nó cũng bị hủy bỏ.
+                </p>
+                <div class="diagram-container">
+                  <div class="mermaid">
+flowchart TD
+    subgraph AttachCreate ["1. Gắn kết & Khởi tạo"]
+        A1["onAttach(Context)"] --> A2["onCreate(Bundle?)"]
+        A2 --> A3["onCreateView(...)<br/>(Bơm phồng layout XML)"]
+        A3 --> A4["onViewCreated(View, Bundle?)"]
+    end
+    
+    subgraph Running ["2. Hoạt động"]
+        A4 --> B1["onStart()"]
+        B1 --> B2["onResume() [Tương tác]"]
+    end
+    
+    subgraph Teardown ["3. Tách rời & Hủy"]
+        B2 --> C1["onPause()"]
+        C1 --> C2["onStop()"]
+        C2 --> C3["onDestroyView()<br/>(HỦY CÂY VIEW XML)"]
+        C3 --> C4["onDestroy()<br/>(Hủy instance Fragment)"]
+        C4 --> C5["onDetach()<br/>(Ngắt kết nối khỏi Activity)"]
+    end
+
+    style A3 fill:#dbeafe,stroke:#1d4ed8,stroke-width:2px
+    style C3 fill:#fee2e2,stroke:#dc2626,stroke-width:2px
+                  </div>
+                  <div class="diagram-caption">Hình 6.2: Toàn cảnh 11 hàm callback vòng đời của Fragment trong Android</div>
+                </div>
+              </div>
+
+              <div class="concept-card">
+                <h4 class="concept-title">2. Cạm Bẫy Bộ Nhớ: onDestroyView() vs onDestroy()</h4>
+                <div class="info-box danger">
+                  <div class="info-box-header">⚠️ Nguy Cơ Rò Rỉ Bộ Nhớ (Memory Leak) Thường Gặp Khi Thi</div>
+                  <p>
+                    Khi một Fragment được thêm vào Back Stack (<code>addToBackStack</code>) và bị thay thế (replace) bởi một Fragment khác:<br>
+                    • <strong>View của Fragment bị hủy hoàn toàn:</strong> Phương thức <code>onDestroyView()</code> được gọi để dọn dẹp các widget giao diện khỏi RAM.<br>
+                    • <strong>Nhưng Instance của Fragment thì KHÔNG BỊ HỦY:</strong> Phương thức <code>onDestroy()</code> không được gọi vì Fragment vẫn nằm chờ trong ngăn xếp Back Stack!<br>
+                    • <strong>Hậu quả:</strong> Nếu bạn gán biến tham chiếu đến View hoặc ViewBinding mà không set về <code>null</code> trong <code>onDestroyView()</code>, toàn bộ cây View khổng lồ sẽ bị neo lại trong bộ nhớ, dẫn đến hiện tượng Memory Leak nghiêm trọng!
+                  </p>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- Lesson 6.3 -->
+          <article id="lesson-6-3" class="lesson-card">
+            <div class="lesson-header">
+              <span class="lesson-id">Bài học 6.3</span>
+              <h3 class="lesson-title">Fragment Tĩnh (XML) vs Fragment Động (FragmentTransaction)</h3>
+            </div>
+
+            <div class="concept-grid">
+              <div class="concept-card">
+                <h4 class="concept-title">1. Fragment Tĩnh (Static XML Definition - Slide A05.b Trang 33-34)</h4>
+                <p class="step-desc">
+                  Fragment được khai báo trực tiếp bên trong file layout XML của Activity bằng thẻ <code>&lt;fragment&gt;</code>:
+                </p>
+                <div class="code-wrapper">
+                  <div class="code-header">
+                    <span class="code-filename">activity_main.xml (Fragment Tĩnh)</span>
+                    <button class="copy-code-btn">Copy</button>
+                  </div>
+                  <pre><code class="language-markup">&lt;fragment
+    android:id="@+id/listFragment"
+    android:name="com.dnd.fragmentexample.ListFragment"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    tools:layout="@layout/list_fragment" /&gt;</code></pre>
+                </div>
+                <p style="font-size:0.9rem; color:var(--text-muted); margin-top:0.5rem;">
+                  <em>Hạn chế:</em> Fragment tĩnh được tạo cứng cùng với Activity layout và <strong>KHÔNG THỂ gỡ bỏ hoặc thay thế động tại runtime</strong>.
+                </p>
+              </div>
+
+              <div class="concept-card">
+                <h4 class="concept-title">2. Fragment Động (Dynamic Transactions - Slide A05.b Trang 35-36)</h4>
+                <p class="step-desc">
+                  Sử dụng <code>FragmentManager</code> và <code>FragmentTransaction</code> để thêm, xóa hoặc hoán đổi Fragment tại thời điểm chạy:
+                </p>
+                <div class="code-wrapper">
+                  <div class="code-header">
+                    <span class="code-filename">MainActivity.kt (Thay thế Fragment động)</span>
+                    <button class="copy-code-btn">Copy</button>
+                  </div>
+                  <pre><code class="language-kotlin">// Bắt đầu một giao dịch hoán đổi Fragment
+val ft: FragmentTransaction = supportFragmentManager.beginTransaction()
+
+// Thay thế nội dung trong container placeholder bằng instance mới
+ft.replace(R.id.fragment_container, DetailFragment())
+
+// Đẩy giao dịch vào Back Stack để khi người dùng bấm nút Back sẽ quay lại Fragment trước
+ft.addToBackStack(null)
+
+// Xác nhận cam kết thực hiện giao dịch
+ft.commit()</code></pre>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- Lesson 6.4 -->
+          <article id="lesson-6-4" class="lesson-card">
+            <div class="lesson-header">
+              <span class="lesson-id">Bài học 6.4</span>
+              <h3 class="lesson-title">Kiến Trúc Giao Tiếp Giữa Các Fragment: Mẫu Callback Interface (Dự Án Example6)</h3>
+            </div>
+
+            <div class="concept-grid">
+              <div class="concept-card">
+                <h4 class="concept-title">1. Nguyên Tắc Vàng: Không Bao Giờ Cho 2 Fragment Trò Chuyện Trực Tiếp</h4>
+                <p class="step-desc">
+                  Nếu <code>ListFragment</code> trực tiếp tìm và gọi hàm của <code>DetailFragment</code>, hai Fragment này sẽ bị gắn chặt cứng vào nhau (Tight Coupling). Bạn sẽ không thể tái sử dụng <code>ListFragment</code> ở một Activity khác.<br>
+                  <strong>Giải pháp chuẩn mực của FIT-HCMUS (Example6):</strong> Sử dụng mẫu <strong>Interface Callback</strong> qua Activity chủ trung gian.
+                </p>
+                <div class="diagram-container">
+                  <div class="mermaid">
+sequenceDiagram
+    autonumber
+    participant List as ListFragment
+    participant Main as MainActivity (Host)
+    participant Detail as DetailFragment
+    
+    Note over List: 1. onAttach(Context):<br/>Kiểm tra Activity có implement<br/>OnItemSelectedListener hay không!
+    List->>List: Người dùng bấm nút updateBtn
+    List->>Main: listener.onRssItemSelected("Dữ liệu mới")
+    Main->>Detail: val f = supportFragmentManager.findFragmentById(R.id.detailFragment)<br/>f.setText("Dữ liệu mới")
+    Detail-->>Detail: Cập nhật TextView hiển thị!
+                  </div>
+                  <div class="diagram-caption">Hình 6.3: Luồng giao tiếp chuẩn mực thông qua Interface Callback trong Example6</div>
+                </div>
+              </div>
+
+              <!-- Code from Example6 -->
+              <div class="concept-card">
+                <h4 class="concept-title">2. Mã Nguồn Mẫu Hoàn Chỉnh Trích Xuất Từ Example6-Using Fragments</h4>
+                <div class="code-wrapper">
+                  <div class="code-header">
+                    <span class="code-filename">ListFragment.kt (Định nghĩa Interface & Ép Kiểu An Toàn)</span>
+                    <button class="copy-code-btn">Copy</button>
+                  </div>
+                  <pre><code class="language-kotlin">class ListFragment : Fragment() {
+    private var listener: OnItemSelectedListener? = null
+
+    // 1. Định nghĩa hợp đồng giao tiếp
+    interface OnItemSelectedListener {
+        fun onRssItemSelected(text: String?)
+    }
+
+    // 2. Ép kiểu an toàn ngay khi gắn kết vào Activity
+    override fun onAttach(context: Context) {
+        super.onAttach(context)
+        if (context is OnItemSelectedListener) {
+            listener = context
+        } else {
+            throw ClassCastException("$context bắt buộc phải implement ListFragment.OnItemSelectedListener!")
+        }
+    }
+
+    override fun onCreateView(
+        inflater: LayoutInflater, container: ViewGroup?,
+        savedInstanceState: Bundle?
+    ): View? {
+        val view = inflater.inflate(R.layout.list_fragment, container, false)
+        view.findViewById&lt;Button&gt;(R.id.updateBtn).setOnClickListener {
+            val formatter = SimpleDateFormat("dd MMM yyyy HH:mm:ss", Locale.getDefault())
+            val dateStr = formatter.format(Date())
+            // 3. Gửi thông điệp tới Activity chủ
+            listener?.onRssItemSelected("Cập nhật tin tức: $dateStr")
+        }
+        return view
+    }
+}</code></pre>
+                </div>
+
+                <div class="code-wrapper">
+                  <div class="code-header">
+                    <span class="code-filename">MainActivity.kt (Cầu Nối Điều Phối Giữa 2 Fragment)</span>
+                    <button class="copy-code-btn">Copy</button>
+                  </div>
+                  <pre><code class="language-kotlin">class MainActivity : AppCompatActivity(), ListFragment.OnItemSelectedListener {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setContentView(R.layout.activity_main)
+    }
+
+    // 4. Nhận dữ liệu từ ListFragment và chuyển phát sang DetailFragment
+    override fun onRssItemSelected(text: String?) {
+        val detailFrag = supportFragmentManager.findFragmentById(R.id.detailFragment) as? DetailFragment
+        detailFrag?.setText(text ?: "")
+    }
+}</code></pre>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- Lab 06 -->
+          <div id="lab-06" class="lab-card">
+            <div class="lab-header">
+              <div class="lab-meta">
+                <span class="lab-tag">Thực Hành Cấp Độ 4 • Nâng Cao (Architecture)</span>
+                <h3 class="lab-title">Lab 06: Hiện Thực Master-Detail Fragment System (Example6)</h3>
+              </div>
+              <span class="badge badge-purple">Đồ Án Tuần 2</span>
+            </div>
+
+            <div class="info-box objectives">
+              <div class="info-box-header">🎯 Mục tiêu Lab</div>
+              <p>Hiện thực trọn vẹn dự án <strong>Example6-Using Fragments</strong>: tạo <code>ListFragment</code> và <code>DetailFragment</code> nhúng vào <code>MainActivity</code>, thiết lập giao tiếp hai chiều bằng Interface Callback, và xử lý cập nhật dữ liệu thời gian thực.</p>
+            </div>
+
+            <div class="task-list">
+              <div class="task-item">
+                <input type="checkbox" class="task-checkbox" data-task-id="lab6-t1">
+                <div class="task-label"><strong>Nhiệm vụ 1:</strong> Tạo layout <code>list_fragment.xml</code> với nút bấm <code>updateBtn</code>.</div>
+              </div>
+              <div class="task-item">
+                <input type="checkbox" class="task-checkbox" data-task-id="lab6-t2">
+                <div class="task-label"><strong>Nhiệm vụ 2:</strong> Tạo layout <code>detail_fragment.xml</code> với <code>detailTv</code>.</div>
+              </div>
+              <div class="task-item">
+                <input type="checkbox" class="task-checkbox" data-task-id="lab6-t3">
+                <div class="task-label"><strong>Nhiệm vụ 3:</strong> Hiện thực <code>ListFragment</code> chứa interface <code>OnItemSelectedListener</code> và kiểm tra an toàn trong <code>onAttach()</code>.</div>
+              </div>
+              <div class="task-item">
+                <input type="checkbox" class="task-checkbox" data-task-id="lab6-t4">
+                <div class="task-label"><strong>Nhiệm vụ 4:</strong> Cho <code>MainActivity</code> implement interface và chuyển tiếp chuỗi định dạng ngày giờ sang <code>DetailFragment.setText()</code>.</div>
+              </div>
+            </div>
+
+            <!-- Solution -->
+            <div class="solution-container">
+              <button class="solution-toggle-btn">
+                <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+                Xem Phân Tích Kỹ Thuật Dự Án Mẫu Example6
+              </button>
+              <div class="solution-body">
+                <div class="solution-explanation">
+                  <strong>Tại Sao Kiểm Tra Ép Kiểu Trong onAttach Lại Cực Kỳ Quan Trọng?</strong><br>
+                  Đoạn mã:
+                  <code>listener = if (context is OnItemSelectedListener) context else throw ClassCastException(...)</code>
+                  giúp lập trình viên bắt lỗi ngay tại thời điểm khởi động nếu bất kỳ lập trình viên nào khác trong nhóm đưa <code>ListFragment</code> vào một Activity mà quên implement Interface giao tiếp, thay vì để xảy ra lỗi tiềm ẩn âm thầm lúc người dùng chạm vào nút bấm!
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Quiz 06 -->
+          <div id="quiz-06" class="quiz-card" data-correct="2" data-explanation="Khi Fragment được thay thế với lệnh addToBackStack(), View XML của nó bị phá hủy hoàn toàn (onDestroyView() được gọi) để tiết kiệm bộ nhớ, nhưng instance của Fragment thì vẫn còn tồn tại trong Back Stack (onDestroy() KHÔNG ĐƯỢC GỌI).">
+            <div class="quiz-header">
+              <span class="quiz-badge">Kiểm tra nhanh 06 • Fragment Lifecycle</span>
+              <h4 class="quiz-question">Điều gì xảy ra với Fragment A khi nó bị Fragment B thay thế trong FragmentTransaction có sử dụng addToBackStack(null)?</h4>
+            </div>
+            <div class="quiz-options">
+              <div class="quiz-option">A. Toàn bộ instance Fragment A và View của nó bị hủy hoàn toàn bằng hàm onDestroy().</div>
+              <div class="quiz-option">B. Fragment A tiếp tục chạy song song dưới nền và View vẫn hiển thị.</div>
+              <div class="quiz-option">C. Cây View của Fragment A bị hủy (gọi onDestroyView), nhưng instance của Fragment A vẫn được giữ lại trong bộ nhớ Back Stack.</div>
+              <div class="quiz-option">D. Hệ thống tự động chuyển đổi Fragment A thành một Service chạy nền.</div>
+            </div>
+            <button class="quiz-submit-btn">Kiểm Tra Câu Trả Lời</button>
+            <div class="quiz-feedback"></div>
+          </div>
+        </section>
+
+        <!-- ==========================================
+             CHƯƠNG 07: BỘ TỔNG HỢP CHEAT SHEET TOÀN KHÓA
+             ========================================== -->
+        <section id="cheatsheet-section" class="chapter-container">
+          <div class="chapter-header">
+            <div class="chapter-badge">Chương 07 • Cheat Sheets</div>
+            <h2 class="chapter-title">Bảng Tra Cứu Nhanh (Cheat Sheets) Dành Cho Lập Trình Viên</h2>
+            <p class="chapter-lead">Tổng hợp có hệ thống các lệnh, bảng mã, phương thức và lưu ý quan trọng nhất để tra cứu nhanh khi làm dự án thực tế hoặc ôn tập trước kỳ thi.</p>
+          </div>
+
+          <div class="cheatsheet-grid">
+            <!-- Sheet 1 -->
+            <div class="cheatsheet-card">
+              <h4 class="cheatsheet-title">📱 4 Trụ Cột Thành Phần Android</h4>
+              <ul class="cheatsheet-list">
+                <li class="cheatsheet-item"><strong>Activity:</strong> Màn hình GUI. Kích hoạt bằng <code>startActivity(intent)</code>.</li>
+                <li class="cheatsheet-item"><strong>Service:</strong> Chạy nền không UI. Kích hoạt bằng <code>startService()</code> hoặc <code>bindService()</code>.</li>
+                <li class="cheatsheet-item"><strong>BroadcastReceiver:</strong> Bắt sự kiện hệ thống. Kích hoạt bằng <code>sendBroadcast(intent)</code>.</li>
+                <li class="cheatsheet-item"><strong>ContentProvider:</strong> Chia sẻ dữ liệu. Truy vấn bằng <code>contentResolver.query(uri, ...)</code>.</li>
+              </ul>
+            </div>
+
+            <!-- Sheet 2 -->
+            <div class="cheatsheet-card">
+              <h4 class="cheatsheet-title">🔄 Vòng Đời & Độ Ưu Tiên Bộ Nhớ (LMK)</h4>
+              <ul class="cheatsheet-list">
+                <li class="cheatsheet-item"><strong>Foreground (Resumed):</strong> Đang tương tác. Khả năng bị Kill: <em>Least</em>.</li>
+                <li class="cheatsheet-item"><strong>Visible (Paused):</strong> Bị che một phần. Khả năng bị Kill: <em>More</em>.</li>
+                <li class="cheatsheet-item"><strong>Background (Stopped):</strong> Bị che hoàn toàn. Khả năng bị Kill: <em>Most</em>.</li>
+                <li class="cheatsheet-item"><strong>Rotation Codes:</strong> 0 = Portrait, 1 = Landscape (90°), 2 = Reverse Port, 3 = Reverse Land.</li>
+              </ul>
+            </div>
+
+            <!-- Sheet 3 -->
+            <div class="cheatsheet-card">
+              <h4 class="cheatsheet-title">⚡ Intent Thông Dụng & Cú Pháp Chuẩn</h4>
+              <ul class="cheatsheet-list">
+                <li class="cheatsheet-item"><strong>Mở Web:</strong> <code>Intent(Intent.ACTION_VIEW, Uri.parse("https://..."))</code></li>
+                <li class="cheatsheet-item"><strong>Quay Số:</strong> <code>Intent(Intent.ACTION_DIAL, Uri.parse("tel:090123..."))</code></li>
+                <li class="cheatsheet-item"><strong>Danh Bạ:</strong> <code>Intent(Intent.ACTION_VIEW, Uri.parse("content://contacts/people"))</code></li>
+                <li class="cheatsheet-item"><strong>Chia Sẻ Text:</strong> Sử dụng <code>ShareCompat.IntentBuilder.from(this)...</code></li>
+              </ul>
+            </div>
+
+            <!-- Sheet 4 -->
+            <div class="cheatsheet-card">
+              <h4 class="cheatsheet-title">🧩 Fragment Transaction Cốt Lõi</h4>
+              <ul class="cheatsheet-list">
+                <li class="cheatsheet-item"><strong>Thay thế Fragment:</strong> <code>supportFragmentManager.beginTransaction().replace(R.id.container, MyFragment()).addToBackStack(null).commit()</code></li>
+                <li class="cheatsheet-item"><strong>Giao tiếp:</strong> Khai báo Interface callback trong Fragment ➔ Implement tại Activity chủ ➔ Kiểm tra an toàn ở <code>onAttach()</code>.</li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==========================================
+             CHƯƠNG 08: ÔN TẬP TỔNG HỢP, 15 ĐỀ THI & CAPSTONE CHALLENGE
+             ========================================== -->
+        <section id="chapter-08" class="chapter-container">
+          <div class="chapter-header">
+            <div class="chapter-badge">Chương 08 • Final Review & Exam Prep</div>
+            <h2 class="chapter-title">Ôn Tập Toàn Diện, 15 Câu Hỏi Thi & Bài Tập Thách Thức Cuối Khóa</h2>
+            <p class="chapter-lead">Hệ thống hóa toàn bộ kiến thức qua Bản đồ khái niệm (Concept Map), 15 câu hỏi phỏng vấn/thi cử chuyên sâu kèm đáp án, bài kiểm tra trắc nghiệm tổng hợp và dự án Capstone tích hợp.</p>
+          </div>
+
+          <!-- Concept Map -->
+          <div id="concept-map-section" class="lesson-card">
+            <h3 class="lesson-title" style="margin-bottom:1.5rem;">🗺️ Bản Đồ Khái Niệm Toàn Khóa Học (Global Concept Map)</h3>
+            <div class="diagram-container">
+              <div class="mermaid">
+flowchart TD
+    Android["Hệ Điều Hành Android"] --> Linux["Linux Multi-User & Sandbox (UID riêng)"]
+    Android --> VM["Runtime: ART (Hybrid JIT/AOT) & Bytecode DEX"]
+    Android --> Comp["4 Trụ Cột Thành Phần (Anatomy)"]
+    
+    Comp --> Act["Activity (GUI)"]
+    Comp --> Srv["Service (Background)"]
+    Comp --> Br["BroadcastReceiver (System Events)"]
+    Comp --> Cp["ContentProvider (Data Sharing)"]
+    
+    Act --> LC["Activity Lifecycle (7 Callbacks)"]
+    LC --> LMK["Memory Management: LMK Kill Priority (Resumed > Paused > Stopped)"]
+    LC --> BS["Task & Activity Back Stack (LIFO)"]
+    LC --> Rot["Configuration Change (Destroy & Recreate on Rotate)"]
+    
+    Act --> Intent["Giao Tiếp: Intent (Explicit vs Implicit)"]
+    Intent --> IF["Intent Filters (Action, Data, Category)"]
+    Intent --> Res["startActivityForResult() & onActivityResult()"]
+    
+    Act --> Arch["Kiến Trúc UI"]
+    Arch --> MVC["MVC (Model-View-Controller)"]
+    Arch --> MVVM["MVVM + ViewModel (Sống sót qua Rotation) + StateFlow"]
+    Arch --> Compose["Jetpack Compose (Declarative UI & State Hoisting)"]
+    
+    Act --> Frag["Fragment (Module Hóa Giao Diện)"]
+    Frag --> FLC["Fragment Lifecycle (11 Giai đoạn, onDestroyView)"]
+    Frag --> Comm["Giao Tiếp Qua Interface Callback Hoặc Shared ViewModel"]
+
+    style Android fill:#e0f2fe,stroke:#0284c7,stroke-width:2px
+    style Act fill:#fef3c7,stroke:#d97706,stroke-width:2px
+    style Arch fill:#dcfce7,stroke:#16a34a,stroke-width:2px
+    style Frag fill:#f3e8ff,stroke:#7c3aed,stroke-width:2px
+              </div>
+              <div class="diagram-caption">Hình 8.1: Sơ đồ liên kết toàn bộ các khái niệm cốt lõi của môn học</div>
+            </div>
+          </div>
+
+          <!-- 15 Exam & Interview Q&A -->
+          <div id="exam-prep-section" class="lesson-card">
+            <h3 class="lesson-title" style="margin-bottom:1.5rem;">🎓 15 Câu Hỏi Thi & Phỏng Vấn Tuyển Dụng Android Hay Nhất</h3>
+
+            <div class="concept-grid">
+              <!-- Q1 -->
+              <div class="think-first-box">
+                <div class="think-first-header">Câu 1: Điều gì xảy ra chính xác khi người dùng xoay điện thoại từ Dọc sang Ngang?</div>
+                <p class="think-first-prompt">Tại sao Android lại chọn cách hủy bỏ Activity thay vì chỉ đơn giản co giãn lại màn hình?</p>
+                <div class="reveal-actions">
+                  <button class="reveal-btn" data-target="exam-ans-1">Xem Đáp Án Chuyên Sâu</button>
+                </div>
+                <div class="reveal-content" id="exam-ans-1">
+                  <strong>Đáp án:</strong> Khi xoay màn hình (Configuration Change), hệ thống gọi tuần tự: <code>onPause()</code> ➔ <code>onStop()</code> ➔ <code>onDestroy()</code> để giải phóng toàn bộ đối tượng Activity cũ. Sau đó, hệ thống khởi tạo một Activity mới với <code>onCreate()</code> ➔ <code>onStart()</code> ➔ <code>onResume()</code>. Lý do cốt lõi là cấu hình màn hình thay đổi có thể đòi hỏi nạp các bộ tài nguyên hoàn toàn mới (ví dụ từ thư mục <code>res/layout-land/</code> hoặc các kích thước <code>dimens</code> khác). Để giữ lại dữ liệu, lập trình viên phải sử dụng <strong>Jetpack ViewModel</strong> hoặc lưu vào Bundle thông qua <code>onSaveInstanceState()</code>.
+                </div>
+              </div>
+
+              <!-- Q2 -->
+              <div class="think-first-box">
+                <div class="think-first-header">Câu 2: Phân biệt rõ sự khác nhau giữa onPause() và onStop().</div>
+                <p class="think-first-prompt">Khi nào Activity chỉ dừng ở onPause() mà không rơi vào onStop()?</p>
+                <div class="reveal-actions">
+                  <button class="reveal-btn" data-target="exam-ans-2">Xem Đáp Án Chuyên Sâu</button>
+                </div>
+                <div class="reveal-content" id="exam-ans-2">
+                  <strong>Đáp án:</strong><br>
+                  • <code>onPause()</code>: Activity bị mất focus tương tác nhưng <em>vẫn còn nhìn thấy một phần</em> trên màn hình (ví dụ: bị che bởi một Dialog không toàn màn hình, thanh thông báo cuộc gọi đến Heads-up, hoặc chế độ Multi-window).<br>
+                  • <code>onStop()</code>: Activity <em>hoàn toàn bị che khuất 100%</em> (người dùng bấm nút HOME hoặc Activity khác toàn màn hình chèn lên đỉnh Back Stack).
+                </div>
+              </div>
+
+              <!-- Q3 -->
+              <div class="think-first-box">
+                <div class="think-first-header">Câu 3: Tại sao phương thức onDestroyView() của Fragment lại quan trọng đối với rò rỉ bộ nhớ (Memory Leak)?</div>
+                <p class="think-first-prompt">Tại sao instance của Fragment vẫn còn sống khi View đã bị hủy?</p>
+                <div class="reveal-actions">
+                  <button class="reveal-btn" data-target="exam-ans-3">Xem Đáp Án Chuyên Sâu</button>
+                </div>
+                <div class="reveal-content" id="exam-ans-3">
+                  <strong>Đáp án:</strong> Khi một Fragment giao dịch với <code>addToBackStack()</code> bị thay thế, hệ điều hành sẽ hủy toàn bộ hệ thống View cây XML của nó (gọi <code>onDestroyView()</code>) để tiết kiệm RAM, nhưng instance của lớp Fragment thì vẫn được giữ trong Back Stack. Nếu trong Fragment ta gán ViewBinding hoặc biến widget vào biến thành viên mà không set về <code>null</code> trong <code>onDestroyView()</code>, toàn bộ cây View cũ sẽ không thể được Garbage Collector dọn dẹp, gây ra hiện tượng rò rỉ bộ nhớ (Memory Leak).
+                </div>
+              </div>
+
+              <!-- Q4 -->
+              <div class="think-first-box">
+                <div class="think-first-header">Câu 4: Phân biệt Explicit Intent và Implicit Intent. Khi nào dùng loại nào?</div>
+                <p class="think-first-prompt">Điều gì xảy ra nếu gọi một Implicit Intent mà trên máy không có app nào xử lý được?</p>
+                <div class="reveal-actions">
+                  <button class="reveal-btn" data-target="exam-ans-4">Xem Đáp Án Chuyên Sâu</button>
+                </div>
+                <div class="reveal-content" id="exam-ans-4">
+                  <strong>Đáp án:</strong><br>
+                  • <em>Explicit Intent:</em> Chỉ định rõ lớp component đích (ví dụ: <code>SecondActivity::class.java</code>). Dùng để điều hướng nội bộ trong cùng một app.<br>
+                  • <em>Implicit Intent:</em> Chỉ chỉ định Action (ví dụ: <code>ACTION_VIEW</code>) và URI dữ liệu, không chỉ định tên lớp. Dùng để ủy thác cho các app bên ngoài (mở bản đồ, gửi email, gọi điện).<br>
+                  • <em>Cảnh báo nguy hiểm:</em> Nếu gọi <code>startActivity()</code> với một Implicit Intent mà không có app nào trên thiết bị hỗ trợ, ứng dụng sẽ bị crash ngay lập tức với ngoại lệ <code>ActivityNotFoundException</code>! Do đó luôn phải kiểm tra <code>intent.resolveActivity(packageManager) != null</code> hoặc bọc trong <code>try-catch</code>.
+                </div>
+              </div>
+
+              <!-- Q5 -->
+              <div class="think-first-box">
+                <div class="think-first-header">Câu 5: Tại sao ViewModel lại không bị hủy khi xoay màn hình trong khi Activity bị hủy?</div>
+                <p class="think-first-prompt">Cơ chế nào bên dưới của Android Jetpack đảm bảo điều này?</p>
+                <div class="reveal-actions">
+                  <button class="reveal-btn" data-target="exam-ans-5">Xem Đáp Án Chuyên Sâu</button>
+                </div>
+                <div class="reveal-content" id="exam-ans-5">
+                  <strong>Đáp án:</strong> ViewModel được lưu trữ bên trong một thực thể đặc biệt độc lập với chu kỳ sống của Activity gọi là <strong>ViewModelStore</strong>. Khi Activity bị hủy do xoay màn hình (Configuration Change), hệ điều hành giữ lại <code>ViewModelStore</code> này và chuyển giao trực tiếp sang cho instance Activity mới vừa được sinh ra. ViewModel chỉ thực sự bị tiêu diệt (gọi hàm <code>onCleared()</code>) khi Activity kết thúc vĩnh viễn (người dùng bấm nút Back hoặc gọi <code>finish()</code>).
+                </div>
+              </div>
+
+              <!-- Q6 -->
+              <div class="think-first-box">
+                <div class="think-first-header">Câu 6: Phân biệt cơ chế thực thi của máy ảo Dalvik VM và Android Runtime (ART).</div>
+                <p class="think-first-prompt">PGO (Profile-Guided Optimization) trong ART hoạt động như thế nào?</p>
+                <div class="reveal-actions">
+                  <button class="reveal-btn" data-target="exam-ans-6">Xem Đáp Án Chuyên Sâu</button>
+                </div>
+                <div class="reveal-content" id="exam-ans-6">
+                  <strong>Đáp án:</strong> Dalvik VM dựa hoàn toàn vào trình thông dịch JIT (Just-In-Time), biên dịch bytecode sang mã máy mỗi lần ứng dụng chạy, gây tốn CPU và pin. ART (từ Android 5.0+) ban đầu dùng AOT (Ahead-Of-Time), biên dịch toàn bộ app khi cài đặt, khiến cài đặt chậm và tốn bộ nhớ. Từ Android 7.0+, ART chuyển sang mô hình lai: dùng JIT để khởi động nhanh, ghi nhận hồ sơ sử dụng (Profile), và dùng cơ chế PGO biên dịch AOT các đoạn code thường dùng nhất khi điện thoại cắm sạc qua đêm.
+                </div>
+              </div>
+
+              <!-- Q7 -->
+              <div class="think-first-box">
+                <div class="think-first-header">Câu 7: AAB khác APK như thế nào và tại sao Google Play bắt buộc dùng AAB?</div>
+                <p class="think-first-prompt">Có thể cài đặt trực tiếp AAB lên điện thoại không?</p>
+                <div class="reveal-actions">
+                  <button class="reveal-btn" data-target="exam-ans-7">Xem Đáp Án Chuyên Sâu</button>
+                </div>
+                <div class="reveal-content" id="exam-ans-7">
+                  <strong>Đáp án:</strong> AAB (Android App Bundle) là định dạng xuất bản dành cho Google Play Store, chứa toàn bộ tài nguyên mọi ngôn ngữ, mật độ màn hình và mã CPU. <em>AAB không thể cài đặt trực tiếp lên thiết bị!</em> Google Play dùng AAB để sinh ra các tệp Split APK tối ưu cho từng cấu hình máy của người dùng, giúp giảm 35-50% dung lượng tải xuống và tiết kiệm bộ nhớ cho người dùng.
+                </div>
+              </div>
+
+              <!-- Q8 -->
+              <div class="think-first-box">
+                <div class="think-first-header">Câu 8: Linux Sandbox trong Android hoạt động như thế nào? Hai app có thể chung User ID không?</div>
+                <p class="think-first-prompt">Điều kiện để 2 app chạy chung một tiến trình Linux là gì?</p>
+                <div class="reveal-actions">
+                  <button class="reveal-btn" data-target="exam-ans-8">Xem Đáp Án Chuyên Sâu</button>
+                </div>
+                <div class="reveal-content" id="exam-ans-8">
+                  <strong>Đáp án:</strong> Mỗi app Android được gán một Linux UID duy nhất khi cài đặt, tạo thành sandbox cách ly hoàn toàn hệ thống tệp và tiến trình. Hai app chỉ có thể dùng chung UID và tiến trình nếu thỏa mãn đồng thời 2 điều kiện: (1) Cùng khai báo thuộc tính <code>android:sharedUserId</code> giống nhau trong <code>AndroidManifest.xml</code>; (2) Được ký bởi cùng một chứng chỉ số nhà phát triển (Keystore certificate).
+                </div>
+              </div>
+
+              <!-- Q9 -->
+              <div class="think-first-box">
+                <div class="think-first-header">Câu 9: 4 Thành phần cốt lõi (Core Components) của Android là gì và được kích hoạt bằng gì?</div>
+                <p class="think-first-prompt">Thành phần nào không dùng Intent để kích hoạt?</p>
+                <div class="reveal-actions">
+                  <button class="reveal-btn" data-target="exam-ans-9">Xem Đáp Án Chuyên Sâu</button>
+                </div>
+                <div class="reveal-content" id="exam-ans-9">
+                  <strong>Đáp án:</strong> 4 thành phần gồm: <em>Activity</em> (kích hoạt bằng <code>startActivity()</code>), <em>Service</em> (kích hoạt bằng <code>startService()</code> hoặc <code>bindService()</code>), <em>BroadcastReceiver</em> (kích hoạt bằng <code>sendBroadcast()</code>). Cả 3 thành phần này đều kích hoạt thông qua thông điệp <strong>Intent</strong>. Riêng <em>ContentProvider</em> được kích hoạt và truy vấn thông qua đối tượng <strong>ContentResolver</strong> với địa chỉ URI (<code>content://</code>).
+                </div>
+              </div>
+
+              <!-- Q10 -->
+              <div class="think-first-box">
+                <div class="think-first-header">Câu 10: Trình hủy Low-Memory Killer (LMK) dựa trên những yếu tố nào để tiêu diệt tiến trình?</div>
+                <p class="think-first-prompt">Xếp loại thứ tự ưu tiên bị kill từ ít đến nhiều nhất.</p>
+                <div class="reveal-actions">
+                  <button class="reveal-btn" data-target="exam-ans-10">Xem Đáp Án Chuyên Sâu</button>
+                </div>
+                <div class="reveal-content" id="exam-ans-10">
+                  <strong>Đáp án:</strong> LMK quyết định dựa trên: Số lượng và thời gian thành phần đang chạy, mức độ quan trọng với người dùng, và dung lượng RAM còn trống. Thứ tự khả năng bị kill: <em>Least (Foreground: Created, Started, Resumed)</em> ➔ <em>More (Visible/Lost focus: Paused)</em> ➔ <em>Most (Background: Stopped)</em> ➔ <em>Immediate (Empty/Destroyed)</em>.
+                </div>
+              </div>
+
+              <!-- Q11 -->
+              <div class="think-first-box">
+                <div class="think-first-header">Câu 11: Tại sao trong ứng dụng Android bắt buộc phải có file res/values/strings.xml mặc định?</div>
+                <p class="think-first-prompt">Cơ chế Fallback xảy ra khi nào?</p>
+                <div class="reveal-actions">
+                  <button class="reveal-btn" data-target="exam-ans-11">Xem Đáp Án Chuyên Sâu</button>
+                </div>
+                <div class="reveal-content" id="exam-ans-11">
+                  <strong>Đáp án:</strong> Tệp <code>res/values/strings.xml</code> đóng vai trò là nguồn dự phòng mặc định (Default fallback). Khi người dùng sử dụng thiết bị ở một ngôn ngữ mà ứng dụng chưa dịch (ví dụ tiếng Đức, Nhật), hệ thống sẽ tìm kiếm khóa chuỗi trong thư mục mặc định này. Nếu tệp mặc định không tồn tại hoặc bị thiếu khóa, ứng dụng sẽ bị crash ngay lập tức với lỗi <code>Resources$NotFoundException</code>.
+                </div>
+              </div>
+
+              <!-- Q12 -->
+              <div class="think-first-box">
+                <div class="think-first-header">Câu 12: Nhược điểm chí mạng của mô hình MVC truyền thống trong Android là gì?</div>
+                <p class="think-first-prompt">Tại sao Activity không nên đóng vai trò là Controller?</p>
+                <div class="reveal-actions">
+                  <button class="reveal-btn" data-target="exam-ans-12">Xem Đáp Án Chuyên Sâu</button>
+                </div>
+                <div class="reveal-content" id="exam-ans-12">
+                  <strong>Đáp án:</strong> Trong Android MVC, Activity vừa nạp layout View, vừa xử lý sự kiện, vừa làm Controller. Điều này dẫn đến hiện tượng "God Activity" phình to hàng ngàn dòng code, phụ thuộc chặt vào Android SDK làm việc viết Unit Test trở nên bất khả thi. Hơn nữa, do Model nằm trong Activity, khi xoay màn hình Activity bị hủy làm toàn bộ trạng thái Model bị mất sạch.
+                </div>
+              </div>
+
+              <!-- Q13 -->
+              <div class="think-first-box">
+                <div class="think-first-header">Câu 13: StateFlow trong MVVM mang lại lợi thế gì so với biến thông thường và LiveData?</div>
+                <p class="think-first-prompt">Tại sao phải dùng repeatOnLifecycle khi lắng nghe StateFlow?</p>
+                <div class="reveal-actions">
+                  <button class="reveal-btn" data-target="exam-ans-13">Xem Đáp Án Chuyên Sâu</button>
+                </div>
+                <div class="reveal-content" id="exam-ans-13">
+                  <strong>Đáp án:</strong> StateFlow là luồng trạng thái bất biến chuẩn của Kotlin Coroutines, hỗ trợ các toán tử biến đổi luồng mạnh mẽ và chạy được trên Kotlin Multiplatform (không dính Android SDK như LiveData). Việc kết hợp với <code>repeatOnLifecycle(Lifecycle.State.STARTED)</code> đảm bảo việc thu thập dữ liệu tự động dừng khi Activity vào background, ngăn ngừa lãng phí CPU và rò rỉ bộ nhớ.
+                </div>
+              </div>
+
+              <!-- Q14 -->
+              <div class="think-first-box">
+                <div class="think-first-header">Câu 14: Tại sao Fragment không nên gọi trực tiếp phương thức của nhau mà phải qua Interface Callback?</div>
+                <p class="think-first-prompt">Mẫu thiết kế này giải quyết vấn đề gì?</p>
+                <div class="reveal-actions">
+                  <button class="reveal-btn" data-target="exam-ans-14">Xem Đáp Án Chuyên Sâu</button>
+                </div>
+                <div class="reveal-content" id="exam-ans-14">
+                  <strong>Đáp án:</strong> Nếu Fragment A trực tiếp tìm và gọi hàm của Fragment B, hai Fragment này sẽ bị gắn chặt (Tight Coupling), làm mất đi tính độc lập và khả năng tái sử dụng của Fragment trên các màn hình khác. Sử dụng Interface Callback giúp Fragment A hoàn toàn độc lập: nó chỉ phát sự kiện ra hợp đồng (Interface), còn việc điều phối sang Fragment B hay mở một Activity mới hoàn toàn do Host Activity quyết định.
+                </div>
+              </div>
+
+              <!-- Q15 -->
+              <div class="think-first-box">
+                <div class="think-first-header">Câu 15: State Hoisting trong Jetpack Compose là gì và có lợi ích gì?</div>
+                <p class="think-first-prompt">Nguyên tắc luồng dữ liệu đơn hướng (UDF) trong Compose thể hiện như thế nào?</p>
+                <div class="reveal-actions">
+                  <button class="reveal-btn" data-target="exam-ans-15">Xem Đáp Án Chuyên Sâu</button>
+                </div>
+                <div class="reveal-content" id="exam-ans-15">
+                  <strong>Đáp án:</strong> State Hoisting là kỹ thuật chuyển trạng thái nội bộ của một Composable lên thành phần cha (caller), biến Composable đó trở thành phi trạng thái (Stateless). Composable chỉ nhận trạng thái từ trên truyền xuống (State ↓) và phát ra các sự kiện bắn ngược lên (Events ↑). Điều này giúp Composable trở nên thuần khiết, cực kỳ dễ tái sử dụng, dễ preview trực quan và dễ dàng viết các bài kiểm thử tự động.
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Final Quiz -->
+          <div id="final-quiz-section" class="quiz-card" data-correct="2" data-explanation="Trong mô hình kiến trúc chuẩn Android, 2 Fragment tuyệt đối không nên tham chiếu trực tiếp đến nhau vì làm tăng độ phụ thuộc chặt (Tight Coupling). Chuẩn nhất là định nghĩa Interface Callback trong Fragment gửi, để Activity chủ implement và điều phối sang Fragment nhận, hoặc sử dụng chung một Activity-scoped ViewModel.">
+            <div class="quiz-header">
+              <span class="quiz-badge">Đánh Giá Tổng Hợp • Final Comprehensive Quiz</span>
+              <h4 class="quiz-question">Cách tiếp cận nào sau đây là CHUẨN KIẾN TRÚC NHẤT để truyền dữ liệu giữa 2 Fragment trong cùng một Activity (như trong bài lab Example6)?</h4>
+            </div>
+            <div class="quiz-options">
+              <div class="quiz-option">A. Fragment A gọi (activity as MainActivity).findViewById&lt;TextView&gt;(...) của Fragment B và ghi đè trực tiếp.</div>
+              <div class="quiz-option">B. Tạo một biến toàn cục tĩnh (static global variable) để cả 2 Fragment cùng đọc ghi.</div>
+              <div class="quiz-option">C. Fragment A khai báo một Interface callback; Host Activity implement Interface đó và điều phối dữ liệu sang cho Fragment B.</div>
+              <div class="quiz-option">D. Fragment A gọi startActivityForResult() nhắm vào Fragment B.</div>
+            </div>
+            <button class="quiz-submit-btn">Nộp Bài Kiểm Tra Cuối Khóa</button>
+            <div class="quiz-feedback"></div>
+          </div>
+
+          <!-- Final Capstone Challenge -->
+          <div id="final-challenge-section" class="lab-card" style="border-color: var(--purple-border);">
+            <div class="lab-header">
+              <div class="lab-meta">
+                <span class="lab-tag" style="color:var(--purple);">Thách Thức Cuối Khóa • Capstone Project</span>
+                <h3 class="lab-title">Dự Án Tích Hợp: Ứng Dụng Sổ Tay Tỷ Giá Đa Màn Hình (Master-Detail Multi-Tool)</h3>
+              </div>
+              <span class="badge badge-purple">Boss Challenge</span>
+            </div>
+
+            <div class="info-box big-picture">
+              <div class="info-box-header">🏆 Yêu Cầu Tích Hợp Toàn Bộ Khóa Học</div>
+              <p>Hãy kết hợp toàn bộ kiến trúc tuần 2 vào một sản phẩm ứng dụng hoàn chỉnh:</p>
+              <ul>
+                <li><strong>Giao diện:</strong> Sử dụng Tablet Master-Detail Layout với <code>ListFragment</code> chứa danh sách các loại tiền tệ (USD, EUR, JPY, GBP) và <code>DetailFragment</code> tính toán quy đổi.</li>
+                <li><strong>Kiến trúc:</strong> Áp dụng mô hình MVVM với <code>CurrencyViewModel</code> và <code>StateFlow</code> để dữ liệu không bị mất khi xoay màn hình.</li>
+                <li><strong>Đa ngôn ngữ (Localization):</strong> Hỗ trợ tiếng Việt và tiếng Anh kèm hình ảnh cờ quốc gia từ thư mục <code>drawable-vi/</code>.</li>
+                <li><strong>Intent:</strong> Cung cấp nút "Chia sẻ kết quả quy đổi" sử dụng <code>ShareCompat.IntentBuilder</code> để gửi văn bản sang ứng dụng khác (Zalo, Tin nhắn, Gmail).</li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        <!-- Footer -->
+        <footer class="footer">
+          <p>© 2026 Mobile Application Development (CS422) • Khoa Công nghệ Thông tin, Trường Đại học Khoa học Tự nhiên ĐHQG-HCM</p>
+          <p style="margin-top:0.35rem; color:var(--text-dim); font-size:0.8rem;">Giáo trình tự học trực quan chuyên sâu xây dựng trên nền tảng bài giảng của Giảng viên Nguyễn Lê Hoàng Dũng (A03, A04, A05a, A05b).</p>
+        </footer>
+
+      </div>
+    </main>
+  </div>
+
+  <!-- Search Modal Overlay -->
+  <div class="search-modal-overlay" id="searchModalOverlay">
+    <div class="search-modal">
+      <div class="search-modal-header">
+        <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+        <input type="text" class="search-modal-input" id="searchModalInput" placeholder="Nhập từ khóa tìm kiếm (lifecycle, intent, fragment, mvvm...)" autocomplete="off">
+        <span class="search-kbd">ESC</span>
+      </div>
+      <div class="search-results-list" id="searchResults"></div>
+    </div>
+  </div>
+
+  <!-- Main JavaScript File -->
+  <script src="script.js"></script>
+</body>
+</html>
+

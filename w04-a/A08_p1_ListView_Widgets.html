@@ -1,0 +1,1002 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>A08 - UI: List-based Widgets (Part 1) | Lập Trình Ứng Dụng Di Động</title>
+    <style>
+        :root {
+            --primary: #2563eb;
+            --primary-dark: #1d4ed8;
+            --primary-light: #dbeafe;
+            --secondary: #0f172a;
+            --accent: #059669;
+            --accent-light: #d1fae5;
+            --warning: #d97706;
+            --warning-light: #fef3c7;
+            --danger: #dc2626;
+            --bg-main: #f8fafc;
+            --bg-card: #ffffff;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --border: #e2e8f0;
+            --code-bg: #1e1e2e;
+            --radius-lg: 16px;
+            --radius-md: 10px;
+            --shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+            --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-main);
+            color: var(--text-main);
+            line-height: 1.65;
+            padding-bottom: 80px;
+        }
+
+        /* Header & Hero */
+        .hero {
+            background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%);
+            color: white;
+            padding: 50px 20px 40px;
+            text-align: center;
+            box-shadow: var(--shadow-lg);
+            position: relative;
+        }
+
+        .hero-badge {
+            display: inline-block;
+            background: rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(8px);
+            padding: 6px 16px;
+            border-radius: 9999px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+            margin-bottom: 16px;
+        }
+
+        .hero h1 {
+            font-size: 2.2rem;
+            font-weight: 800;
+            margin-bottom: 12px;
+            line-height: 1.25;
+        }
+
+        .hero p {
+            font-size: 1.1rem;
+            max-width: 800px;
+            margin: 0 auto;
+            opacity: 0.92;
+        }
+
+        .meta-bar {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            flex-wrap: wrap;
+            margin-top: 20px;
+            font-size: 0.9rem;
+            opacity: 0.85;
+        }
+
+        /* Container */
+        .container {
+            max-width: 1100px;
+            margin: -25px auto 0;
+            padding: 0 20px;
+            position: relative;
+            z-index: 10;
+        }
+
+        /* Navigation Quick Jump */
+        .nav-sticky {
+            background: var(--bg-card);
+            border-radius: var(--radius-md);
+            padding: 14px 20px;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border);
+            display: flex;
+            gap: 12px;
+            overflow-x: auto;
+            white-space: nowrap;
+            margin-bottom: 30px;
+            position: sticky;
+            top: 15px;
+            z-index: 100;
+        }
+
+        .nav-sticky a {
+            color: var(--text-main);
+            text-decoration: none;
+            font-size: 0.9rem;
+            font-weight: 600;
+            padding: 6px 14px;
+            border-radius: 6px;
+            transition: all 0.2s;
+        }
+
+        .nav-sticky a:hover {
+            background: var(--primary-light);
+            color: var(--primary);
+        }
+
+        /* Sections and Cards */
+        .section-card {
+            background: var(--bg-card);
+            border-radius: var(--radius-lg);
+            padding: 35px 30px;
+            margin-bottom: 35px;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border);
+        }
+
+        .section-title {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--secondary);
+            margin-bottom: 20px;
+            border-bottom: 2px solid var(--primary-light);
+            padding-bottom: 12px;
+        }
+
+        .section-title .badge {
+            background: var(--primary);
+            color: white;
+            font-size: 0.85rem;
+            padding: 4px 10px;
+            border-radius: 6px;
+        }
+
+        h3 {
+            font-size: 1.25rem;
+            color: var(--secondary);
+            margin: 24px 0 12px;
+            font-weight: 700;
+        }
+
+        p {
+            margin-bottom: 14px;
+            color: #334155;
+        }
+
+        ul, ol {
+            margin-bottom: 18px;
+            padding-left: 24px;
+        }
+
+        li {
+            margin-bottom: 8px;
+            color: #334155;
+        }
+
+        /* Callout Boxes */
+        .callout {
+            border-left: 5px solid var(--primary);
+            background: var(--primary-light);
+            padding: 16px 20px;
+            border-radius: 0 var(--radius-md) var(--radius-md) 0;
+            margin: 20px 0;
+        }
+
+        .callout.tip {
+            border-color: var(--accent);
+            background: var(--accent-light);
+        }
+
+        .callout.warning {
+            border-color: var(--warning);
+            background: var(--warning-light);
+        }
+
+        .callout-title {
+            font-weight: 700;
+            margin-bottom: 6px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* Code Blocks */
+        pre {
+            background-color: var(--code-bg);
+            color: #e2e8f0;
+            padding: 18px 20px;
+            border-radius: var(--radius-md);
+            overflow-x: auto;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            font-size: 0.9rem;
+            line-height: 1.5;
+            margin: 16px 0 22px;
+            border: 1px solid #334155;
+        }
+
+        code {
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            font-size: 0.88em;
+            background: #e2e8f0;
+            color: #b91c1c;
+            padding: 2px 6px;
+            border-radius: 4px;
+        }
+
+        pre code {
+            background: transparent;
+            color: inherit;
+            padding: 0;
+        }
+
+        /* Syntax colors */
+        .kw { color: #f43f5e; font-weight: 600; }
+        .cls { color: #38bdf8; font-weight: 600; }
+        .fn { color: #a855f7; }
+        .str { color: #4ade80; }
+        .cmt { color: #94a3b8; font-style: italic; }
+        .prop { color: #fbbf24; }
+
+        /* Media & Grids */
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+            margin: 20px 0;
+        }
+
+        @media (max-width: 768px) {
+            .grid-2 {
+                grid-template-columns: 1fr;
+            }
+            .hero h1 {
+                font-size: 1.6rem;
+            }
+        }
+
+        .img-container {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            padding: 12px;
+            text-align: center;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+
+        .img-container img {
+            max-width: 100%;
+            height: auto;
+            border-radius: 6px;
+            object-fit: contain;
+        }
+
+        .img-caption {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin-top: 8px;
+            font-weight: 500;
+        }
+
+        /* SVG Diagram Boxes */
+        .diagram-box {
+            background: #ffffff;
+            border: 1px solid #cbd5e1;
+            border-radius: var(--radius-md);
+            padding: 20px;
+            margin: 22px 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.02);
+        }
+
+        .diagram-box svg {
+            max-width: 100%;
+            height: auto;
+        }
+
+        /* Comparison Table */
+        .custom-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            font-size: 0.95rem;
+        }
+
+        .custom-table th, .custom-table td {
+            border: 1px solid var(--border);
+            padding: 12px 16px;
+            text-align: left;
+        }
+
+        .custom-table th {
+            background-color: #f1f5f9;
+            color: var(--secondary);
+            font-weight: 700;
+        }
+
+        .custom-table tr:nth-child(even) {
+            background-color: #f8fafc;
+        }
+
+        /* Homework connection highlight */
+        .hw-box {
+            background: linear-gradient(135deg, #f0fdf4 0%, #e0f2fe 100%);
+            border: 2px dashed #0284c7;
+            border-radius: var(--radius-lg);
+            padding: 26px;
+            margin: 30px 0;
+        }
+
+        .hw-badge {
+            background: #0284c7;
+            color: white;
+            padding: 4px 12px;
+            border-radius: 9999px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            display: inline-block;
+            margin-bottom: 12px;
+        }
+
+        /* Phone Mockup Frame */
+        .phone-frame {
+            border: 8px solid #334155;
+            border-radius: 36px;
+            padding: 10px;
+            background: #000;
+            box-shadow: var(--shadow-lg);
+            display: inline-block;
+            max-width: 280px;
+            margin: 0 auto;
+        }
+
+        .phone-screen {
+            border-radius: 26px;
+            overflow: hidden;
+            background: #fff;
+        }
+
+        .phone-screen img {
+            width: 100%;
+            display: block;
+        }
+
+        .btn-top {
+            position: fixed;
+            bottom: 25px;
+            right: 25px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            width: 46px;
+            height: 46px;
+            border-radius: 50%;
+            cursor: pointer;
+            box-shadow: var(--shadow-lg);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            z-index: 1000;
+            transition: all 0.2s;
+        }
+        .btn-top:hover {
+            transform: translateY(-3px);
+            background: var(--primary-dark);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- HERO HEADER -->
+    <header class="hero">
+        <div class="hero-badge">Lập Trình Thiết Bị Di Động • FIT - HCMUS</div>
+        <h1>A08: UI - List-based Widgets (Phần 1)</h1>
+        <p>Tìm hiểu cơ chế hiển thị danh sách trong Android: Adapter Pattern, Simple ListView và Xây dựng Custom ListView đa thành phần.</p>
+        <div class="meta-bar">
+            <span>👨‍🏫 Giảng viên: ThS. Nguyễn Lê Hoàng Dũng</span>
+            <span>📅 Tuần 4 - Slide A08 p1</span>
+            <span>🎯 Mục tiêu trọng tâm: Hoàn thành bài tập <b>W4-Homework 1</b></span>
+        </div>
+    </header>
+
+    <!-- MAIN CONTENT CONTAINER -->
+    <main class="container">
+
+        <!-- QUICK NAV -->
+        <nav class="nav-sticky">
+            <a href="#overview">1. Tổng Quan List Widgets</a>
+            <a href="#adapter-pattern">2. Kiến Trúc Adapter</a>
+            <a href="#example-8-1">3. Demo 8.1 (Simple ListView)</a>
+            <a href="#example-8-2">4. Demo 8.2 (Custom ListView)</a>
+            <a href="#homework-target">5. Áp Dụng Làm W4-Homework 1</a>
+            <a href="#summary">6. Tổng Kết & Ghi Nhớ</a>
+        </nav>
+
+        <!-- SECTION 1: TỔNG QUAN -->
+        <section id="overview" class="section-card">
+            <h2 class="section-title"><span class="badge">Phần 1</span> Tổng quan về List-based Widgets</h2>
+            <p>Trong ứng dụng Android, hiển thị các tập dữ liệu có kích thước thay đổi (từ vài phần tử đến hàng ngàn phần tử) là nhu cầu phổ biến nhất. Android cung cấp họ các widget dạng danh sách (<b>List-based Widgets</b>) cùng cơ chế cuộn mượt mà.</p>
+            
+            <h3>Các Widget phổ biến trong nhóm:</h3>
+            <table class="custom-table">
+                <thead>
+                    <tr>
+                        <th>Widget</th>
+                        <th>Đặc điểm nổi bật</th>
+                        <th>Trường hợp áp dụng lý tưởng</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><b>ListView</b></td>
+                        <td>Danh sách cuộn dọc kinh điển, dễ triển khai qua Adapter.</td>
+                        <td>Danh sách đơn giản/trung bình, các màn hình hiển thị danh mục sinh viên, cài đặt.</td>
+                    </tr>
+                    <tr>
+                        <td><b>Spinner</b></td>
+                        <td>Menu dạng thả xuống (drop-down), chiếm ít không gian màn hình.</td>
+                        <td>Chọn 1 giá trị trong tập có sẵn: Chọn Lớp, Chọn Tỉnh/Thành, Chọn Giới tính.</td>
+                    </tr>
+                    <tr>
+                        <td><b>HorizontalScrollView</b></td>
+                        <td>Cho phép cuộn ngang các View con vượt quá bề rộng màn hình.</td>
+                        <td>Bộ chọn nhanh màu sắc, thanh danh sách tag ngang, xem album ảnh dạng băng chuyền.</td>
+                    </tr>
+                    <tr>
+                        <td><b>GridView</b></td>
+                        <td>Hiển thị dữ liệu 2 chiều dạng lưới (cột × dòng).</td>
+                        <td>Thư viện ảnh (Gallery), bảng icon ứng dụng, danh mục sản phẩm.</td>
+                    </tr>
+                    <tr>
+                        <td><b>AutoCompleteTextView</b></td>
+                        <td>Ô nhập chữ kèm gợi ý tự động khi người dùng gõ ký tự.</td>
+                        <td>Thanh tìm kiếm sinh viên, tìm kiếm địa chỉ, gợi ý từ khóa.</td>
+                    </tr>
+                    <tr>
+                        <td><b>RecyclerView</b></td>
+                        <td>Bản nâng cấp mạnh mẽ của ListView với hiệu năng tái sử dụng (Recycle) vượt trội.</td>
+                        <td>Bảng tin mạng xã hội, danh sách dữ liệu động lớn thay đổi liên tục.</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <div class="callout tip">
+                <div class="callout-title">💡 Đặc tính cốt lõi của List-based Widgets</div>
+                <p>Khác với việc khai báo cứng các TextView hay Button trong XML, các Widget danh sách <b>không trực tiếp giữ dữ liệu</b> mà thông qua một tầng trung gian gọi là <b>Adapter</b>. Người dùng có thể chạm vào từng dòng (row) để kích hoạt sự kiện tương ứng.</p>
+            </div>
+        </section>
+
+        <!-- SECTION 2: ADAPTER ARCHITECTURE -->
+        <section id="adapter-pattern" class="section-card">
+            <h2 class="section-title"><span class="badge">Phần 2</span> Mô hình kiến trúc Adapter Pattern</h2>
+            <p>Làm thế nào để chuyển đổi một mảng đối tượng Kotlin (Array, List, Database...) thành các dòng giao diện (View) trên màn hình điện thoại? Câu trả lời là <b>Adapter Pattern</b>.</p>
+
+            <!-- SVG SƠ ĐỒ KIẾN TRÚC ADAPTER -->
+            <div class="diagram-box">
+                <svg viewBox="0 0 820 240" width="100%" height="240" xmlns="http://www.w3.org/2000/svg">
+                    <defs>
+                        <linearGradient id="gradData" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" stop-color="#3b82f6"/>
+                            <stop offset="100%" stop-color="#1d4ed8"/>
+                        </linearGradient>
+                        <linearGradient id="gradAdapter" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" stop-color="#10b981"/>
+                            <stop offset="100%" stop-color="#047857"/>
+                        </linearGradient>
+                        <linearGradient id="gradUI" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" stop-color="#f59e0b"/>
+                            <stop offset="100%" stop-color="#b45309"/>
+                        </linearGradient>
+                        <marker id="arrow" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                            <path d="M 0 0 L 10 5 L 0 10 z" fill="#475569" />
+                        </marker>
+                    </defs>
+
+                    <!-- DATA SOURCE -->
+                    <rect x="20" y="45" width="200" height="150" rx="12" fill="url(#gradData)" filter="drop-shadow(0 4px 6px rgba(0,0,0,0.15))"/>
+                    <text x="120" y="85" fill="#fff" font-size="18" font-weight="bold" text-anchor="middle">DATA SOURCE</text>
+                    <text x="120" y="115" fill="#e0f2fe" font-size="13" text-anchor="middle">• Array&lt;String&gt;</text>
+                    <text x="120" y="135" fill="#e0f2fe" font-size="13" text-anchor="middle">• ArrayList&lt;Student&gt;</text>
+                    <text x="120" y="155" fill="#e0f2fe" font-size="13" text-anchor="middle">• SQLite / Text File</text>
+
+                    <!-- ARROW 1 -->
+                    <path d="M 220 120 L 295 120" stroke="#475569" stroke-width="3" marker-end="url(#arrow)" />
+                    <text x="257" y="110" fill="#475569" font-size="12" font-weight="bold" text-anchor="middle">Create</text>
+
+                    <!-- ADAPTER -->
+                    <rect x="305" y="30" width="220" height="180" rx="12" fill="url(#gradAdapter)" filter="drop-shadow(0 4px 6px rgba(0,0,0,0.15))"/>
+                    <text x="415" y="70" fill="#fff" font-size="18" font-weight="bold" text-anchor="middle">DATA ADAPTER</text>
+                    <text x="415" y="95" fill="#d1fae5" font-size="13" font-weight="bold" text-anchor="middle">(ArrayAdapter / BaseAdapter)</text>
+                    <rect x="325" y="115" width="180" height="75" rx="8" fill="rgba(255,255,255,0.18)" />
+                    <text x="415" y="138" fill="#fff" font-size="12" text-anchor="middle">1. Nhận Object data</text>
+                    <text x="415" y="158" fill="#fff" font-size="12" text-anchor="middle">2. Nạp Layout XML (Inflate)</text>
+                    <text x="415" y="178" fill="#fff" font-size="12" text-anchor="middle">3. Đổ dữ liệu vào View</text>
+
+                    <!-- ARROW 2 -->
+                    <path d="M 525 120 L 600 120" stroke="#475569" stroke-width="3" marker-end="url(#arrow)" />
+                    <text x="562" y="110" fill="#475569" font-size="12" font-weight="bold" text-anchor="middle">Format & Bind</text>
+
+                    <!-- UI VIEW -->
+                    <rect x="610" y="45" width="190" height="150" rx="12" fill="url(#gradUI)" filter="drop-shadow(0 4px 6px rgba(0,0,0,0.15))"/>
+                    <text x="705" y="85" fill="#fff" font-size="18" font-weight="bold" text-anchor="middle">VISUAL UI</text>
+                    <text x="705" y="115" fill="#fef3c7" font-size="13" text-anchor="middle">• ListView</text>
+                    <text x="705" y="135" fill="#fef3c7" font-size="13" text-anchor="middle">• Spinner</text>
+                    <text x="705" y="155" fill="#fef3c7" font-size="13" text-anchor="middle">• GridView</text>
+                </svg>
+            </div>
+
+            <div class="grid-2">
+                <div class="img-container">
+                    <img src="images/p1_adapter_architecture.png" alt="Sơ đồ Adapter trong slide bài giảng">
+                    <div class="img-caption">Hình 1: Mô hình Adapter trong Slide 4 bài giảng A08 p1</div>
+                </div>
+                <div class="img-container">
+                    <img src="images/p1_array_adapter_flow.png" alt="Quy trình hoạt động của ArrayAdapter">
+                    <div class="img-caption">Hình 2: ArrayAdapter ánh xạ Object.toString() vào TextView (Slide 7)</div>
+                </div>
+            </div>
+
+            <h3>ArrayAdapter&lt;T&gt; - "Bộ làm đẹp dữ liệu" (A Data Beautifier)</h3>
+            <p><code>ArrayAdapter&lt;T&gt;</code> là lớp cụ thể kế thừa từ lớp trừu tượng <code>BaseAdapter</code>. Nhiệm vụ của nó:</p>
+            <ol>
+                <li>Nhận vào một mảng hoặc danh sách các đối tượng kiểu <code>T</code>.</li>
+                <li>Với mỗi đối tượng, nó gọi hàm <code>toString()</code> để lấy chuỗi văn bản đại diện.</li>
+                <li>Nạp chuỗi này vào một <code>TextView</code> bên trong layout XML được chỉ định.</li>
+            </ol>
+
+            <div class="callout warning">
+                <div class="callout-title">⚠️ Lưu ý cực kỳ quan trọng</div>
+                <p>Mặc định <code>ArrayAdapter</code> chỉ hiển thị tốt với chuỗi ký tự (<code>String</code>). Nếu truyền vào một đối tượng tùy biến (như <code>Student</code>), bạn cần:</p>
+                <ul>
+                    <li>Cách 1: Ghi đè phương thức <code>override fun toString(): String</code> của đối tượng để quy định nội dung hiển thị text.</li>
+                    <li>Cách 2 (Khuyên dùng): <b>Viết Custom Adapter</b> kế thừa <code>ArrayAdapter</code> và ghi đè hàm <code>getView(...)</code> để quản lý giao diện phức tạp chứa cả ảnh, tiêu đề, ngày tháng, v.v.</li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- SECTION 3: DEMO 8.1 -->
+        <section id="example-8-1" class="section-card">
+            <h2 class="section-title"><span class="badge">Phần 3</span> Demo 8.1: Sử dụng Simple ListView với ArrayAdapter</h2>
+            <p>Trong ví dụ này, chúng ta hiển thị danh sách gồm 200 dòng văn bản đơn giản (<code>"Data 0"</code> đến <code>"Data 200"</code>). Khi người dùng nhấn vào bất kỳ phần tử nào, màn hình sẽ hiển thị vị trí (Position) và nội dung của dòng đó lên <code>TextView</code> phía trên.</p>
+
+            <div class="grid-2">
+                <div>
+                    <h3>1. Thiết kế Giao diện (activity_main.xml)</h3>
+                    <p>Sử dụng <code>ConstraintLayout</code> chứa một <code>TextView</code> hiển thị kết quả và một <code>ListView</code> lấp đầy màn hình bên dưới.</p>
+                    <pre><code><span class="cmt">&lt;!-- res/layout/activity_main.xml --&gt;</span>
+&lt;<span class="cls">androidx.constraintlayout.widget.ConstraintLayout</span>
+    <span class="prop">xmlns:android</span>=<span class="str">"http://schemas.android.com/apk/res/android"</span>
+    <span class="prop">xmlns:app</span>=<span class="str">"http://schemas.android.com/apk/res-auto"</span>
+    <span class="prop">android:layout_width</span>=<span class="str">"match_parent"</span>
+    <span class="prop">android:layout_height</span>=<span class="str">"match_parent"</span>&gt;
+
+    &lt;<span class="cls">TextView</span>
+        <span class="prop">android:id</span>=<span class="str">"@+id/selectedTV"</span>
+        <span class="prop">android:layout_width</span>=<span class="str">"wrap_content"</span>
+        <span class="prop">android:layout_height</span>=<span class="str">"wrap_content"</span>
+        <span class="prop">android:text</span>=<span class="str">"Hello World!"</span>
+        <span class="prop">android:textSize</span>=<span class="str">"18sp"</span>
+        <span class="prop">android:padding</span>=<span class="str">"12dp"</span>
+        <span class="prop">app:layout_constraintLeft_toLeftOf</span>=<span class="str">"parent"</span>
+        <span class="prop">app:layout_constraintRight_toRightOf</span>=<span class="str">"parent"</span>
+        <span class="prop">app:layout_constraintTop_toTopOf</span>=<span class="str">"parent"</span> /&gt;
+
+    &lt;<span class="cls">ListView</span>
+        <span class="prop">android:id</span>=<span class="str">"@+id/simpleListView"</span>
+        <span class="prop">android:layout_width</span>=<span class="str">"0dp"</span>
+        <span class="prop">android:layout_height</span>=<span class="str">"0dp"</span>
+        <span class="prop">app:layout_constraintTop_toBottomOf</span>=<span class="str">"@+id/selectedTV"</span>
+        <span class="prop">app:layout_constraintBottom_toBottomOf</span>=<span class="str">"parent"</span>
+        <span class="prop">app:layout_constraintStart_toStartOf</span>=<span class="str">"parent"</span>
+        <span class="prop">app:layout_constraintEnd_toEndOf</span>=<span class="str">"parent"</span> /&gt;
+
+&lt;/<span class="cls">androidx.constraintlayout.widget.ConstraintLayout</span>&gt;</code></pre>
+                </div>
+
+                <div style="text-align: center;">
+                    <h3>Giao diện khi thực thi (Slide 10-11)</h3>
+                    <div class="phone-frame">
+                        <div class="phone-screen">
+                            <img src="images/p1_simple_listview_phone.png" alt="Màn hình Simple ListView">
+                        </div>
+                    </div>
+                    <p class="img-caption">ListView tự động cuộn khi vượt kích thước màn hình</p>
+                </div>
+            </div>
+
+            <h3>2. Mã nguồn xử lý Logic (MainActivity.kt)</h3>
+            <pre><code><span class="kw">class</span> <span class="cls">MainActivity</span> : <span class="cls">AppCompatActivity</span>() {
+    <span class="kw">private var</span> selectedTV: <span class="cls">TextView</span>? = <span class="kw">null</span>
+    <span class="kw">private var</span> simpleListView: <span class="cls">ListView</span>? = <span class="kw">null</span>
+    <span class="kw">private var</span> items = <span class="fn">arrayListOf</span>&lt;<span class="cls">String</span>&gt;()
+
+    <span class="kw">override fun</span> <span class="fn">onCreate</span>(savedInstanceState: <span class="cls">Bundle</span>?) {
+        <span class="kw">super</span>.<span class="fn">onCreate</span>(savedInstanceState)
+        <span class="fn">setContentView</span>(R.layout.activity_main)
+
+        simpleListView = <span class="fn">findViewById</span>(R.id.simpleListView)
+        selectedTV = <span class="fn">findViewById</span>(R.id.selectedTV)
+
+        <span class="cmt">// 1. Khởi tạo dữ liệu mẫu (200 phần tử)</span>
+        <span class="kw">for</span> (i <span class="kw">in</span> 0..200) {
+            items.<span class="fn">add</span>(<span class="str">"Data $i"</span>)
+        }
+
+        <span class="cmt">// 2. Khởi tạo ArrayAdapter có sẵn từ hệ thống Android</span>
+        <span class="cmt">// - this: Context hiện tại</span>
+        <span class="cmt">// - android.R.layout.simple_list_item_1: Layout chuẩn của Android chứa 1 TextView duy nhất</span>
+        <span class="cmt">// - items: Nguồn dữ liệu</span>
+        <span class="kw">val</span> adapter = <span class="cls">ArrayAdapter</span>&lt;<span class="cls">String</span>&gt;(
+            <span class="kw">this</span>,
+            android.R.layout.simple_list_item_1,
+            items
+        )
+
+        <span class="cmt">// 3. Gắn Adapter vào ListView</span>
+        simpleListView?.adapter = adapter
+
+        <span class="cmt">// 4. Xử lý sự kiện khi người dùng click vào một item</span>
+        simpleListView?.<span class="fn">setOnItemClickListener</span> { adapterView, view, position, id -&gt;
+            <span class="kw">val</span> text = <span class="str">"Position: $position
+Data: ${items[position]}"</span>
+            selectedTV?.text = text
+        }
+    }
+}</code></pre>
+
+            <div class="callout tip">
+                <div class="callout-title">🔍 Giải nghĩa 4 tham số trong <code>setOnItemClickListener</code></div>
+                <ul>
+                    <li><code>adapterView</code>: Đối tượng AdapterView chứa item (ở đây chính là `simpleListView`).</li>
+                    <li><code>view</code>: Thẻ View đại diện cho dòng được nhấn (row view).</li>
+                    <li><code>position</code> (hoặc <code>i</code>): Vị trí index của dòng được chọn trong danh sách (bắt đầu từ 0). <b>Đây là tham số dùng nhiều nhất!</b></li>
+                    <li><code>id</code> (hoặc <code>l</code>): Mã định danh dòng (Row ID). Với mảng chuỗi thì <code>id == position</code>.</li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- SECTION 4: DEMO 8.2 -->
+        <section id="example-8-2" class="section-card">
+            <h2 class="section-title"><span class="badge">Phần 4</span> Demo 8.2: Xây dựng Custom ListView (Pokemon Demo)</h2>
+            <p>Trong thực tế ứng dụng, hiếm khi chúng ta chỉ hiển thị 1 dòng text đơn điệu. Hãy xem xét ví dụ Pokemon từ slide bài giảng: Mỗi phần tử gồm <b>1 hình ảnh đại diện (ImageView)</b>, <b>1 tiêu đề tên Pokemon (titleTV)</b> và <b>1 mô tả tiến hóa (subtitleTV)</b>.</p>
+
+            <!-- SVG QUY TRÌNH 5 BƯỚC -->
+            <div class="diagram-box">
+                <svg viewBox="0 0 850 140" width="100%" height="140" xmlns="http://www.w3.org/2000/svg">
+                    <rect x="10" y="30" width="150" height="80" rx="10" fill="#e0e7ff" stroke="#4f46e5" stroke-width="2"/>
+                    <text x="85" y="65" fill="#312e81" font-size="14" font-weight="bold" text-anchor="middle">Bước 1</text>
+                    <text x="85" y="85" fill="#4338ca" font-size="12" text-anchor="middle">Thiết kế row item</text>
+                    <text x="85" y="100" fill="#6366f1" font-size="11" text-anchor="middle">(hd_list_item1.xml)</text>
+
+                    <path d="M 160 70 L 185 70" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/>
+
+                    <rect x="180" y="30" width="150" height="80" rx="10" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+                    <text x="255" y="65" fill="#78350f" font-size="14" font-weight="bold" text-anchor="middle">Bước 2</text>
+                    <text x="255" y="85" fill="#b45309" font-size="12" text-anchor="middle">Layout Activity</text>
+                    <text x="255" y="100" fill="#d97706" font-size="11" text-anchor="middle">(activity_main.xml)</text>
+
+                    <path d="M 330 70 L 355 70" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/>
+
+                    <rect x="350" y="30" width="150" height="80" rx="10" fill="#d1fae5" stroke="#059669" stroke-width="2"/>
+                    <text x="425" y="65" fill="#064e3b" font-size="14" font-weight="bold" text-anchor="middle">Bước 3</text>
+                    <text x="425" y="85" fill="#047857" font-size="12" text-anchor="middle">Chuẩn bị dữ liệu</text>
+                    <text x="425" y="100" fill="#059669" font-size="11" text-anchor="middle">(Arrays / Models)</text>
+
+                    <path d="M 500 70 L 525 70" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/>
+
+                    <rect x="520" y="30" width="160" height="80" rx="10" fill="#fee2e2" stroke="#dc2626" stroke-width="2"/>
+                    <text x="600" y="65" fill="#7f1d1d" font-size="14" font-weight="bold" text-anchor="middle">Bước 4 (Cốt lõi)</text>
+                    <text x="600" y="85" fill="#b91c1c" font-size="12" text-anchor="middle">Viết Custom Adapter</text>
+                    <text x="600" y="100" fill="#ef4444" font-size="11" text-anchor="middle">(Override getView)</text>
+
+                    <path d="M 680 70 L 705 70" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/>
+
+                    <rect x="700" y="30" width="140" height="80" rx="10" fill="#f3e8ff" stroke="#9333ea" stroke-width="2"/>
+                    <text x="770" y="65" fill="#581c87" font-size="14" font-weight="bold" text-anchor="middle">Bước 5</text>
+                    <text x="770" y="85" fill="#7e22ce" font-size="12" text-anchor="middle">Gắn vào ListView</text>
+                    <text x="770" y="100" fill="#a855f7" font-size="11" text-anchor="middle">& Xử lý Click</text>
+                </svg>
+            </div>
+
+            <div class="grid-2">
+                <div>
+                    <h3>Bước 1: Thiết kế giao diện từng dòng (hd_list_item1.xml)</h3>
+                    <p>Sử dụng <code>ConstraintLayout</code> kết nối <code>iconIV</code> với mép trái, <code>titleTV</code> ở trên bên phải icon, và <code>subtitleTV</code> ở dưới chân icon.</p>
+                    <pre><code><span class="cmt">&lt;!-- res/layout/hd_list_item1.xml --&gt;</span>
+&lt;<span class="cls">androidx.constraintlayout.widget.ConstraintLayout</span>
+    <span class="prop">xmlns:android</span>=<span class="str">"http://schemas.android.com/apk/res/android"</span>
+    <span class="prop">xmlns:app</span>=<span class="str">"http://schemas.android.com/apk/res-auto"</span>
+    <span class="prop">android:layout_width</span>=<span class="str">"match_parent"</span>
+    <span class="prop">android:layout_height</span>=<span class="str">"wrap_content"</span>
+    <span class="prop">android:padding</span>=<span class="str">"8dp"</span>&gt;
+
+    &lt;<span class="cls">ImageView</span>
+        <span class="prop">android:id</span>=<span class="str">"@+id/iconIV"</span>
+        <span class="prop">android:layout_width</span>=<span class="str">"60dp"</span>
+        <span class="prop">android:layout_height</span>=<span class="str">"60dp"</span>
+        <span class="prop">android:layout_marginStart</span>=<span class="str">"16dp"</span>
+        <span class="prop">app:layout_constraintTop_toTopOf</span>=<span class="str">"parent"</span>
+        <span class="prop">app:layout_constraintBottom_toBottomOf</span>=<span class="str">"parent"</span>
+        <span class="prop">app:layout_constraintStart_toStartOf</span>=<span class="str">"parent"</span>
+        <span class="prop">app:srcCompat</span>=<span class="str">"@drawable/ic_launcher_background"</span> /&gt;
+
+    &lt;<span class="cls">TextView</span>
+        <span class="prop">android:id</span>=<span class="str">"@+id/titleTV"</span>
+        <span class="prop">android:layout_width</span>=<span class="str">"wrap_content"</span>
+        <span class="prop">android:layout_height</span>=<span class="str">"wrap_content"</span>
+        <span class="prop">android:layout_marginStart</span>=<span class="str">"12dp"</span>
+        <span class="prop">android:text</span>=<span class="str">"Pokemon Name"</span>
+        <span class="prop">android:textStyle</span>=<span class="str">"bold"</span>
+        <span class="prop">android:textSize</span>=<span class="str">"16sp"</span>
+        <span class="prop">app:layout_constraintStart_toEndOf</span>=<span class="str">"@+id/iconIV"</span>
+        <span class="prop">app:layout_constraintTop_toTopOf</span>=<span class="str">"@+id/iconIV"</span> /&gt;
+
+    &lt;<span class="cls">TextView</span>
+        <span class="prop">android:id</span>=<span class="str">"@+id/subtitleTV"</span>
+        <span class="prop">android:layout_width</span>=<span class="str">"wrap_content"</span>
+        <span class="prop">android:layout_height</span>=<span class="str">"wrap_content"</span>
+        <span class="prop">android:layout_marginStart</span>=<span class="str">"12dp"</span>
+        <span class="prop">android:text</span>=<span class="str">"Evolution details"</span>
+        <span class="prop">android:textColor</span>=<span class="str">"#64748b"</span>
+        <span class="prop">app:layout_constraintStart_toEndOf</span>=<span class="str">"@+id/iconIV"</span>
+        <span class="prop">app:layout_constraintBottom_toBottomOf</span>=<span class="str">"@+id/iconIV"</span> /&gt;
+
+&lt;/<span class="cls">androidx.constraintlayout.widget.ConstraintLayout</span>&gt;</code></pre>
+                </div>
+
+                <div style="text-align: center;">
+                    <h3>Kết quả giao diện Pokemon (Slide 15)</h3>
+                    <div class="phone-frame">
+                        <div class="phone-screen">
+                            <img src="images/p1_custom_listview_phone.png" alt="Custom ListView Pokemon">
+                        </div>
+                    </div>
+                    <p class="img-caption">Mỗi hàng gồm hình đại diện + Tiêu đề + Phụ đề</p>
+                </div>
+            </div>
+
+            <h3>Bước 3 & 4: Viết Custom Adapter kế thừa ArrayAdapter (MyListAdapter.kt)</h3>
+            <p>Đây là phần <b>quan trọng nhất của bài</b>. Ta tạo lớp <code>MyListAdapter</code> kế thừa <code>ArrayAdapter&lt;String&gt;</code> và ghi đè hàm <code>getView()</code>:</p>
+
+            <pre><code><span class="cmt">// MyListAdapter.kt</span>
+<span class="kw">class</span> <span class="cls">MyListAdapter</span>(
+    <span class="kw">private val</span> context: <span class="cls">Activity</span>,
+    <span class="kw">private val</span> maintitles: <span class="cls">List</span>&lt;<span class="cls">String</span>&gt;,
+    <span class="kw">private val</span> subtitles: <span class="cls">List</span>&lt;<span class="cls">String</span>&gt;,
+    <span class="kw">private val</span> icons: <span class="cls">List</span>&lt;<span class="cls">Int</span>&gt;
+) : <span class="cls">ArrayAdapter</span>&lt;<span class="cls">String</span>&gt;(context, R.layout.hd_list_item1, maintitles) {
+
+    <span class="cmt">/**
+     * getView() được gọi mỗi khi ListView cần hiển thị hoặc vẽ lại một dòng item tại vị trí position
+     */</span>
+    <span class="kw">override fun</span> <span class="fn">getView</span>(position: <span class="cls">Int</span>, convertView: <span class="cls">View</span>?, parent: <span class="cls">ViewGroup</span>): <span class="cls">View</span> {
+        <span class="cmt">// 1. Sử dụng LayoutInflater để nạp file XML hd_list_item1 thành đối tượng View</span>
+        <span class="kw">val</span> inflater = context.layoutInflater
+        <span class="kw">val</span> rowView: <span class="cls">View</span> = inflater.<span class="fn">inflate</span>(R.layout.hd_list_item1, <span class="kw">null</span>, <span class="kw">true</span>)
+
+        <span class="cmt">// 2. Ánh xạ các thành phần con bên trong rowView bằng findViewById</span>
+        <span class="kw">val</span> titleText = rowView.<span class="fn">findViewById</span>(R.id.titleTV) <span class="kw">as</span> <span class="cls">TextView</span>
+        <span class="kw">val</span> imageView = rowView.<span class="fn">findViewById</span>(R.id.iconIV) <span class="kw">as</span> <span class="cls">ImageView</span>
+        <span class="kw">val</span> subtitleText = rowView.<span class="fn">findViewById</span>(R.id.subtitleTV) <span class="kw">as</span> <span class="cls">TextView</span>
+
+        <span class="cmt">// 3. Đổ dữ liệu từ danh sách tương ứng với position vào từng View con</span>
+        titleText.text = maintitles[position]
+        imageView.<span class="fn">setImageResource</span>(icons[position])
+        subtitleText.text = subtitles[position]
+
+        <span class="cmt">// 4. Trả về giao diện của dòng này</span>
+        <span class="kw">return</span> rowView
+    }
+}</code></pre>
+
+            <h3>Bước 5: Sử dụng Custom Adapter trong MainActivity.kt</h3>
+            <pre><code><span class="kw">class</span> <span class="cls">MainActivity</span> : <span class="cls">AppCompatActivity</span>() {
+    <span class="kw">private var</span> selectedTV: <span class="cls">TextView</span>? = <span class="kw">null</span>
+    <span class="kw">private var</span> customListView: <span class="cls">ListView</span>? = <span class="kw">null</span>
+
+    <span class="kw">private var</span> maintitles = <span class="fn">arrayOf</span>&lt;<span class="cls">String</span>&gt;()
+    <span class="kw">private var</span> subtitles = <span class="fn">arrayOf</span>&lt;<span class="cls">String</span>&gt;()
+    <span class="kw">private var</span> icons = <span class="fn">arrayListOf</span>&lt;<span class="cls">Int</span>&gt;()
+
+    <span class="kw">override fun</span> <span class="fn">onCreate</span>(savedInstanceState: <span class="cls">Bundle</span>?) {
+        <span class="kw">super</span>.<span class="fn">onCreate</span>(savedInstanceState)
+        <span class="fn">setContentView</span>(R.layout.activity_main)
+
+        customListView = <span class="fn">findViewById</span>(R.id.customListView)
+        selectedTV = <span class="fn">findViewById</span>(R.id.selectedTV)
+
+        <span class="cmt">// Khởi tạo dữ liệu</span>
+        <span class="fn">createData</span>()
+
+        <span class="cmt">// Khởi tạo custom adapter và gắn vào customListView</span>
+        <span class="kw">val</span> adapter = <span class="cls">MyListAdapter</span>(<span class="kw">this</span>, maintitles.<span class="fn">toList</span>(), subtitles.<span class="fn">toList</span>(), icons)
+        customListView?.adapter = adapter
+
+        <span class="cmt">// Bắt sự kiện chọn một phần tử</span>
+        customListView?.<span class="fn">setOnItemClickListener</span> { adapterView, view, i, l -&gt;
+            <span class="kw">val</span> text = <span class="str">"Position: $i
+Title: ${maintitles[i]}"</span>
+            selectedTV?.text = text
+        }
+    }
+
+    <span class="kw">private fun</span> <span class="fn">createData</span>() {
+        maintitles = <span class="fn">arrayOf</span>(<span class="str">"Charmender"</span>, <span class="str">"Togepi"</span>, <span class="str">"Squirtle"</span>, <span class="str">"Bulbasaur"</span>)
+        subtitles = <span class="fn">arrayOf</span>(
+            <span class="str">"Có thể tiến hóa thành Charmeleon"</span>,
+            <span class="str">"Có thể tiến hóa thành Togetic/Lugia"</span>,
+            <span class="str">"Có thể tiến hóa thành Wartortle"</span>,
+            <span class="str">"Có thể tiến hóa thành Venusaur"</span>
+        )
+        icons = <span class="fn">arrayListOf</span>(
+            R.drawable.pokemon1,
+            R.drawable.pokemon2,
+            R.drawable.pokemon3,
+            R.drawable.pokemon4
+        )
+    }
+}</code></pre>
+
+            <div class="callout tip">
+                <div class="callout-title">🚀 Mẹo tối ưu hóa (Best Practice): Tái sử dụng View với <code>convertView</code></div>
+                <p>Mã trong slide dùng <code>inflater.inflate(..., null, true)</code> mỗi lần cuộn sẽ làm ứng dụng ngốn nhiều RAM nếu danh sách dài. Trong lập trình Android thực tế, ta nên kiểm tra biến <code>convertView</code>:</p>
+                <pre><code><span class="kw">val</span> rowView: <span class="cls">View</span> = convertView ?: inflater.<span class="fn">inflate</span>(R.layout.hd_list_item1, parent, <span class="kw">false</span>)</code></pre>
+                <p>Nếu <code>convertView != null</code>, hệ thống đang tái chế lại dòng vừa cuộn khuất khỏi màn hình, giúp tăng tốc độ render lên gấp 10 lần!</p>
+            </div>
+        </section>
+
+        <!-- SECTION 5: ÁP DỤNG LÀM HOMEWORK 1 -->
+        <section id="homework-target" class="section-card hw-box">
+            <span class="hw-badge">MỤC TIÊU CHIẾN LƯỢC</span>
+            <h2 style="color: #0369a1; margin-bottom: 12px; font-size: 1.6rem;">Áp dụng kiến thức A08 p1 vào Bài tập W4-Homework 1</h2>
+            <p>Bài tập về nhà <b>W4-Homework 1: Student Management App</b> yêu cầu xây dựng ứng dụng Quản lý Sinh viên với các tính năng sau:</p>
+
+            <div class="grid-2">
+                <div>
+                    <h3 style="color: #0284c7;">Yêu cầu bài toán (Trích file Homework)</h3>
+                    <ul>
+                        <li><b>Nhập thông tin sinh viên</b>: Họ tên, Ngày sinh, Lớp học, Giới tính.</li>
+                        <li><b>Lưu trữ vào tập tin văn bản</b> (Text file) theo định dạng tự chọn.</li>
+                        <li><b>Hiển thị danh sách sinh viên</b> trên màn hình (Sử dụng kiến thức Custom ListView vừa học!).</li>
+                        <li><b>Chọn một sinh viên</b> từ danh sách để:
+                            <ul>
+                                <li>Chỉnh sửa thông tin sinh viên (Edit).</li>
+                                <li>Xóa sinh viên (Delete) và nạp lại danh sách (Reload).</li>
+                            </ul>
+                        </li>
+                    </ul>
+                </div>
+
+                <div class="img-container">
+                    <img src="images/hw1_student_list.png" alt="Màn hình danh sách sinh viên trong W4-Homework 1">
+                    <div class="img-caption">Hình 3: Màn hình danh sách sinh viên trong W4-Homework 1 (Page 26)</div>
+                </div>
+            </div>
+
+            <hr style="border: 0; border-top: 1px solid #bae6fd; margin: 24px 0;">
+
+            <h3 style="color: #0369a1;">So sánh trực tiếp: Demo Pokemon vs Student Management App</h3>
+            <table class="custom-table">
+                <thead>
+                    <tr>
+                        <th>Thành phần</th>
+                        <th>Demo Pokemon (A08 p1)</th>
+                        <th>Student Management App (W4-Homework 1)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><b>Đối tượng dữ liệu</b></td>
+                        <td>3 mảng riêng: <code>maintitles</code>, <code>subtitles</code>, <code>icons</code></td>
+                        <td>Đối tượng <code>Student(fullName, birthday, className, gender, flagRes)</code></td>
+                    </tr>
+                    <tr>
+                        <td><b>Layout dòng (Row Layout)</b></td>
+                        <td><code>hd_list_item1.xml</code> (Icon + 2 TextViews)</td>
+                        <td><code>item_student.xml</code> (Cờ VN + Tên SV + Lớp + Ngày sinh/Giới tính)</td>
+                    </tr>
+                    <tr>
+                        <td><b>ImageView</b></td>
+                        <td>Ảnh Pokemon (<code>R.drawable.pokemon1</code>)</td>
+                        <td>Lá cờ quốc gia (<code>R.drawable.flag_vn</code>)</td>
+                    </tr>
+                    <tr>
+                        <td><b>Tiêu đề chính</b></td>
+                        <td>Tên Pokemon ("Charmender")</td>
+                        <td>Họ và tên sinh viên ("Victoria niego")</td>
+                    </tr>
+                    <tr>
+                        <td><b>Thông tin phụ</b></td>
+                        <td>Khả năng tiến hóa ("Có thể tiến hóa...")</td>
+                        <td>Mã lớp ("19KTPM1") và Ngày sinh - Giới tính ("01/01/2000 - Female")</td>
+                    </tr>
+                    <tr>
+                        <td><b>Hành động Click</b></td>
+                        <td>Hiện text lên TextView bên trên</td>
+                        <td>Nạp ngược dữ liệu lên form nhập để Sửa (Edit) hoặc Xóa (Delete)</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <h3 style="color: #0369a1; margin-top: 24px;">Code mẫu khung Adapter cho Homework 1: StudentAdapter</h3>
+            <pre><code><span class="cmt">// 1. Model dữ liệu Sinh viên</span>
+<span class="kw">data class</span> <span class="cls">Student</span>(
+    <span class="kw">var</span> id: <span class="cls">String</span>,
+    <span class="kw">var</span> fullName: <span class="cls">String</span>,
+    <span class="kw">var</span> birthday: <span class="cls">String</span>,
+    <span class="kw">var</span> className: <span class="cls">String</span>,
+    <span class="kw">var</span> gender: <span class="cls">String</span>,
+    <span class="kw">var</span> flagResId: <span class="cls">Int</span> = R.drawable.flag_vn
+)
+
+<span class="cmt">// 2. Custom Adapter chuẩn cho Homework 1</span>
+<span class="kw">class</span> <span class="cls">StudentAdapter</span>(
+    <span class="kw">private val</span> context: <span class="cls">Activity</span>,
+    <span class="kw">private val</span> studentList: <span class="cls">MutableList</span>&lt;<span class="cls">Student</span>&gt;
+) : <span class="cls">ArrayAdapter</span>&lt;<span class="cls">Student</span>&gt;(context, R.layout.item_student, studentList) {
+
+    <span class="kw">override fun</span> <span class="fn">getView</span>(position: <span class="cls">Int</span>, convertView: <span class="cls">View</span>?, parent: <span class="cls">ViewGroup</span>): <span class="cls">View</span> {
+        <span class="kw">val</span> inflater = context.layoutInflater
+        <span class="kw">val</span> rowView = convertView ?: inflater.<span class="fn">inflate</span>(R.layout.item_student, parent, <span class="kw">false</span>)
+
+        <span class="kw">val</span> student = studentList[position]
+
+        <span class="kw">val</span> ivFlag = rowView.<span class="fn">findViewById</span>&lt;<span class="cls">ImageView</span>&gt;(R.id.ivStudentFlag)
+        <span class="kw">val</span> tvName = rowView.<span class="fn">findViewById</span>&lt;<span class="cls">TextView</span>&gt;(R.id.tvStudentName)
+        <span class="kw">val</span> tvClass = rowView.<span class="fn">findViewById</span>&lt;<span class="cls">TextView</span>&gt;(R.id.tvStudentClass)
+        <span class="kw">val</span> tvDetails = rowView.<span class="fn">findViewById</span>&lt;<span class="cls">TextView</span>&gt;(R.id.tvStudentDetails)
+
+        ivFlag.<span class="fn">setImageResource</span>(student.flagResId)
+        tvName.text = student.fullName
+        tvClass.text = student.className
+        tvDetails.text = <span class="str">"${student.birthday} - ${student.gender}"</span>
+
+        <span class="kw">return</span> rowView
+    }
+}</code></pre>
+        </section>
+
+        <!-- SECTION 6: TỔNG KẾT & GHI NHỚ -->
+        <section id="summary" class="section-card">
+            <h2 class="section-title"><span class="badge">Phần 6</span> Tóm tắt kiến thức cốt lõi & Ghi nhớ nhanh</h2>
+            
+            <div class="callout tip">
+                <div class="callout-title">📌 4 bước kinh điển để hiển thị bất kỳ ListView nào</div>
+                <ol>
+                    <li><b>Layout XML</b>: Khai báo thẻ <code>&lt;ListView&gt;</code> trong file layout của Activity.</li>
+                    <li><b>Item Layout XML</b>: Tạo file giao diện mẫu cho 1 dòng (nếu là Custom ListView).</li>
+                    <li><b>Adapter</b>:
+                        <ul>
+                            <li>Dùng <code>ArrayAdapter(context, layoutRes, data)</code> nếu chỉ hiển thị 1 dòng văn bản đơn giản.</li>
+                            <li>Tạo <code>CustomAdapter : ArrayAdapter(...)</code> và ghi đè <code>getView()</code> nếu có ảnh, nhiều trường thông tin.</li>
+                        </ul>
+                    </li>
+                    <li><b>Gắn Adapter & Sự kiện</b>:
+                        <pre style="margin: 8px 0; padding: 10px;"><code>listView.adapter = myAdapter
+listView.setOnItemClickListener { parent, view, position, id -> /* Xử lý khi nhấn dòng */ }</code></pre>
+                    </li>
+                </ol>
+            </div>
+
+            <div style="text-align: center; margin-top: 30px;">
+                <p>👉 <b>Tiếp theo:</b> Mời bạn mở file <b>A08_p2_HorizontalScrollView.html</b> để học cách thiết kế thanh chọn ngang (HorizontalScrollView), bộ chọn màu động bằng ConstraintSet, và hoàn thiện toàn bộ ứng dụng Quản lý Sinh viên W4-Homework 1!</p>
+            </div>
+        </section>
+
+    </main>
+
+    <button class="btn-top" onclick="window.scrollTo({top: 0, behavior: 'smooth'})" title="Về đầu trang">↑</button>
+
+</body>
+</html>

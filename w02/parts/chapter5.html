@@ -1,0 +1,417 @@
+        <!-- ==========================================
+             CHƯƠNG 05: GIAO TIẾP VÀ ĐIỀU HƯỚNG BẰNG INTENT
+             ========================================== -->
+        <section id="chapter-05" class="chapter-container">
+          <div class="chapter-header">
+            <div class="chapter-badge">Chương 05 • Bài giảng A05.b</div>
+            <h2 class="chapter-title">Thông Điệp Điều Hướng & Giao Tiếp Liên Tiến Trình: Intent</h2>
+            <p class="chapter-lead">Hiểu sâu cơ chế gửi thông điệp bất đồng bộ trong Android, phân biệt Explicit Intent và Implicit Intent, cấu trúc dữ liệu Bundle, thuật toán phân giải Intent Filter và kỹ thuật nhận dữ liệu trả về từ màn hình con.</p>
+          </div>
+
+          <!-- Lesson 5.1 -->
+          <article id="lesson-5-1" class="lesson-card">
+            <div class="lesson-header">
+              <span class="lesson-id">Bài học 5.1</span>
+              <h3 class="lesson-title">Bản Chất Của Intent: Explicit vs Implicit Intents</h3>
+            </div>
+
+            <div class="concept-grid">
+              <div class="concept-card">
+                <h4 class="concept-title">1. What is an Intent? (Bản chất thông điệp)</h4>
+                <p class="step-desc">
+                  Một <strong>Intent</strong> là một đối tượng thông điệp bất đồng bộ mà bạn sử dụng để yêu cầu một hành động từ một thành phần ứng dụng khác (Activity, Service hoặc BroadcastReceiver). Nó đóng vai trò là "chất keo" liên kết các màn hình và kết nối các ứng dụng khác nhau trên Android.
+                </p>
+              </div>
+
+              <div class="concept-card">
+                <h4 class="concept-title">2. Phân Biệt Explicit Intent vs Implicit Intent</h4>
+                <div class="table-responsive">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Đặc Tính</th>
+                        <th>Explicit Intent (Tường Minh)</th>
+                        <th>Implicit Intent (Không Tường Minh)</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td><strong>Đích đến</strong></td>
+                        <td>Chỉ định đích danh tên lớp component: <code>SecondActivity::class.java</code></td>
+                        <td>Không chỉ định tên lớp; chỉ khai báo một hành động chung (Action) cần làm.</td>
+                      </tr>
+                      <tr>
+                        <td><strong>Mục đích sử dụng</strong></td>
+                        <td>Chuyển đổi qua lại giữa các màn hình <strong>bên trong cùng một ứng dụng</strong>.</td>
+                        <td>Yêu cầu <strong>ứng dụng khác bên ngoài hệ thống</strong> thực hiện giúp (mở web, gọi điện thoại, chia sẻ ảnh).</td>
+                      </tr>
+                      <tr>
+                        <td><strong>Cơ chế xử lý của Android</strong></td>
+                        <td>Hệ thống mở ngay component được chỉ định.</td>
+                        <td>Hệ thống thực hiện <em>Intent Resolution</em>: quét toàn bộ các app trên máy có khai báo <code>&lt;intent-filter&gt;</code> phù hợp để hiển thị hộp thoại chọn ứng dụng.</td>
+                      </tr>
+                      <tr>
+                        <td><strong>Ví dụ cú pháp</strong></td>
+                        <td><code>Intent(this, SecondActivity::class.java)</code></td>
+                        <td><code>Intent(Intent.ACTION_VIEW, Uri.parse("https://..."))</code></td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- Lesson 5.2 -->
+          <article id="lesson-5-2" class="lesson-card">
+            <div class="lesson-header">
+              <span class="lesson-id">Bài học 5.2</span>
+              <h3 class="lesson-title">Cấu Trúc Giải Phẫu Của Thông Điệp Intent</h3>
+            </div>
+
+            <div class="concept-grid">
+              <div class="concept-card">
+                <h4 class="concept-title">6 Trường Thông Tin Cốt Lõi (Slide A05.b Trang 8-11)</h4>
+                <ul style="padding-left:1.5rem; color:var(--text-muted); line-height:1.7;">
+                  <li><strong>Component Name:</strong> Tên đầy đủ của lớp xử lý (gồm package + tên class). Nếu có trường này ➔ Explicit Intent. Nếu để trống ➔ Implicit Intent.</li>
+                  <li><strong>Action:</strong> Chuỗi định danh hành vi chung cần thực thi (ví dụ: <code>ACTION_VIEW</code> xem dữ liệu, <code>ACTION_DIAL</code> quay số, <code>ACTION_SEND</code> chia sẻ, <code>ACTION_EDIT</code> chỉnh sửa).</li>
+                  <li><strong>Data:</strong> Địa chỉ URI định danh dữ liệu cần thao tác (ví dụ: <code>tel:0901234567</code>, <code>content://contacts/people/1</code>, <code>https://google.com</code>).</li>
+                  <li><strong>Type (MIME Type):</strong> Kiểu dữ liệu tường minh (ví dụ: <code>text/plain</code>, <code>image/jpeg</code>, <code>video/*</code>).</li>
+                  <li><strong>Category:</strong> Thông tin nhóm phân loại hành động (ví dụ: <code>CATEGORY_LAUNCHER</code> để hiển thị icon ngoài màn hình chính, <code>CATEGORY_DEFAULT</code>).</li>
+                  <li><strong>Extras:</strong> Một gói <code>Bundle</code> chứa các cặp khóa-giá trị (Key-Value) dùng để truyền dữ liệu tham số: <code>putExtra(KEY, value)</code>.</li>
+                </ul>
+              </div>
+            </div>
+          </article>
+
+          <!-- Lesson 5.3 -->
+          <article id="lesson-5-3" class="lesson-card">
+            <div class="lesson-header">
+              <span class="lesson-id">Bài học 5.3</span>
+              <h3 class="lesson-title">Intent Filter & Thuật Toán Phân Giải Của Android</h3>
+            </div>
+
+            <div class="concept-grid">
+              <div class="concept-card">
+                <h4 class="concept-title">1. Khai Báo Bộ Lọc Intent Filter Trong AndroidManifest.xml</h4>
+                <p class="step-desc">
+                  Để Activity của bạn có thể xuất hiện trong danh sách lựa chọn của người dùng khi một ứng dụng khác bắn ra Implicit Intent, bạn phải đăng ký bộ lọc <code>&lt;intent-filter&gt;</code>:
+                </p>
+                <div class="code-wrapper">
+                  <div class="code-header">
+                    <span class="code-filename">AndroidManifest.xml (Slide A05.b Trang 13-14)</span>
+                    <button class="copy-code-btn">Copy</button>
+                  </div>
+                  <pre><code class="language-markup">&lt;!-- Activity chính xuất hiện trong danh sách Launcher của thiết bị --&gt;
+&lt;activity android:name=".MainActivity" android:exported="true"&gt;
+    &lt;intent-filter&gt;
+        &lt;action android:name="android.intent.action.MAIN" /&gt;
+        &lt;category android:name="android.intent.category.LAUNCHER" /&gt;
+    &lt;/intent-filter&gt;
+&lt;/activity&gt;
+
+&lt;!-- ShareActivity nhận dữ liệu chia sẻ dạng TEXT và MEDIA từ các app khác --&gt;
+&lt;activity android:name=".ShareActivity" android:exported="true"&gt;
+    &lt;intent-filter&gt;
+        &lt;action android:name="android.intent.action.SEND" /&gt;
+        &lt;category android:name="android.intent.category.DEFAULT" /&gt;
+        &lt;data android:mimeType="text/plain" /&gt;
+    &lt;/intent-filter&gt;
+    &lt;intent-filter&gt;
+        &lt;action android:name="android.intent.action.SEND" /&gt;
+        &lt;action android:name="android.intent.action.SEND_MULTIPLE" /&gt;
+        &lt;category android:name="android.intent.category.DEFAULT" /&gt;
+        &lt;data android:mimeType="image/*" /&gt;
+        &lt;data android:mimeType="video/*" /&gt;
+    &lt;/intent-filter&gt;
+&lt;/activity&gt;</code></pre>
+                </div>
+              </div>
+
+              <div class="concept-card">
+                <h4 class="concept-title">2. Thuật Toán Phân Giải 3 Bước (Intent Resolution)</h4>
+                <p class="step-desc">
+                  Khi một Implicit Intent được gửi đi, Android sẽ so sánh đối chiếu trên 3 tiêu chí:
+                  <ol style="padding-left:1.5rem; margin-top:0.35rem; line-height:1.7;">
+                    <li><strong>Khớp Action:</strong> Action trong Intent phải khớp với ít nhất một thẻ <code>&lt;action&gt;</code> trong bộ lọc.</li>
+                    <li><strong>Khớp Category:</strong> Mọi category trong Intent phải có mặt trong bộ lọc (Lưu ý: các Implicit Intent gửi qua <code>startActivity</code> luôn tự động kèm theo category <code>CATEGORY_DEFAULT</code>).</li>
+                    <li><strong>Khớp Data & MIME:</strong> URI và kiểu MIME phải trùng khớp hoặc bao hàm kiểu dữ liệu được khai báo trong thẻ <code>&lt;data&gt;</code>.</li>
+                  </ol>
+                </p>
+              </div>
+            </div>
+          </article>
+
+          <!-- Lesson 5.4 -->
+          <article id="lesson-5-4" class="lesson-card">
+            <div class="lesson-header">
+              <span class="lesson-id">Bài học 5.4</span>
+              <h3 class="lesson-title">Kỹ Thuật Nhận Dữ Liệu Trả Về Từ Activity Con</h3>
+            </div>
+
+            <div class="concept-grid">
+              <div class="concept-card">
+                <h4 class="concept-title">1. Quy Trình Hai Chiều (Slide A05.b Example 2)</h4>
+                <div class="diagram-container">
+                  <div class="mermaid">
+sequenceDiagram
+    autonumber
+    actor User as Người dùng
+    participant Main as MainActivity
+    participant Second as SecondActivity
+    
+    User->>Main: Nhấn nút "Đi đến Activity 2"
+    Main->>Second: startActivityForResult(intent, REQUEST_CODE)
+    Note over Main: MainActivity vào onPause() -> onStop()
+    Second-->>User: Màn hình SecondActivity xuất hiện
+    User->>Second: Nhập tin nhắn & Nhấn "Back / Hoàn tất"
+    Second->>Second: val reply = Intent()<br/>reply.putExtra(KEY, "Giá trị từ màn hình 2")<br/>setResult(Activity.RESULT_OK, reply)<br/>finish()
+    Second-->>Main: SecondActivity đóng lại
+    Note over Main: MainActivity chạy onRestart() -> onStart()
+    Main->>Main: onActivityResult(requestCode, resultCode, data)<br/>Đọc kết quả và hiển thị lên TextView!
+                  </div>
+                  <div class="diagram-caption">Hình 5.1: Chu trình trao đổi dữ liệu 2 chiều giữa MainActivity và SecondActivity</div>
+                </div>
+              </div>
+
+              <!-- Code Example 2 -->
+              <div class="concept-card">
+                <h4 class="concept-title">2. Mã Nguồn Chuẩn Gửi & Nhận Dữ Liệu (Slide A05.b Trang 20-22)</h4>
+                <div class="code-wrapper">
+                  <div class="code-header">
+                    <span class="code-filename">MainActivity.kt (Gửi & Đón Nhận Kết Quả)</span>
+                    <button class="copy-code-btn">Copy</button>
+                  </div>
+                  <pre><code class="language-kotlin">class MainActivity : AppCompatActivity() {
+    private val REQUEST_CODE = 1111
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setContentView(R.layout.activity_main)
+
+        findViewById&lt;Button&gt;(R.id.gotoSecondBtn).setOnClickListener {
+            val intent = Intent(this, SecondActivity::class.java)
+            intent.putExtra("MESSAGE_TO_2ND", "Xin chào từ Main Activity!")
+            startActivityForResult(intent, REQUEST_CODE)
+        }
+    }
+
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode == REQUEST_CODE && resultCode == Activity.RESULT_OK) {
+            val reply = data?.getStringExtra("REPLY_MESSAGE")
+            findViewById&lt;TextView&gt;(R.id.contentTv).text = reply
+        }
+    }
+}</code></pre>
+                </div>
+
+                <div class="code-wrapper">
+                  <div class="code-header">
+                    <span class="code-filename">SecondActivity.kt (Đọc Tham Số & Đóng Gói Trả Về)</span>
+                    <button class="copy-code-btn">Copy</button>
+                  </div>
+                  <pre><code class="language-kotlin">class SecondActivity : AppCompatActivity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setContentView(R.layout.activity_second)
+
+        // Đọc dữ liệu gửi từ MainActivity
+        val receivedMsg = intent.getStringExtra("MESSAGE_TO_2ND")
+        findViewById&lt;TextView&gt;(R.id.contentTv).text = receivedMsg
+
+        // Bấm nút trả lời và kết thúc
+        findViewById&lt;Button&gt;(R.id.backBtn).setOnClickListener {
+            val replyIntent = Intent()
+            replyIntent.putExtra("REPLY_MESSAGE", "Dữ liệu trả lời từ Màn Hình 2!")
+            setResult(Activity.RESULT_OK, replyIntent)
+            finish() // Đóng Activity con
+        }
+    }
+}</code></pre>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- Lesson 5.5 -->
+          <article id="lesson-5-5" class="lesson-card">
+            <div class="lesson-header">
+              <span class="lesson-id">Bài học 5.5</span>
+              <h3 class="lesson-title">Các Built-in Intent Thường Dùng & Trình Chia Sẻ ShareCompat</h3>
+            </div>
+
+            <div class="concept-grid">
+              <div class="concept-card">
+                <h4 class="concept-title">4 Mẫu Gọi Intent Hệ Thống Phổ Biến Nhất (Slide A05.b Trang 23-26)</h4>
+                
+                <div class="code-wrapper">
+                  <div class="code-header">
+                    <span class="code-filename">1. Mở Danh Bạ Điện Thoại (Example 3)</span>
+                    <button class="copy-code-btn">Copy</button>
+                  </div>
+                  <pre><code class="language-kotlin">val contactsIntent = Intent(Intent.ACTION_VIEW, Uri.parse("content://contacts/people"))
+startActivity(contactsIntent)</code></pre>
+                </div>
+
+                <div class="code-wrapper">
+                  <div class="code-header">
+                    <span class="code-filename">2. Mở Bàn Phím Quay Số Gọi Điện</span>
+                    <button class="copy-code-btn">Copy</button>
+                  </div>
+                  <pre><code class="language-kotlin">// ACTION_DIAL chỉ mở bàn phím số (không cần xin quyền nguy hiểm)
+val dialIntent = Intent(Intent.ACTION_DIAL, Uri.parse("tel:0901234567"))
+startActivity(dialIntent)</code></pre>
+                </div>
+
+                <div class="code-wrapper">
+                  <div class="code-header">
+                    <span class="code-filename">3. Mở Trình Duyệt Xem Trang Web (Example 4)</span>
+                    <button class="copy-code-btn">Copy</button>
+                  </div>
+                  <pre><code class="language-kotlin">try {
+    val webpage: Uri = Uri.parse("https://hcmus.edu.vn")
+    val webIntent = Intent(Intent.ACTION_VIEW, webpage)
+    startActivity(webIntent)
+} catch (e: Exception) {
+    Log.e("ImplicitIntents", "Không tìm thấy trình duyệt phù hợp!")
+}</code></pre>
+                </div>
+
+                <div class="code-wrapper">
+                  <div class="code-header">
+                    <span class="code-filename">4. Hộp Thoại Chia Sẻ Văn Bản Bằng ShareCompat (Example 5)</span>
+                    <button class="copy-code-btn">Copy</button>
+                  </div>
+                  <pre><code class="language-kotlin">ShareCompat.IntentBuilder.from(this)
+    .setType("text/plain")
+    .setChooserTitle("Chọn ứng dụng để chia sẻ bài viết")
+    .setText("Nội dung bài học Android tại FIT-HCMUS rất hay!")
+    .startChooser()</code></pre>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- Interactive Intent Builder Tool -->
+          <div id="intent-builder-section" class="simulator-widget">
+            <div class="simulator-header">
+              <div class="simulator-title">
+                <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+                Công Cụ Thiết Kế & Kiểm Thử Intent Trực Quan (Intent Builder)
+              </div>
+            </div>
+            <p style="font-size:0.9rem; color:var(--text-muted); margin-bottom:1.25rem;">
+              Tùy biến các tham số Intent để xem mã nguồn Kotlin sinh tự động cùng lời giải thích cơ chế phân giải của hệ điều hành:
+            </p>
+
+            <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap:1rem; margin-bottom:1.25rem;">
+              <div>
+                <label style="font-size:0.8rem; font-weight:700; color:var(--text-dim); display:block; margin-bottom:0.35rem;">Loại Intent:</label>
+                <select id="intentTypeSelect" style="width:100%; padding:0.5rem; border:1px solid var(--border-color); border-radius:var(--radius-sm); background:var(--bg-tertiary); color:var(--text-main);">
+                  <option value="explicit">Explicit Intent (Nội bộ)</option>
+                  <option value="implicit" selected>Implicit Intent (Hệ thống)</option>
+                </select>
+              </div>
+
+              <div>
+                <label style="font-size:0.8rem; font-weight:700; color:var(--text-dim); display:block; margin-bottom:0.35rem;">Hành động (Action):</label>
+                <select id="intentActionSelect" style="width:100%; padding:0.5rem; border:1px solid var(--border-color); border-radius:var(--radius-sm); background:var(--bg-tertiary); color:var(--text-main);">
+                  <option value="ACTION_VIEW">ACTION_VIEW (Mở URL / Danh bạ)</option>
+                  <option value="ACTION_SEND">ACTION_SEND (Chia sẻ văn bản / Ảnh)</option>
+                  <option value="ACTION_DIAL">ACTION_DIAL (Mở bàn phím số)</option>
+                </select>
+              </div>
+
+              <div>
+                <label style="font-size:0.8rem; font-weight:700; color:var(--text-dim); display:block; margin-bottom:0.35rem;">URI Dữ Liệu:</label>
+                <input type="text" id="intentUriInput" value="https://hcmus.edu.vn" placeholder="https://..., tel:..., content://..." style="width:100%; padding:0.5rem; border:1px solid var(--border-color); border-radius:var(--radius-sm); background:var(--bg-tertiary); color:var(--text-main);">
+              </div>
+
+              <div>
+                <label style="font-size:0.8rem; font-weight:700; color:var(--text-dim); display:block; margin-bottom:0.35rem;">Extra Key / Value:</label>
+                <div style="display:flex; gap:0.5rem;">
+                  <input type="text" id="intentExtraKey" value="USER_NAME" placeholder="Key" style="width:45%; padding:0.5rem; border:1px solid var(--border-color); border-radius:var(--radius-sm); background:var(--bg-tertiary); color:var(--text-main);">
+                  <input type="text" id="intentExtraVal" value="Nguyen Van A" placeholder="Value" style="width:55%; padding:0.5rem; border:1px solid var(--border-color); border-radius:var(--radius-sm); background:var(--bg-tertiary); color:var(--text-main);">
+                </div>
+              </div>
+            </div>
+
+            <div class="code-wrapper">
+              <div class="code-header">
+                <span class="code-filename">Kotlin Code Sinh Tự Động</span>
+                <button class="copy-code-btn">Copy</button>
+              </div>
+              <pre><code class="language-kotlin" id="intentCodeOutput">// Đang tính toán...</code></pre>
+            </div>
+
+            <div id="intentExplanationOutput" style="margin-top:1rem; padding:1rem; background:var(--bg-tertiary); border-radius:var(--radius-sm); font-size:0.9rem; line-height:1.6;">
+              <!-- Dynamic Explanation -->
+            </div>
+          </div>
+
+          <!-- Lab 05 -->
+          <div id="lab-05" class="lab-card">
+            <div class="lab-header">
+              <div class="lab-meta">
+                <span class="lab-tag">Thực Hành Cấp Độ 2 • Điều Hướng</span>
+                <h3 class="lab-title">Lab 05: Chuyển Màn Hình & Trả Dữ Liệu Hai Chiều</h3>
+              </div>
+              <span class="badge badge-success">Thời lượng: 30 phút • Example 1 & 2 Slide A05.b</span>
+            </div>
+
+            <div class="info-box objectives">
+              <div class="info-box-header">🎯 Mục tiêu Lab</div>
+              <p>Xây dựng dự án 2 màn hình hoàn chỉnh: từ <code>MainActivity</code> gửi thông điệp sang <code>SecondActivity</code> bằng Explicit Intent, người dùng chỉnh sửa dữ liệu tại <code>SecondActivity</code> và gửi trả lại cho <code>MainActivity</code> qua <code>setResult()</code> và <code>onActivityResult()</code>.</p>
+            </div>
+
+            <div class="task-list">
+              <div class="task-item">
+                <input type="checkbox" class="task-checkbox" data-task-id="lab5-t1">
+                <div class="task-label"><strong>Nhiệm vụ 1:</strong> Tạo <code>SecondActivity</code> (Empty Views Activity) và kiểm tra nó đã được tự động đăng ký trong <code>AndroidManifest.xml</code> chưa.</div>
+              </div>
+              <div class="task-item">
+                <input type="checkbox" class="task-checkbox" data-task-id="lab5-t2">
+                <div class="task-label"><strong>Nhiệm vụ 2:</strong> Trong <code>MainActivity</code>, khi bấm nút, truyền chuỗi qua <code>intent.putExtra()</code> và gọi <code>startActivityForResult(intent, 1111)</code>.</div>
+              </div>
+              <div class="task-item">
+                <input type="checkbox" class="task-checkbox" data-task-id="lab5-t3">
+                <div class="task-label"><strong>Nhiệm vụ 3:</strong> Trong <code>SecondActivity</code>, lấy chuỗi ra hiển thị, sau đó cung cấp nút "Hoàn tất" để đóng gói kết quả phản hồi vào <code>setResult(RESULT_OK, replyIntent)</code> rồi gọi <code>finish()</code>.</div>
+              </div>
+              <div class="task-item">
+                <input type="checkbox" class="task-checkbox" data-task-id="lab5-t4">
+                <div class="task-label"><strong>Nhiệm vụ 4:</strong> Ghi đè <code>onActivityResult()</code> trong <code>MainActivity</code> để nhận dữ liệu và hiển thị lên màn hình.</div>
+              </div>
+            </div>
+
+            <!-- Solution -->
+            <div class="solution-container">
+              <button class="solution-toggle-btn">
+                <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+                Xem Hướng Dẫn Giải Pháp Lab 05
+              </button>
+              <div class="solution-body">
+                <div class="solution-explanation">
+                  <strong>Lưu Ý Quan Trọng Về Manifest (Slide A05.b Trang 17):</strong><br>
+                  Để hỗ trợ nút "Up Navigation" (mũi tên quay lại trên Action Bar), bạn có thể thêm thuộc tính <code>android:parentActivityName=".MainActivity"</code> vào thẻ <code>&lt;activity android:name=".SecondActivity"&gt;</code> trong <code>AndroidManifest.xml</code>.
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Quiz 05 -->
+          <div id="quiz-05" class="quiz-card" data-correct="2" data-explanation="Nếu một Implicit Intent được kích hoạt bằng startActivity() mà không có bất kỳ ứng dụng nào trên hệ thống đăng ký Intent Filter tương ứng để xử lý, Android sẽ quăng ngoại lệ android.content.ActivityNotFoundException làm ứng dụng bị dừng đột ngột (Crash).">
+            <div class="quiz-header">
+              <span class="quiz-badge">Kiểm tra nhanh 05 • Implicit Intents</span>
+              <h4 class="quiz-question">Điều gì xảy ra nếu ứng dụng gọi startActivity() với một Implicit Intent mà trên điện thoại của người dùng hoàn toàn không cài bất kỳ app nào có thể xử lý hành động đó?</h4>
+            </div>
+            <div class="quiz-options">
+              <div class="quiz-option">A. Android tự động tải app phù hợp nhất từ Google Play Store về máy.</div>
+              <div class="quiz-option">B. Lệnh startActivity() tự động bị bỏ qua và không có chuyện gì xảy ra.</div>
+              <div class="quiz-option">C. Ứng dụng bị văng lỗi crash ngay lập tức với ngoại lệ ActivityNotFoundException.</div>
+              <div class="quiz-option">D. Hệ thống tự động chuyển đổi sang Explicit Intent nhắm vào màn hình chính.</div>
+            </div>
+            <button class="quiz-submit-btn">Kiểm Tra Câu Trả Lời</button>
+            <div class="quiz-feedback"></div>
+          </div>
+        </section>

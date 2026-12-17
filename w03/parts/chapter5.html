@@ -1,0 +1,357 @@
+      <!-- ===================================================================
+           CHAPTER 5: STORAGE & PERMISSIONS
+           =================================================================== -->
+      <section id="ch5-storage" class="chapter-wrapper">
+        <div class="chapter-header">
+          <div class="chapter-meta">
+            <span class="chapter-tag">CHƯƠNG 05</span>
+            <span class="chapter-reading-time">Thời lượng tự học: ~55 phút</span>
+          </div>
+          <h2 class="chapter-title">Kiến Trúc Lưu Trữ Dữ Liệu (Storage) &amp; Hệ Thống Phân Quyền</h2>
+          <p class="chapter-desc">
+            Bản chất mô hình hộp cát Linux (Sandbox), phân biệt Bộ nhớ trong (Internal Storage) vs Bộ nhớ ngoài (External Storage), cuộc cách mạng Scoped Storage từ Android 10+, so sánh Assets vs res/raw, quy trình đọc/ghi tệp tin nhị phân và luồng xin quyền người dùng lúc chạy (Runtime Permissions).
+          </p>
+        </div>
+
+        <!-- Lesson 5.1 -->
+        <article id="lesson-5-1" class="lesson-card">
+          <div class="lesson-header">
+            <span class="lesson-badge">BÀI 5.1</span>
+            <h3 class="lesson-title">Tổng Quan Kiến Trúc Lưu Trữ Android: Hộp Cát Sandbox &amp; Device File Explorer</h3>
+          </div>
+
+          <div class="concept-box">
+            <h4>1. Mô hình bảo mật Hộp Cát Linux (App Sandboxing)</h4>
+            <p>
+              Nhân hệ điều hành của Android dựa trên Linux. Mỗi ứng dụng Android khi cài đặt sẽ được hệ điều hành cấp phát một <strong>Mã định danh người dùng Linux duy nhất (Unique Linux UID)</strong> (ví dụ: <code>u0_a142</code>). 
+            </p>
+            <p>
+              Ứng dụng chạy trong một tiến trình (Process) bị cô lập hoàn toàn và được cấp một thư mục riêng biệt trong bộ nhớ trong:
+              <br><code>/data/data/&lt;package_name&gt;/</code> (hoặc <code>/data/user/0/&lt;package_name&gt;/</code>).
+              <br>Mặc định, <strong>không một ứng dụng nào khác trên cùng máy có quyền đọc hay ghi trộm vào thư mục này</strong>!
+            </p>
+          </div>
+
+          <div class="concept-box">
+            <h4>2. Khám phá hệ thống tệp bằng Device File Explorer</h4>
+            <p>
+              Trong Android Studio, mở thanh công cụ <strong>Device File Explorer</strong> (ở góc dưới cùng bên phải) để duyệt trực tiếp cây thư mục của điện thoại giả lập:
+            </p>
+            <div class="mermaid">
+graph TD
+  Root["/ (Root Filesystem)"] --> Data["/data/"]
+  Data --> DataApp["/data/data/com.example.myapp/"]
+  DataApp --> Files["files/ (Tệp tạo bởi openFileOutput)"]
+  DataApp --> Sp["shared_prefs/ (Các tệp XML cấu hình)"]
+  DataApp --> Db["databases/ (Các tệp SQLite/Room)"]
+  DataApp --> Cache["cache/ (Bộ nhớ đệm tạm thời)"]
+
+  Root --> Storage["/storage/emulated/0/ (Bộ nhớ ngoài chia sẻ)"]
+  style DataApp fill:#fee2e2,stroke:#ef4444,stroke-width:2px
+  style Files fill:#ecfdf5,stroke:#10b981,stroke-width:2px
+  style Sp fill:#e0e7ff,stroke:#6366f1,stroke-width:2px
+            </div>
+          </div>
+
+          <div class="task-item">
+            <input type="checkbox" id="task-5-1" class="task-checkbox" data-task-id="ch5-task-1">
+            <label for="task-5-1">Tôi đã hiểu cơ chế Linux UID Sandboxing và cấu trúc các thư mục trong /data/data/.</label>
+          </div>
+        </article>
+
+        <!-- Lesson 5.2 -->
+        <article id="lesson-5-2" class="lesson-card">
+          <div class="lesson-header">
+            <span class="lesson-badge">BÀI 5.2</span>
+            <h3 class="lesson-title">Internal Storage: Lưu Trữ Tệp Riêng Tư &amp; Thao Tác Vào/Ra (File IO)</h3>
+          </div>
+
+          <div class="concept-box">
+            <h4>1. Đặc tính của Bộ nhớ trong (Internal Storage)</h4>
+            <ul>
+              <li><strong>Luôn luôn sẵn sàng:</strong> Được gắn trực tiếp vào chip nhớ của máy, không bao giờ bị tháo ra như thẻ SD.</li>
+              <li><strong>Riêng tư tuyệt đối:</strong> Chỉ app của bạn truy cập được.</li>
+              <li><strong>Tự động dọn dẹp:</strong> Khi người dùng gỡ cài đặt ứng dụng (Uninstall), toàn bộ thư mục này sẽ bị hệ điều hành xóa sạch!</li>
+              <li><strong>KHÔNG CẦN XIN QUYỀN:</strong> Ứng dụng đọc ghi trong thư mục riêng của mình mà hoàn toàn không cần khai báo quyền trong AndroidManifest.xml hay xin phép người dùng!</li>
+            </ul>
+          </div>
+
+          <div class="concept-box">
+            <h4>2. Thao tác Đọc và Ghi tệp văn bản với File IO trong Android</h4>
+            <div class="code-wrapper">
+              <button class="copy-code-btn" title="Copy code">Copy</button>
+              <pre><code class="language-kotlin">// 1. Ghi tệp văn bản vào Internal Storage
+fun saveToFile(context: Context, filename: String, content: String) {
+    // MODE_PRIVATE: Ghi đè tệp nếu đã tồn tại, chỉ app này truy cập được
+    // MODE_APPEND: Ghi nối tiếp vào cuối tệp
+    context.openFileOutput(filename, Context.MODE_PRIVATE).use { fos ->
+        fos.write(content.toByteArray(Charsets.UTF_8))
+    }
+}
+
+// 2. Đọc tệp văn bản từ Internal Storage
+fun readFromFile(context: Context, filename: String): String {
+    return try {
+        context.openFileInput(filename).bufferedReader(Charsets.UTF_8).use { reader ->
+            reader.readText()
+        }
+    } catch (e: FileNotFoundException) {
+        "Tệp tin chưa tồn tại!"
+    }
+}</code></pre>
+            </div>
+          </div>
+
+          <div class="concept-box">
+            <h4>3. Phân biệt getFilesDir() vs getCacheDir()</h4>
+            <ul>
+              <li><code>getFilesDir()</code>: Trả về đường dẫn thư mục lưu trữ vĩnh viễn (<code>/files</code>). Dữ liệu chỉ mất khi người dùng xóa app hoặc chọn "Clear Data".</li>
+              <li><code>getCacheDir()</code>: Trả về thư mục đệm tạm thời (<code>/cache</code>). <strong>Cơ chế tự dọn dẹp:</strong> Khi hệ thống sắp cạn kiệt dung lượng ổ đĩa, Android OS có quyền đơn phương tự động xóa các tệp trong thư mục cache mà không cần cảnh báo ứng dụng!</li>
+            </ul>
+          </div>
+
+          <div class="task-item">
+            <input type="checkbox" id="task-5-2" class="task-checkbox" data-task-id="ch5-task-2">
+            <label for="task-5-2">Tôi đã nắm vững cách đọc/ghi tệp bằng openFileOutput/openFileInput và phân biệt files vs cache.</label>
+          </div>
+        </article>
+
+        <!-- Lesson 5.3 -->
+        <article id="lesson-5-3" class="lesson-card">
+          <div class="lesson-header">
+            <span class="lesson-badge">BÀI 5.3</span>
+            <h3 class="lesson-title">External Storage &amp; Cuộc Cách Mạng Phân Vùng Scoped Storage (Android 10+)</h3>
+          </div>
+
+          <div class="concept-box">
+            <h4>1. Vấn nạn của Bộ nhớ ngoài truyền thống (Pre-Android 10)</h4>
+            <p>
+              Trước Android 10, chỉ cần ứng dụng xin được quyền <code>READ_EXTERNAL_STORAGE</code> hoặc <code>WRITE_EXTERNAL_STORAGE</code>, nó có thể đọc và sửa đổi bất kỳ tệp tin nào của mọi ứng dụng khác trên toàn bộ thẻ nhớ SD! Điều này dẫn đến nguy cơ rò rỉ dữ liệu cá nhân cực kỳ nghiêm trọng.
+            </p>
+          </div>
+
+          <div class="concept-box">
+            <h4>2. Cuộc cách mạng Scoped Storage (Lưu trữ theo phạm vi)</h4>
+            <p>
+              Từ Android 10 (API 29) và bắt buộc từ Android 11 (API 30), Google triển khai <strong>Scoped Storage</strong>:
+            </p>
+            <ul>
+              <li>Mỗi ứng dụng có một <em>phạm vi riêng</em> trong bộ nhớ ngoài: <code>context.getExternalFilesDir(null)</code>. Thư mục này cũng được cô lập và <strong>không cần xin quyền runtime</strong>!</li>
+              <li>Để truy cập các tệp dùng chung như Ảnh (Photos), Video, Nhạc (Audio), ứng dụng bắt buộc phải thông qua <code>MediaStore API</code> hoặc bộ chọn tài liệu của hệ thống <code>Storage Access Framework (SAF)</code>.</li>
+            </ul>
+          </div>
+
+          <div class="task-item">
+            <input type="checkbox" id="task-5-3" class="task-checkbox" data-task-id="ch5-task-3">
+            <label for="task-5-3">Tôi đã hiểu lý do ra đời và nguyên lý vận hành của Scoped Storage trong Android hiện đại.</label>
+          </div>
+        </article>
+
+        <!-- Lesson 5.4 -->
+        <article id="lesson-5-4" class="lesson-card">
+          <div class="lesson-header">
+            <span class="lesson-badge">BÀI 5.4</span>
+            <h3 class="lesson-title">So Sánh Toàn Diện: Assets vs res/raw - Nơi Lưu Dữ Liệu Đóng Gói Chỉ Đọc</h3>
+          </div>
+
+          <div class="concept-box">
+            <h4>1. Bảng so sánh chi tiết Assets vs res/raw</h4>
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Tiêu chí</th>
+                    <th>Thư mục <code>res/raw/</code></th>
+                    <th>Thư mục <code>assets/</code></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>Vị trí vật lý</strong></td>
+                    <td>Nằm bên trong thư mục <code>res/</code> (<code>app/src/main/res/raw/</code>).</td>
+                    <td>Nằm ngang hàng với thư mục <code>res/</code> (<code>app/src/main/assets/</code>).</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Sinh mã số trong R.java?</strong></td>
+                    <td><strong>CÓ</strong> (Ví dụ: <code>R.raw.song_track</code> dạng số Hex).</td>
+                    <td><strong>KHÔNG</strong> (Không hề có mã số nào trong tệp R).</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Cấu trúc thư mục con</strong></td>
+                    <td><strong style="color:var(--danger)">CẤM THƯ MỤC CON!</strong> Mọi tệp phải nằm ngay ở thư mục gốc <code>res/raw/</code>.</td>
+                    <td><strong>TỰ DO PHÂN CẤP!</strong> Cho phép tạo thoải mái các cây thư mục con lồng nhau (vd: <code>assets/models/ai_weights/</code>).</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Hỗ trợ Qualifiers cấu hình?</strong></td>
+                    <td><strong>CÓ</strong> (Có thể tạo <code>raw-vi/</code>, <code>raw-en/</code> để nạp file âm thanh theo ngôn ngữ).</td>
+                    <td><strong>KHÔNG</strong> (Không hỗ trợ Resource Qualifiers).</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Cách truy cập trong Code</strong></td>
+                    <td><code>resources.openRawResource(R.raw.my_file)</code></td>
+                    <td><code>context.assets.open("subfolder/my_file.json")</code></td>
+                  </tr>
+                  <tr>
+                    <td><strong>Duyệt danh sách tệp?</strong></td>
+                    <td>Khó (Phải dùng Reflection để đọc trường của R class).</td>
+                    <td>Dễ dàng bằng <code>context.assets.list("subfolder")</code>.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="task-item">
+            <input type="checkbox" id="task-5-4" class="task-checkbox" data-task-id="ch5-task-4">
+            <label for="task-5-4">Tôi đã nắm rõ sự khác biệt giữa res/raw (có R.java ID, phẳng) và assets/ (không ID, đa cấp).</label>
+          </div>
+        </article>
+
+        <!-- Lesson 5.5 -->
+        <article id="lesson-5-5" class="lesson-card">
+          <div class="lesson-header">
+            <span class="lesson-badge">BÀI 5.5</span>
+            <h3 class="lesson-title">Hệ Thống Phân Quyền Android (Permissions Framework): Normal vs Dangerous</h3>
+          </div>
+
+          <div class="concept-box">
+            <h4>1. Phân loại mức độ nguy hiểm của Quyền</h4>
+            <ul>
+              <li><strong>Quyền thông thường (Normal Permissions):</strong> Không đe dọa trực tiếp quyền riêng tư của người dùng (ví dụ: <code>INTERNET</code>, <code>ACCESS_NETWORK_STATE</code>, <code>BLUETOOTH</code>). Chỉ cần khai báo trong <code>AndroidManifest.xml</code>, hệ thống tự động cấp quyền khi người dùng tải ứng dụng.</li>
+              <li><strong>Quyền nguy hiểm (Dangerous / Runtime Permissions):</strong> Có thể xâm phạm thông tin nhạy cảm của người dùng (ví dụ: <code>CAMERA</code>, <code>READ_CONTACTS</code>, <code>ACCESS_FINE_LOCATION</code>, <code>RECORD_AUDIO</code>). BẮT BUỘC phải xin phép người dùng bằng một hộp thoại hiển thị ngay lúc ứng dụng đang chạy (Runtime)!</li>
+            </ul>
+          </div>
+
+          <div class="concept-box">
+            <h4>2. Luồng chuẩn xin quyền Runtime Permissions hiện đại (ActivityResultLauncher)</h4>
+            <div class="mermaid">
+flowchart TD
+  A["Kiểm tra quyền:\nContextCompat.checkSelfPermission()"] --> B{"Đã có quyền chưa?"}
+  B -- "PERMISSION_GRANTED" --> C["Thực hiện chức năng (Mở Camera, GPS...)"]
+  B -- "PERMISSION_DENIED" --> D{"Cần giải thích lý do?\nshouldShowRequestPermissionRationale()"}
+  D -- "True" --> E["Hiển thị Dialog giải thích vì sao cần quyền"]
+  E --> F["Hiển thị popup xin quyền hệ thống\nlauncher.launch(Manifest.permission...)"]
+  D -- "False" --> F
+  F --> G{"Người dùng chọn?"}
+  G -- "Cho phép (Allow)" --> C
+  G -- "Từ chối (Deny)" --> H["Thông báo tính năng bị vô hiệu hóa"]
+  style A fill:#e0e7ff,stroke:#6366f1,stroke-width:2px
+  style C fill:#dcfce7,stroke:#22c55e,stroke-width:2px
+  style H fill:#fee2e2,stroke:#ef4444,stroke-width:2px
+            </div>
+            <div class="code-wrapper">
+              <button class="copy-code-btn" title="Copy code">Copy</button>
+              <pre><code class="language-kotlin">// Khởi tạo Launcher xin quyền (Chuẩn AndroidX hiện đại)
+private val requestPermissionLauncher = registerForActivityResult(
+    ActivityResultContracts.RequestPermission()
+) { isGranted: Boolean ->
+    if (isGranted) {
+        Toast.makeText(this, "Quyền Camera đã được cấp!", Toast.LENGTH_SHORT).show()
+        openCamera()
+    } else {
+        Toast.makeText(this, "Người dùng đã từ chối cấp quyền!", Toast.LENGTH_SHORT).show()
+    }
+}
+
+// Hàm kiểm tra và kích hoạt xin quyền khi bấm nút
+private fun checkAndRequestCameraPermission() {
+    when {
+        ContextCompat.checkSelfPermission(this, Manifest.permission.CAMERA) 
+            == PackageManager.PERMISSION_GRANTED -> {
+            openCamera() // Đã có quyền
+        }
+        else -> {
+            // Hiển thị hộp thoại xin quyền chính thức của OS
+            requestPermissionLauncher.launch(Manifest.permission.CAMERA)
+        }
+    }
+}</code></pre>
+            </div>
+          </div>
+
+          <div class="task-item">
+            <input type="checkbox" id="task-5-5" class="task-checkbox" data-task-id="ch5-task-5">
+            <label for="task-5-5">Tôi đã hiểu quy trình xin quyền Runtime Permission bằng ActivityResultContracts chuẩn hiện đại.</label>
+          </div>
+        </article>
+
+        <!-- Lab 05 -->
+        <div id="lab-05" class="lab-card">
+          <div class="lab-header">
+            <span class="lab-badge">LAB THỰC HÀNH 05</span>
+            <h3 class="lab-title">Xây Dựng Ứng Dụng Ghi Chú Riêng Tư (Secure Notepad) Sử Dụng Internal Storage</h3>
+          </div>
+
+          <div class="lab-section">
+            <h4>Mục tiêu bài lab:</h4>
+            <p>Tạo ứng dụng cho phép người dùng nhập văn bản ghi chú, bấm "Lưu Ghi Chú" để ghi vào tệp tin <code>my_notes.txt</code> trong Internal Storage bằng <code>openFileOutput</code>, và khi mở lại ứng dụng tự động đọc nội dung hiển thị lên màn hình bằng <code>openFileInput</code>.</p>
+          </div>
+
+          <button class="solution-toggle-btn">
+            <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+            Xem Giải Pháp Hoàn Chỉnh Notepad
+          </button>
+          
+          <div class="solution-body">
+            <h5>Mã nguồn tệp Kotlin: <code>NoteActivity.kt</code></h5>
+            <div class="code-wrapper">
+              <button class="copy-code-btn" title="Copy code">Copy</button>
+              <pre><code class="language-kotlin">class NoteActivity : AppCompatActivity() {
+
+    private val noteFileName = "my_notes.txt"
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setContentView(R.layout.activity_note)
+
+        val edtContent = findViewById&lt;EditText&gt;(R.id.edtNoteContent)
+        val btnSave = findViewById&lt;Button&gt;(R.id.btnSaveNote)
+        val btnClear = findViewById&lt;Button&gt;(R.id.btnClearNote)
+
+        // 1. Tự động đọc ghi chú cũ đã lưu từ Internal Storage khi mở màn hình
+        try {
+            openFileInput(noteFileName).bufferedReader().use { reader ->
+                edtContent.setText(reader.readText())
+            }
+        } catch (e: FileNotFoundException) {
+            // Tệp chưa tồn tại trong lần mở đầu tiên, bỏ qua
+        }
+
+        // 2. Lưu ghi chú xuống tệp tin riêng tư
+        btnSave.setOnClickListener {
+            val text = edtContent.text.toString()
+            openFileOutput(noteFileName, Context.MODE_PRIVATE).use { fos ->
+                fos.write(text.toByteArray(Charsets.UTF_8))
+            }
+            Toast.makeText(this, "Đã lưu ghi chú thành công!", Toast.LENGTH_SHORT).show()
+        }
+
+        // 3. Xóa ghi chú
+        btnClear.setOnClickListener {
+            deleteFile(noteFileName)
+            edtContent.setText("")
+            Toast.makeText(this, "Đã xóa tệp ghi chú!", Toast.LENGTH_SHORT).show()
+        }
+    }
+}</code></pre>
+            </div>
+          </div>
+        </div>
+
+        <!-- Quiz 05 -->
+        <div id="quiz-05" class="quiz-card" data-correct="2" data-explanation="Bộ nhớ trong (Internal Storage) được bảo vệ bởi mô hình hộp cát Linux UID của Android, các tệp lưu trong thư mục này hoàn toàn riêng tư cho ứng dụng và không cần bất kỳ quyền hệ thống nào (cả Manifest lẫn Runtime) để đọc/ghi.">
+          <div class="quiz-header">
+            <span class="badge-quiz">KIỂM TRA NHANH 05</span>
+            <h4 class="quiz-question">Phát biểu nào sau đây là ĐÚNG NHẤT về Bộ nhớ trong (Internal Storage) của ứng dụng Android?</h4>
+          </div>
+          <div class="quiz-options">
+            <div class="quiz-option"><span class="opt-letter">A</span> Cần phải xin quyền WRITE_EXTERNAL_STORAGE lúc runtime mới ghi được tệp vào Internal Storage.</div>
+            <div class="quiz-option"><span class="opt-letter">B</span> Các ứng dụng khác trên cùng điện thoại có thể đọc thoải mái tệp trong thư mục Internal Storage của bạn.</div>
+            <div class="quiz-option"><span class="opt-letter">C</span> Tệp tin lưu ở đây hoàn toàn riêng tư, chỉ ứng dụng của bạn truy cập được, không cần xin quyền hệ thống, và sẽ tự động bị xóa sạch khi ứng dụng bị gỡ cài đặt.</div>
+            <div class="quiz-option"><span class="opt-letter">D</span> Tệp tin trong Internal Storage vẫn còn nguyên vẹn kể cả sau khi người dùng gỡ cài đặt ứng dụng.</div>
+          </div>
+          <button class="quiz-submit-btn">Kiểm Tra Câu Trả Lời</button>
+          <div class="quiz-feedback" style="display: none;"></div>
+        </div>
+
+      </section>

@@ -1,0 +1,345 @@
+      <!-- ===================================================================
+           CHAPTER 6: SHAREDPREFERENCES ENGINE
+           =================================================================== -->
+      <section id="ch6-sharedprefs" class="chapter-wrapper">
+        <div class="chapter-header">
+          <div class="chapter-meta">
+            <span class="chapter-tag">CHƯƠNG 06</span>
+            <span class="chapter-reading-time">Thời lượng tự học: ~45 phút</span>
+          </div>
+          <h2 class="chapter-title">Cơ Chế Lưu Trữ Khóa-Giá Trị SharedPreferences &amp; Tối Ưu Hóa</h2>
+          <p class="chapter-desc">
+            Khám phá kiến trúc lưu trữ dạng cặp Key-Value siêu nhẹ trong Android, cấu trúc tệp tin XML thực tế trong thư mục shared_prefs/, các kiểu dữ liệu hỗ trợ, cuộc đối đầu kinh điển apply() vs commit(), sandbox mô phỏng tương tác trực tiếp, và giải pháp bảo mật dữ liệu hiện đại với EncryptedSharedPreferences.
+          </p>
+        </div>
+
+        <!-- Lesson 6.1 -->
+        <article id="lesson-6-1" class="lesson-card">
+          <div class="lesson-header">
+            <span class="lesson-badge">BÀI 6.1</span>
+            <h3 class="lesson-title">Bản Chất Vật Lý Của SharedPreferences: Tệp Tin XML Trong Thư Mục Riêng</h3>
+          </div>
+
+          <div class="concept-box">
+            <h4>1. What is SharedPreferences?</h4>
+            <p>
+              <code>SharedPreferences</code> là một framework cung cấp cơ chế lưu trữ dữ liệu dạng <strong>Khóa - Giá trị (Key-Value pairs)</strong> dành cho các kiểu dữ liệu nguyên thủy (primitive types). Nó được thiết kế riêng để lưu trữ cài đặt người dùng (User Settings), cờ trạng thái (Flags), thông tin phiên đăng nhập (Session) hoặc điểm số trò chơi.
+            </p>
+          </div>
+
+          <div class="concept-box">
+            <h4>2. How does it work? (Bên dưới lớp vỏ bọc là gì?)</h4>
+            <p>
+              Khi bạn khởi tạo:
+              <br><code>val prefs = getSharedPreferences("AppPreferences", Context.MODE_PRIVATE)</code>
+            </p>
+            <p>
+              Hệ thống Android sẽ thực hiện 2 thao tác:
+            </p>
+            <ol>
+              <li>Tạo một tệp tin XML vật lý tại đường dẫn:
+                <br><code>/data/data/&lt;package_name&gt;/shared_prefs/AppPreferences.xml</code>
+              </li>
+              <li>Nạp toàn bộ nội dung của tệp XML này vào một <strong>bộ nhớ đệm (In-memory Map) trong RAM</strong>. Nhờ vậy, mọi thao tác đọc dữ liệu về sau (<code>getString</code>, <code>getInt</code>) diễn ra gần như tức thì với độ trễ 0ms vì đọc thẳng từ RAM chứ không đọc lại đĩa!</li>
+            </ol>
+            <div class="mermaid">
+flowchart LR
+  A["Ứng Dụng Gọi\ngetSharedPreferences()"] --> B["Nạp vào In-memory Cache\nMap<String, Any> trong RAM\n(Truy xuất tức thì 0ms)"]
+  B <--> C["Ghi / Đọc Tệp Vật Lý\n/data/data/.../shared_prefs/file.xml\n(Ổ đĩa Flash)"]
+  style A fill:#e0e7ff,stroke:#6366f1,stroke-width:2px
+  style B fill:#ecfdf5,stroke:#10b981,stroke-width:2px
+  style C fill:#fef3c7,stroke:#f59e0b,stroke-width:2px
+            </div>
+          </div>
+
+          <div class="task-item">
+            <input type="checkbox" id="task-6-1" class="task-checkbox" data-task-id="ch6-task-1">
+            <label for="task-6-1">Tôi đã hiểu cơ chế lưu tệp XML vật lý và bộ đệm RAM song song của SharedPreferences.</label>
+          </div>
+        </article>
+
+        <!-- Lesson 6.2 -->
+        <article id="lesson-6-2" class="lesson-card">
+          <div class="lesson-header">
+            <span class="lesson-badge">BÀI 6.2</span>
+            <h3 class="lesson-title">Các Kiểu Dữ Liệu Hỗ Trợ &amp; Thao Tác CRUD Qua SharedPreferences.Editor</h3>
+          </div>
+
+          <div class="concept-box">
+            <h4>1. Sáu kiểu dữ liệu được phép lưu trữ</h4>
+            <p>
+              SharedPreferences hỗ trợ 6 kiểu dữ liệu: <code>String</code>, <code>Int</code>, <code>Boolean</code>, <code>Float</code>, <code>Long</code>, và <code>Set&lt;String&gt;</code>.
+            </p>
+            <div class="alert-box warning">
+              <strong>Chú ý:</strong> SharedPreferences KHÔNG hỗ trợ lưu trực tiếp các đối tượng phức tạp (Object, Model Class, List&lt;CustomObject&gt;). Nếu muốn lưu, bạn phải chuyển đối tượng đó thành chuỗi JSON (bằng thư viện Gson hoặc Moshi) rồi lưu dưới dạng <code>String</code>!
+            </div>
+          </div>
+
+          <div class="concept-box">
+            <h4>2. Thao tác CRUD (Create - Read - Update - Delete) chi tiết</h4>
+            <div class="code-wrapper">
+              <button class="copy-code-btn" title="Copy code">Copy</button>
+              <pre><code class="language-kotlin">val prefs = getSharedPreferences("USER_SESSION", Context.MODE_PRIVATE)
+
+// 1. CREATE / UPDATE: Bắt buộc thông qua đối tượng Editor
+val editor = prefs.edit()
+editor.putString("USER_TOKEN", "jwt_token_abc123xyz")
+editor.putInt("USER_ID", 9527)
+editor.putBoolean("IS_LOGGED_IN", true)
+editor.putFloat("WALLET_BALANCE", 150.50f)
+editor.apply() // Lưu bất đồng bộ
+
+// 2. READ: Đọc dữ liệu ra (Tham số thứ 2 là giá trị mặc định nếu Key chưa tồn tại)
+val token = prefs.getString("USER_TOKEN", null) // null nếu không tìm thấy
+val userId = prefs.getInt("USER_ID", -1)        // -1 nếu không tìm thấy
+val isLoggedIn = prefs.getBoolean("IS_LOGGED_IN", false)
+
+// 3. DELETE một khóa đơn lẻ
+prefs.edit().remove("USER_TOKEN").apply()
+
+// 4. CLEAR: Xóa sạch toàn bộ khóa trong tệp XML này
+prefs.edit().clear().apply()</code></pre>
+            </div>
+          </div>
+
+          <div class="task-item">
+            <input type="checkbox" id="task-6-2" class="task-checkbox" data-task-id="ch6-task-2">
+            <label for="task-6-2">Tôi đã nắm vững toàn bộ thao tác CRUD và bắt buộc phải truyền giá trị mặc định khi đọc dữ liệu.</label>
+          </div>
+        </article>
+
+        <!-- Lesson 6.3 -->
+        <article id="lesson-6-3" class="lesson-card">
+          <div class="lesson-header">
+            <span class="lesson-badge">BÀI 6.3</span>
+            <h3 class="lesson-title">Cuộc Đối Đầu Kinh Điển: apply() vs commit() - Phân Tích Cơ Chế Luồng</h3>
+          </div>
+
+          <div class="concept-box">
+            <h4>1. Bảng so sánh kỹ thuật toàn diện giữa apply() và commit()</h4>
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Tiêu chí so sánh</th>
+                    <th><code>apply()</code> (Khuyên dùng)</th>
+                    <th><code>commit()</code> (Cân nhắc kỹ)</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>Cơ chế xử lý</strong></td>
+                    <td><strong>Bất đồng bộ (Asynchronous)</strong></td>
+                    <td><strong>Đồng bộ (Synchronous)</strong></td>
+                  </tr>
+                  <tr>
+                    <td><strong>Giá trị trả về</strong></td>
+                    <td><code>void</code> (Không trả về kết quả)</td>
+                    <td><code>boolean</code> (<code>true</code> nếu ghi đĩa thành công, <code>false</code> nếu thất bại)</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Tác động đến UI Thread</strong></td>
+                    <td><strong>Không bao giờ chặn UI Thread</strong>. Cập nhật ngay lập tức vào bộ nhớ RAM, sau đó đẩy việc ghi xuống đĩa vào hàng đợi chạy ngầm (Background IO).</td>
+                    <td><strong style="color:var(--danger)">CHẶN ĐỨNG UI THREAD</strong> cho đến khi dữ liệu được ghi vật lý thành công xuống chip nhớ Flash!</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Nguy cơ gây giật lag (ANR)</strong></td>
+                    <td>Không có nguy cơ giật giao diện.</td>
+                    <td>Rất dễ gây giật lag hoặc ném lỗi <em>Application Not Responding (ANR)</em> nếu ghi dữ liệu lớn trên Main Thread.</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Khi nào nên dùng?</strong></td>
+                    <td>Dùng cho <strong>99% trường hợp thông thường</strong> (lưu cài đặt, theme, token...).</td>
+                    <td><strong>Chỉ dùng khi BẮT BUỘC phải biết kết quả thành công/thất bại ngay lập tức</strong> trước khi thực hiện bước tiếp theo.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="task-item">
+            <input type="checkbox" id="task-6-3" class="task-checkbox" data-task-id="ch6-task-3">
+            <label for="task-6-3">Tôi đã hiểu bản chất blocking của commit() và lý do Google luôn khuyến nghị dùng apply().</label>
+          </div>
+        </article>
+
+        <!-- Lesson 6.4 -->
+        <article id="lesson-6-4" class="lesson-card">
+          <div class="lesson-header">
+            <span class="lesson-badge">BÀI 6.4</span>
+            <h3 class="lesson-title">Bảo Mật Dữ Liệu: EncryptedSharedPreferences &amp; Tương Lai Jetpack DataStore</h3>
+          </div>
+
+          <div class="concept-box">
+            <h4>1. Lỗ hổng chết người của SharedPreferences thuần</h4>
+            <p>
+              Tệp tin <code>shared_prefs/my_prefs.xml</code> lưu trữ dữ liệu dưới dạng <strong>văn bản thuần (Plaintext)</strong>. Trên các thiết bị đã bị Root hoặc khi hacker trích xuất bản sao lưu (ADB backup), họ có thể mở tệp XML này ra và đọc trọn vẹn mật khẩu, API token hoặc thông tin ngân hàng!
+            </p>
+          </div>
+
+          <div class="concept-box">
+            <h4>2. Giải pháp: EncryptedSharedPreferences (Jetpack Security)</h4>
+            <p>
+              Thư viện <code>androidx.security.crypto.EncryptedSharedPreferences</code> tự động mã hóa 2 lớp:
+            </p>
+            <ul>
+              <li><strong>Tên khóa (Key):</strong> Được mã hóa bằng thuật toán <em>AES-256-SIV</em>.</li>
+              <li><strong>Giá trị (Value):</strong> Được mã hóa bằng thuật toán <em>AES-256-GCM</em>.</li>
+              <li>Khóa giải mã chính (Master Key) được lưu an toàn trong phần cứng bảo mật <strong>Android KeyStore</strong> của điện thoại, không ai có thể trích xuất ra được!</li>
+            </ul>
+          </div>
+
+          <div class="task-item">
+            <input type="checkbox" id="task-6-4" class="task-checkbox" data-task-id="ch6-task-4">
+            <label for="task-6-4">Tôi đã hiểu nguy cơ bảo mật của SharedPreferences plaintext và cách dùng EncryptedSharedPreferences.</label>
+          </div>
+        </article>
+
+        <!-- Interactive SharedPreferences Simulator Sandbox -->
+        <div id="pref-playground" class="simulator-card">
+          <div class="simulator-header">
+            <span class="badge-sim">CÔNG CỤ MÔ PHỎNG</span>
+            <h3 class="simulator-title">Sandbox Trực Quan: SharedPreferences &amp; Trình Tạo Tệp XML Thực Tế</h3>
+          </div>
+          <p class="simulator-desc">
+            Thực hành thêm/xóa dữ liệu và quan sát sự khác biệt giữa <code>apply()</code> (ghi bất đồng bộ) và <code>commit()</code> (chặn đồng bộ), đồng thời xem trực tiếp nội dung tệp tin XML được ghi tại <code>/data/data/com.example.app/shared_prefs/MYPREFS.xml</code>!
+          </p>
+
+          <div class="simulator-body">
+            <!-- Sandbox Controls -->
+            <div class="sim-controls">
+              <h5 class="sim-panel-title">Bảng Thao Tác Key-Value Editor:</h5>
+
+              <div class="pref-input-group">
+                <label>Key Name (Tên khóa):</label>
+                <input type="text" id="prefKeyInput" class="sim-input" placeholder="ví dụ: userToken, isDarkTheme, age" value="userEmail">
+              </div>
+
+              <div class="pref-input-group">
+                <label>Data Type (Kiểu dữ liệu):</label>
+                <select id="prefTypeSelect" class="sim-select">
+                  <option value="string">String (Chuỗi ký tự)</option>
+                  <option value="int">Int (Số nguyên)</option>
+                  <option value="boolean">Boolean (true / false)</option>
+                  <option value="float">Float (Số thực)</option>
+                </select>
+              </div>
+
+              <div class="pref-input-group">
+                <label>Value (Giá trị cần ghi):</label>
+                <input type="text" id="prefValInput" class="sim-input" placeholder="ví dụ: nguyen@example.com hoặc true" value="student@fit.hcmus.edu.vn">
+              </div>
+
+              <div class="pref-btn-grid">
+                <button id="prefBtnApply" class="btn btn-primary" title="Ghi bất đồng bộ an toàn">
+                  ⚡ editor.apply() (Khuyên dùng)
+                </button>
+                <button id="prefBtnCommit" class="btn btn-secondary" title="Ghi đồng bộ chặn Main Thread">
+                  🔒 editor.commit() (Đồng bộ)
+                </button>
+                <button id="prefBtnClear" class="btn btn-danger" title="Xóa toàn bộ">
+                  🗑️ editor.clear()
+                </button>
+              </div>
+            </div>
+
+            <!-- XML Display Panel -->
+            <div class="sim-canvas-panel">
+              <h5 class="sim-panel-title">Tệp Tin XML Lưu Trữ Thực Tế Trên Đĩa:</h5>
+              <div class="pref-file-info">Đường dẫn: <code>/data/data/com.example.app/shared_prefs/MYPREFS.xml</code></div>
+              <pre class="pref-xml-pre"><code id="prefXmlDisplay" class="language-xml">&lt;?xml version='1.0' encoding='utf-8' standalone='yes' ?&gt;
+&lt;map&gt;
+&lt;/map&gt;</code></pre>
+            </div>
+          </div>
+
+          <!-- Log Console -->
+          <div class="pref-log-panel">
+            <span class="output-label">NHẬT KÝ THỰC THI (THREAD EXECUTION LOG):</span>
+            <div id="prefLogDisplay" class="pref-log-console"></div>
+          </div>
+        </div>
+
+        <!-- Lab 06 -->
+        <div id="lab-06" class="lab-card">
+          <div class="lab-header">
+            <span class="lab-badge">LAB THỰC HÀNH 06</span>
+            <h3 class="lab-title">Xây Dựng Trình Quản Lý Phiên Đăng Nhập &amp; Cài Đặt (SessionManager)</h3>
+          </div>
+
+          <div class="lab-section">
+            <h4>Mục tiêu bài lab:</h4>
+            <p>Viết một lớp Singleton hoặc Helper class tên là <code>SessionManager</code> để quản lý toàn bộ trạng thái đăng nhập, mã token JWT và tùy chọn Dark Mode của người dùng thông qua SharedPreferences.</p>
+          </div>
+
+          <button class="solution-toggle-btn">
+            <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+            Xem Giải Pháp Lớp SessionManager Hoàn Chỉnh
+          </button>
+          
+          <div class="solution-body">
+            <h5>Mã nguồn Kotlin chuẩn Clean Code: <code>SessionManager.kt</code></h5>
+            <div class="code-wrapper">
+              <button class="copy-code-btn" title="Copy code">Copy</button>
+              <pre><code class="language-kotlin">class SessionManager(context: Context) {
+
+    private val prefs: SharedPreferences = context.getSharedPreferences(
+        PREF_NAME, Context.MODE_PRIVATE
+    )
+
+    companion object {
+        private const val PREF_NAME = "AppUserSession"
+        private const val KEY_IS_LOGGED_IN = "is_logged_in"
+        private const val KEY_AUTH_TOKEN = "auth_token"
+        private const val KEY_USER_EMAIL = "user_email"
+        private const val KEY_DARK_MODE = "is_dark_mode"
+    }
+
+    // 1. Lưu phiên đăng nhập thành công
+    fun saveLoginSession(token: String, email: String) {
+        prefs.edit()
+            .putBoolean(KEY_IS_LOGGED_IN, true)
+            .putString(KEY_AUTH_TOKEN, token)
+            .putString(KEY_USER_EMAIL, email)
+            .apply()
+    }
+
+    // 2. Kiểm tra trạng thái đã đăng nhập chưa
+    fun isLoggedIn(): Boolean = prefs.getBoolean(KEY_IS_LOGGED_IN, false)
+
+    // 3. Lấy token
+    fun getAuthToken(): String? = prefs.getString(KEY_AUTH_TOKEN, null)
+
+    // 4. Lưu tùy chọn giao diện tối (Dark Mode)
+    fun setDarkMode(enabled: Boolean) {
+        prefs.edit().putBoolean(KEY_DARK_MODE, enabled).apply()
+    }
+
+    fun isDarkMode(): Boolean = prefs.getBoolean(KEY_DARK_MODE, false)
+
+    // 5. Đăng xuất: Xóa sạch toàn bộ phiên
+    fun logout() {
+        prefs.edit().clear().apply()
+    }
+}</code></pre>
+            </div>
+          </div>
+        </div>
+
+        <!-- Quiz 06 -->
+        <div id="quiz-06" class="quiz-card" data-correct="2" data-explanation="apply() thực hiện ghi dữ liệu vào in-memory map trong RAM ngay lập tức và đẩy công việc ghi tệp xuống ổ đĩa vào background thread một cách bất đồng bộ, không bao giờ chặn UI Thread; trong khi commit() ghi đồng bộ và chặn đứng UI Thread cho tới khi ghi đĩa xong.">
+          <div class="quiz-header">
+            <span class="badge-quiz">KIỂM TRA NHANH 06</span>
+            <h4 class="quiz-question">Điểm khác biệt quan trọng nhất về mặt luồng thực thi (threading) giữa apply() và commit() trong SharedPreferences.Editor là gì?</h4>
+          </div>
+          <div class="quiz-options">
+            <div class="quiz-option"><span class="opt-letter">A</span> apply() ghi dữ liệu xuống đĩa thẻ nhớ SD còn commit() ghi vào bộ nhớ trong.</div>
+            <div class="quiz-option"><span class="opt-letter">B</span> commit() tự động mã hóa dữ liệu còn apply() thì không.</div>
+            <div class="quiz-option"><span class="opt-letter">C</span> apply() ghi bất đồng bộ vào background thread không gây giật lag UI Thread, trong khi commit() ghi đồng bộ và chặn đứng UI Thread cho tới khi hoàn tất.</div>
+            <div class="quiz-option"><span class="opt-letter">D</span> apply() chỉ lưu được chuỗi String còn commit() lưu được cả đối tượng Object phức tạp.</div>
+          </div>
+          <button class="quiz-submit-btn">Kiểm Tra Câu Trả Lời</button>
+          <div class="quiz-feedback" style="display: none;"></div>
+        </div>
+
+      </section>

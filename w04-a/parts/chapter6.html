@@ -1,0 +1,540 @@
+      <!-- ===================================================================
+           CHAPTER 6: COMPREHENSIVE CASE STUDY: STUDENT MANAGEMENT APP
+           =================================================================== -->
+      <section id="ch6-case-study" class="chapter-wrapper">
+        <div class="chapter-header">
+          <div class="chapter-meta">
+            <span class="chapter-tag">CHƯƠNG 06</span>
+            <span class="chapter-reading-time">Thời lượng tự học: ~60 phút</span>
+          </div>
+          <h2 class="chapter-title">Nghiên Cứu Điển Hình: Ứng Dụng Quản Lý Sinh Viên (Homework 01)</h2>
+          <p class="chapter-desc">
+            Phân tích toàn diện và giải quyết bài tập lớn W4-Homework 01: Kiến trúc 3 tầng (3-Tier Architecture), thiết kế Model Class Student, định dạng tuần tự hóa tệp tin văn bản riêng biệt, màn hình nhập liệu tích hợp DatePicker &amp; Spinner, Custom StudentAdapter tối ưu ViewHolder, và quy trình Chỉnh sửa - Xóa sinh viên cập nhật tệp tin thời gian thực.
+          </p>
+        </div>
+
+        <!-- Lesson 6.1 -->
+        <article id="lesson-6-1" class="lesson-card">
+          <div class="lesson-header">
+            <span class="lesson-badge">BÀI 6.1</span>
+            <h3 class="lesson-title">Phân Tích Đề Bài W4-Homework 01 &amp; Thiết Kế Kiến Trúc 3 Tầng</h3>
+          </div>
+
+          <div class="concept-box">
+            <h4>1. Đề bài Homework 01 (Trích xuất từ slide):</h4>
+            <div class="figure-card">
+              <img src="images/hw1_requirements.png" alt="Yêu cầu bài tập Homework 1" class="figure-img">
+              <div class="figure-caption">Hình 6.1: Trích xuất Slide W4-Homework01.key.pdf - Yêu cầu nghiệp vụ cốt lõi</div>
+            </div>
+            <ul>
+              <li><strong>Chức năng 1:</strong> Nhập thông tin sinh viên gồm: Họ và tên, Ngày sinh (Birthday), Lớp học (Class), và Giới tính (Gender).</li>
+              <li><strong>Chức năng 2:</strong> Lưu thông tin sinh viên vào một tệp tin văn bản (Text File) với định dạng tự định nghĩa.</li>
+              <li><strong>Chức năng 3:</strong> Hiển thị danh sách toàn bộ sinh viên lên giao diện (List of students).</li>
+              <li><strong>Chức năng 4:</strong> Chọn một sinh viên bất kỳ từ danh sách để:
+                <ul>
+                  <li>Chỉnh sửa thông tin sinh viên đó (Edit).</li>
+                  <li>Xóa sinh viên đó và tự động tải lại danh sách (Delete &amp; Reload).</li>
+                </ul>
+              </li>
+            </ul>
+          </div>
+
+          <div class="concept-box">
+            <h4>2. Kiến trúc chuẩn công nghiệp: Mô hình 3 Tầng (3-Tier Clean Architecture)</h4>
+            <div class="mermaid">
+flowchart TD
+  subgraph Presentation_Tier ["Tầng Hiển Thị (UI Layer)"]
+    UI1["InputActivity\nNhập liệu & Chọn lớp"]
+    UI2["ListActivity\nCustom ListView & Menu"]
+    UI3["EditDialog / Activity\nSửa & Xác nhận xóa"]
+    AD["StudentAdapter\nViewHolder tối ưu"]
+  end
+
+  subgraph Domain_Tier ["Tầng Nghiệp Vụ (Business Logic)"]
+    SM["StudentManager (Singleton / Controller)\nCRUD trên bộ nhớ RAM: add, edit, delete, find"]
+    M["Student Model\nid, name, dob, className, gender"]
+  end
+
+  subgraph Data_Tier ["Tầng Lưu Trữ (Data Persistence)"]
+    FM["StudentFileManager\nopenFileOutput, openFileInput\nTuần tự hóa & Giải tuần tự hóa chuỗi"]
+    DISK[("Tệp Tin Văn Bản Trên Đĩa\n/data/data/.../files/students.txt")]
+  end
+
+  UI1 --> SM
+  UI2 --> AD
+  AD --> SM
+  UI3 --> SM
+  SM --> M
+  SM <--> FM
+  FM <--> DISK
+
+  style Presentation_Tier fill:#eef2ff,stroke:#6366f1,stroke-width:2px
+  style Domain_Tier fill:#ecfdf5,stroke:#10b981,stroke-width:2px
+  style Data_Tier fill:#fef3c7,stroke:#f59e0b,stroke-width:2px
+            </div>
+          </div>
+
+          <div class="task-item">
+            <input type="checkbox" id="task-6-1" class="task-checkbox" data-task-id="w4a-ch6-task-1">
+            <label for="task-6-1">Tôi đã hiểu 4 yêu cầu của Homework 01 và kiến trúc 3 tầng phân tách độc lập.</label>
+          </div>
+        </article>
+
+        <!-- Lesson 6.2 -->
+        <article id="lesson-6-2" class="lesson-card">
+          <div class="lesson-header">
+            <span class="lesson-badge">BÀI 6.2</span>
+            <h3 class="lesson-title">Thiết Kế Model Class: Lớp Dữ Liệu Student Hoàn Chỉnh</h3>
+          </div>
+
+          <div class="concept-box">
+            <h4>1. Khai báo Student Model trong Kotlin</h4>
+            <p>
+              Đối tượng <code>Student</code> cần đóng gói đủ 5 thuộc tính và hỗ trợ <code>Serializable</code> (hoặc <code>Parcelable</code>) để có thể truyền qua lại giữa các Activity qua <code>Intent.putExtra()</code>:
+            </p>
+            <div class="code-wrapper">
+              <button class="copy-code-btn" title="Copy code">Copy</button>
+              <pre><code class="language-kotlin">import java.io.Serializable
+
+data class Student(
+    var id: String,          // Mã số sinh viên duy nhất: SV001, SV002...
+    var fullName: String,    // Họ và tên: Nguyễn Văn An
+    var birthday: String,    // Ngày sinh định dạng: dd/MM/yyyy
+    var className: String,   // Tên lớp: 21KTPM1, 21KTPM2...
+    var gender: String       // Giới tính: Nam / Nữ / Khác
+) : Serializable {
+
+    // Phương thức tự kiểm tra tính hợp lệ của dữ liệu (Validation)
+    fun isValid(): Boolean {
+        return id.isNotBlank() &amp;&amp; fullName.isNotBlank() &amp;&amp; 
+               birthday.isNotBlank() &amp;&amp; className.isNotBlank()
+    }
+}</code></pre>
+            </div>
+          </div>
+
+          <div class="task-item">
+            <input type="checkbox" id="task-6-2" class="task-checkbox" data-task-id="w4a-ch6-task-2">
+            <label for="task-6-2">Tôi đã nắm rõ cấu trúc Model Student kế thừa Serializable để truyền qua Intent.</label>
+          </div>
+        </article>
+
+        <!-- Lesson 6.3 -->
+        <article id="lesson-6-3" class="lesson-card">
+          <div class="lesson-header">
+            <span class="lesson-badge">BÀI 6.3</span>
+            <h3 class="lesson-title">Định Dạng Tệp Tin: Kỹ Thuật Serialize &amp; Deserialize Bằng Ký Tự Phân Cách</h3>
+          </div>
+
+          <div class="concept-box">
+            <h4>1. Thiết kế định dạng dòng dữ liệu (Self-defined Format)</h4>
+            <p>
+              Đề bài yêu cầu: <em>"Save student's information using text file (with your own format)"</em>.
+              <br>Ta sử dụng định dạng <strong>Phân tách bằng dấu gạch đứng (Pipe-delimited format <code>|</code>)</strong>, trong đó mỗi dòng trong tệp đại diện cho đúng 1 sinh viên:
+            </p>
+            <div class="formula-box">
+              <code>ID|Họ và Tên|Ngày Sinh|Lớp Học|Giới Tính\n</code>
+            </div>
+            <p>Ví dụ một tệp <code>students.txt</code> thực tế trên đĩa cứng:</p>
+            <div class="code-wrapper">
+              <pre><code>SV001|Nguyễn Văn An|15/08/2003|21KTPM1|Nam
+SV002|Trần Thị Mai|22/11/2003|21KTPM2|Nữ
+SV003|Lê Hoàng Phúc|05/03/2002|20KHMT1|Nam</code></pre>
+            </div>
+          </div>
+
+          <div class="concept-box">
+            <h4>2. Lớp quản lý tệp: StudentFileManager.kt</h4>
+            <div class="code-wrapper">
+              <button class="copy-code-btn" title="Copy code">Copy</button>
+              <pre><code class="language-kotlin">class StudentFileManager(private val context: Context) {
+    private val fileName = "students.txt"
+
+    // 1. SERIALIZE: Chuyển toàn bộ danh sách thành chuỗi và ghi đè xuống tệp
+    fun saveAllStudents(students: List&lt;Student&gt;) {
+        context.openFileOutput(fileName, Context.MODE_PRIVATE).use { fos ->
+            val sb = StringBuilder()
+            for (s in students) {
+                // Loại bỏ ký tự | nếu người dùng cố ý nhập vào tên
+                val cleanName = s.fullName.replace("|", "")
+                sb.append("${s.id}|$cleanName|${s.birthday}|${s.className}|${s.gender}\n")
+            }
+            fos.write(sb.toString().toByteArray(Charsets.UTF_8))
+        }
+    }
+
+    // 2. DESERIALIZE: Đọc tệp tin, tách từng dòng bằng hàm split("|") thành Student Object
+    fun loadAllStudents(): ArrayList&lt;Student&gt; {
+        val list = arrayListOf&lt;Student&gt;()
+        try {
+            context.openFileInput(fileName).bufferedReader(Charsets.UTF_8).useLines { lines ->
+                lines.forEach { line ->
+                    if (line.isNotBlank()) {
+                        val parts = line.split("|")
+                        if (parts.size >= 5) {
+                            list.add(
+                                Student(
+                                    id = parts[0],
+                                    fullName = parts[1],
+                                    birthday = parts[2],
+                                    className = parts[3],
+                                    gender = parts[4]
+                                )
+                            )
+                        }
+                    }
+                }
+            }
+        } catch (e: FileNotFoundException) {
+            // Tệp chưa tồn tại trong lần mở đầu tiên
+        }
+        return list
+    }
+}</code></pre>
+            </div>
+          </div>
+
+          <div class="task-item">
+            <input type="checkbox" id="task-6-3" class="task-checkbox" data-task-id="w4a-ch6-task-3">
+            <label for="task-6-3">Tôi đã hiểu cách thiết kế định dạng tệp tin phân cách bằng dấu gạch đứng pipe và xử lý ngoại lệ.</label>
+          </div>
+        </article>
+
+        <!-- Lesson 6.4 -->
+        <article id="lesson-6-4" class="lesson-card">
+          <div class="lesson-header">
+            <span class="lesson-badge">BÀI 6.4</span>
+            <h3 class="lesson-title">Màn Hình 1: Mẫu Nhập Liệu Tích Hợp DatePickerDialog &amp; Class Picker</h3>
+          </div>
+
+          <div class="concept-box">
+            <h4>1. Giao diện và các thành phần nhập liệu theo yêu cầu slide</h4>
+            <div class="phone-gallery-grid">
+              <div class="phone-card">
+                <img src="images/hw1_input_screen.png" alt="Màn hình nhập liệu sinh viên">
+                <div class="phone-title">Màn hình Nhập Sinh Viên</div>
+                <div class="phone-sub">Họ tên, Ngày sinh, Giới tính, Lớp</div>
+              </div>
+              <div class="phone-card">
+                <img src="images/hw1_class_picker.png" alt="Bộ chọn lớp học">
+                <div class="phone-title">Bộ Chọn Lớp Học (Class Picker)</div>
+                <div class="phone-sub">Chọn hoặc Thêm mới lớp học</div>
+              </div>
+            </div>
+            <ul>
+              <li><strong>Họ và tên:</strong> <code>EditText</code> với <code>android:inputType="textPersonName"</code>.</li>
+              <li><strong>Ngày sinh:</strong> <code>EditText</code> không cho gõ bàn phím (<code>android:focusable="false"</code>) mà chạm vào sẽ mở <code>DatePickerDialog</code> chọn lịch trực quan.</li>
+              <li><strong>Lớp học:</strong> <code>Spinner</code> (hộp xổ xuống) hoặc màn hình chọn lớp.</li>
+              <li><strong>Giới tính:</strong> <code>RadioGroup</code> gồm 2 nút: Nam (<code>rbMale</code>) và Nữ (<code>rbFemale</code>).</li>
+            </ul>
+          </div>
+
+          <div class="concept-box">
+            <h4>2. Xử lý mở DatePickerDialog trong Kotlin</h4>
+            <div class="code-wrapper">
+              <button class="copy-code-btn" title="Copy code">Copy</button>
+              <pre><code class="language-kotlin">edtBirthday.setOnClickListener {
+    val calendar = Calendar.getInstance()
+    val year = calendar.get(Calendar.YEAR)
+    val month = calendar.get(Calendar.MONTH)
+    val day = calendar.get(Calendar.DAY_OF_MONTH)
+
+    DatePickerDialog(this, { _, selectedYear, selectedMonth, selectedDay ->
+        val formattedDate = String.format("%02d/%02d/%04d", selectedDay, selectedMonth + 1, selectedYear)
+        edtBirthday.setText(formattedDate)
+    }, year, month, day).show()
+}</code></pre>
+            </div>
+          </div>
+
+          <div class="task-item">
+            <input type="checkbox" id="task-6-4" class="task-checkbox" data-task-id="w4a-ch6-task-4">
+            <label for="task-6-4">Tôi đã biết cách mở DatePickerDialog để người dùng chọn ngày tháng năm sinh chuẩn xác.</label>
+          </div>
+        </article>
+
+        <!-- Lesson 6.5 -->
+        <article id="lesson-6-5" class="lesson-card">
+          <div class="lesson-header">
+            <span class="lesson-badge">BÀI 6.5</span>
+            <h3 class="lesson-title">Màn Hình 2: Hiển Thị Danh Sách Sinh Viên Với Custom StudentAdapter</h3>
+          </div>
+
+          <div class="concept-box">
+            <h4>1. Giao diện dòng danh sách sinh viên: item_student.xml</h4>
+            <div class="figure-card">
+              <img src="images/hw1_student_list.png" alt="Màn hình danh sách sinh viên" class="figure-img" style="max-height: 440px;">
+              <div class="figure-caption">Hình 6.2: Trích xuất Slide W4-Homework01.key.pdf (Trang 25) - Danh sách sinh viên hoàn chỉnh</div>
+            </div>
+          </div>
+
+          <div class="concept-box">
+            <h4>2. Mã nguồn lớp StudentAdapter áp dụng ViewHolder Pattern</h4>
+            <div class="code-wrapper">
+              <button class="copy-code-btn" title="Copy code">Copy</button>
+              <pre><code class="language-kotlin">class StudentAdapter(
+    private val context: Activity,
+    private val students: List&lt;Student&gt;
+) : ArrayAdapter&lt;Student&gt;(context, R.layout.item_student, students) {
+
+    private class ViewHolder(view: View) {
+        val ivGender: ImageView = view.findViewById(R.id.ivGenderIcon)
+        val tvName: TextView = view.findViewById(R.id.tvStudentName)
+        val tvClass: TextView = view.findViewById(R.id.tvStudentClass)
+        val tvDob: TextView = view.findViewById(R.id.tvStudentDob)
+    }
+
+    override fun getView(position: Int, convertView: View?, parent: ViewGroup): View {
+        val holder: ViewHolder
+        val rowView: View
+
+        if (convertView == null) {
+            rowView = context.layoutInflater.inflate(R.layout.item_student, parent, false)
+            holder = ViewHolder(rowView)
+            rowView.tag = holder
+        } else {
+            rowView = convertView
+            holder = rowView.tag as ViewHolder
+        }
+
+        val s = students[position]
+        holder.tvName.text = s.fullName
+        holder.tvClass.text = "Lớp: ${s.className}"
+        holder.tvDob.text = "Ngày sinh: ${s.birthday}"
+
+        // Đổi icon đại diện theo giới tính
+        if (s.gender.equals("Nam", ignoreCase = true)) {
+            holder.ivGender.setImageResource(R.drawable.ic_male)
+        } else {
+            holder.ivGender.setImageResource(R.drawable.ic_female)
+        }
+
+        return rowView
+    }
+}</code></pre>
+            </div>
+          </div>
+
+          <div class="task-item">
+            <input type="checkbox" id="task-6-5" class="task-checkbox" data-task-id="w4a-ch6-task-5">
+            <label for="task-6-5">Tôi đã nắm rõ cấu trúc StudentAdapter hiển thị icon theo giới tính và thông tin sinh viên.</label>
+          </div>
+        </article>
+
+        <!-- Lesson 6.6 -->
+        <article id="lesson-6-6" class="lesson-card">
+          <div class="lesson-header">
+            <span class="lesson-badge">BÀI 6.6</span>
+            <h3 class="lesson-title">Màn Hình 3: Quy Trình Nghiệp Vụ Sửa (Edit) &amp; Xóa (Delete) Sinh Viên</h3>
+          </div>
+
+          <div class="concept-box">
+            <h4>1. Luồng xử lý Chỉnh Sửa &amp; Xóa theo slide bài giảng</h4>
+            <div class="figure-card">
+              <img src="images/hw1_student_edit_delete.png" alt="Màn hình chỉnh sửa và xóa sinh viên" class="figure-img" style="max-height: 440px;">
+              <div class="figure-caption">Hình 6.3: Trích xuất Slide W4-Homework01.key.pdf (Trang 26) - Hộp thoại/Màn hình Sửa &amp; Xóa</div>
+            </div>
+            <div class="mermaid">
+flowchart TD
+  A["Người dùng chạm vào một sinh viên trên ListView"] --> B["Mở hộp thoại hoặc EditStudentActivity\nTruyền đối tượng sinh viên qua Intent.putExtra()"]
+  B --> C{"Người dùng chọn hành động nào?"}
+  C -- "Bấm NÚT SỬA" --> D["Cập nhật thuộc tính của đối tượng trong RAM"]
+  D --> E["Gọi fileManager.saveAllStudents(students)\nGhi đè tệp students.txt"]
+  E --> F["adapter.notifyDataSetChanged()\nToast: 'Cập nhật thành công!'"]
+  C -- "Bấm NÚT XÓA" --> G["Hiển thị AlertDialog xác nhận xóa?"]
+  G -- "Xác nhận Đồng ý" --> H["students.removeAt(position) khỏi RAM"]
+  H --> E
+  style A fill:#e0e7ff,stroke:#6366f1,stroke-width:2px
+  style D fill:#fef3c7,stroke:#f59e0b,stroke-width:2px
+  style H fill:#fee2e2,stroke:#ef4444,stroke-width:2px
+  style F fill:#dcfce7,stroke:#22c55e,stroke-width:2px
+            </div>
+          </div>
+
+          <div class="task-item">
+            <input type="checkbox" id="task-6-6" class="task-checkbox" data-task-id="w4a-ch6-task-6">
+            <label for="task-6-6">Tôi đã hiểu quy trình Sửa/Xóa: Cập nhật RAM ➔ Ghi đè tệp đĩa ➔ Gọi notifyDataSetChanged().</label>
+          </div>
+        </article>
+
+        <!-- Interactive Simulator 3: Student Management Database Sandbox -->
+        <div id="student-sandbox" class="simulator-card">
+          <div class="simulator-header">
+            <span class="badge-sim">CÔNG CỤ MÔ PHỎNG 03</span>
+            <h3 class="simulator-title">Sandbox Trực Quan: Cơ Sở Dữ Liệu Tệp Tin Quản Lý Sinh Viên</h3>
+          </div>
+          <p class="simulator-desc">
+            Thực hành thêm mới sinh viên, sửa tên hoặc xóa sinh viên trong bảng danh sách. Quan sát trực tiếp <strong>tệp tin văn bản thuần <code>students.txt</code></strong> được lưu trữ và cập nhật trên đĩa theo định dạng Pipe <code>ID|Name|DOB|Class|Gender</code> theo thời gian thực!
+          </p>
+
+          <div class="simulator-body">
+            <!-- Form Input Panel -->
+            <div class="sim-controls">
+              <h5 class="sim-panel-title">Biểu Mẫu Nhập Liệu Sinh Viên:</h5>
+
+              <div class="sim-group">
+                <label class="sim-label">Họ và Tên:</label>
+                <input type="text" id="stdNameInput" class="sim-input" placeholder="ví dụ: Nguyễn Hoàng Long" value="Hoàng Minh Đức">
+              </div>
+
+              <div class="sim-group">
+                <label class="sim-label">Ngày Sinh (dd/MM/yyyy):</label>
+                <input type="text" id="stdDobInput" class="sim-input" placeholder="ví dụ: 10/10/2003" value="12/04/2003">
+              </div>
+
+              <div class="sim-group">
+                <label class="sim-label">Lớp Học:</label>
+                <input type="text" id="stdClassInput" class="sim-input" placeholder="ví dụ: 21KTPM1" value="21KTPM1">
+              </div>
+
+              <div class="sim-group">
+                <label class="sim-label">Giới Tính:</label>
+                <select id="stdGenderSelect" class="sim-select">
+                  <option value="Nam">Nam</option>
+                  <option value="Nữ">Nữ</option>
+                  <option value="Khác">Khác</option>
+                </select>
+              </div>
+
+              <div class="sim-btn-row">
+                <button id="stdBtnAdd" class="btn btn-primary">➕ Thêm Sinh Viên</button>
+                <button id="stdBtnClear" class="btn btn-danger">🗑️ Xóa Sạch File</button>
+              </div>
+            </div>
+
+            <!-- Table & File Output Panel -->
+            <div class="sim-canvas-panel">
+              <h5 class="sim-panel-title">Danh Sách Sinh Viên (Giao Diện UI):</h5>
+              <div style="max-height: 220px; overflow-y: auto; margin-bottom: 1rem;">
+                <table class="sim-student-table">
+                  <thead>
+                    <tr>
+                      <th>MSSV</th>
+                      <th>Họ Tên</th>
+                      <th>Ngày Sinh</th>
+                      <th>Lớp</th>
+                      <th>Giới Tính</th>
+                      <th>Hành Động</th>
+                    </tr>
+                  </thead>
+                  <tbody id="stdTableBody"></tbody>
+                </table>
+              </div>
+
+              <span class="output-label">TỆP TIN VĂN BẢN VẬT LÝ (/data/data/.../files/students.txt):</span>
+              <pre style="max-height: 140px; font-size: 0.8rem;"><code id="stdFileDisplay" class="language-text">// Đang tải tệp tin...</code></pre>
+            </div>
+          </div>
+
+          <!-- Execution Log Console -->
+          <div class="sim-output-box">
+            <span class="output-label">NHẬT KÝ THAO TÁC FILE IO (EXECUTION LOG):</span>
+            <div id="stdLogDisplay" style="font-family: var(--font-mono); font-size: 0.8rem; max-height: 80px; overflow-y: auto;"></div>
+          </div>
+        </div>
+
+        <!-- Lab 06 -->
+        <div id="lab-06" class="lab-card">
+          <div class="lab-header">
+            <span class="lab-badge">LAB THỰC HÀNH 06</span>
+            <h3 class="lab-title">Hoàn Thiện Ứng Dụng Quản Lý Sinh Viên Homework 01 Chuẩn 10 Điểm</h3>
+          </div>
+
+          <div class="lab-section">
+            <h4>Mục tiêu bài lab:</h4>
+            <p>Lắp ghép toàn bộ 3 tầng: InputActivity, ListActivity, Custom StudentAdapter và StudentFileManager thành một ứng dụng Android hoàn chỉnh đáp ứng 100% tiêu chí chấm điểm của W4-Homework 01.</p>
+          </div>
+
+          <button class="solution-toggle-btn">
+            <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+            Xem Toàn Bộ Mã Nguồn Mẫu Homework 01
+          </button>
+          
+          <div class="solution-body">
+            <h5>Mã nguồn tệp StudentListActivity.kt:</h5>
+            <div class="code-wrapper">
+              <button class="copy-code-btn" title="Copy code">Copy</button>
+              <pre><code class="language-kotlin">class StudentListActivity : AppCompatActivity() {
+    private lateinit var lvStudents: ListView
+    private lateinit var fileManager: StudentFileManager
+    private lateinit var adapter: StudentAdapter
+    private var studentList = arrayListOf&lt;Student&gt;()
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setContentView(R.layout.activity_student_list)
+
+        lvStudents = findViewById(R.id.lvStudents)
+        fileManager = StudentFileManager(this)
+
+        // 1. Tải dữ liệu từ tệp tin students.txt
+        studentList = fileManager.loadAllStudents()
+
+        // 2. Gắn Adapter tối ưu ViewHolder
+        adapter = StudentAdapter(this, studentList)
+        lvStudents.adapter = adapter
+
+        // 3. Chạm vào một sinh viên: Mở hộp thoại Sửa hoặc Xóa
+        lvStudents.setOnItemClickListener { _, _, position, _ ->
+            val selectedStudent = studentList[position]
+            showActionDialog(selectedStudent, position)
+        }
+    }
+
+    private fun showActionDialog(student: Student, position: Int) {
+        val options = arrayOf("Chỉnh sửa thông tin", "Xóa sinh viên này")
+        AlertDialog.Builder(this)
+            .setTitle("${student.fullName} (${student.id})")
+            .setItems(options) { _, which ->
+                when (which) {
+                    0 -> openEditActivity(student, position)
+                    1 -> confirmDelete(position)
+                }
+            }
+            .show()
+    }
+
+    private fun confirmDelete(position: Int) {
+        AlertDialog.Builder(this)
+            .setTitle("Xác nhận xóa")
+            .setMessage("Bạn có chắc chắn muốn xóa sinh viên ${studentList[position].fullName}?")
+            .setPositiveButton("Xóa") { _, _ ->
+                studentList.removeAt(position)
+                fileManager.saveAllStudents(studentList) // Ghi lại file
+                adapter.notifyDataSetChanged()          // Cập nhật UI
+                Toast.makeText(this, "Đã xóa sinh viên thành công!", Toast.LENGTH_SHORT).show()
+            }
+            .setNegativeButton("Hủy", null)
+            .show()
+    }
+
+    private fun openEditActivity(student: Student, position: Int) {
+        // Mở màn hình sửa và chờ nhận kết quả trả về
+        val intent = Intent(this, EditStudentActivity::class.java).apply {
+            putExtra("STUDENT_DATA", student)
+            putExtra("STUDENT_POS", position)
+        }
+        startActivity(intent)
+    }
+}</code></pre>
+            </div>
+          </div>
+        </div>
+
+        <!-- Quiz 06 -->
+        <div id="quiz-06" class="quiz-card" data-correct="2" data-explanation="Sau khi thay đổi danh sách sinh viên trong RAM (thêm/sửa/xóa), ta bắt buộc phải gọi adapter.notifyDataSetChanged() để báo cho AdapterView biết dữ liệu đã thay đổi và vẽ lại giao diện tương ứng.">
+          <div class="quiz-header">
+            <span class="badge-quiz">KIỂM TRA NHANH 06</span>
+            <h4 class="quiz-question">Sau khi xóa một phần tử sinh viên khỏi danh sách trong bộ nhớ (studentList.removeAt(position)), phương thức nào của Adapter bắt buộc phải được gọi để ListView tự động vẽ lại giao diện mới nhất?</h4>
+          </div>
+          <div class="quiz-options">
+            <div class="quiz-option"><span class="opt-letter">A</span> adapter.reload()</div>
+            <div class="quiz-option"><span class="opt-letter">B</span> adapter.refreshUI()</div>
+            <div class="quiz-option"><span class="opt-letter">C</span> adapter.notifyDataSetChanged()</div>
+            <div class="quiz-option"><span class="opt-letter">D</span> adapter.updateListView()</div>
+          </div>
+          <button class="quiz-submit-btn">Kiểm Tra Câu Trả Lời</button>
+          <div class="quiz-feedback" style="display: none;"></div>
+        </div>
+
+      </section>

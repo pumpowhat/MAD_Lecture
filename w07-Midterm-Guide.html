@@ -1,0 +1,2154 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hướng dẫn Wallpaper App</title>
+<meta name="description" content="Hướng dẫn chi tiết bài giữa kỳ W07 – Wallpaper App (Jetpack Compose + Pixabay API)">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f7f8fa; --surface:#ffffff; --surface-2:#f1f3f7; --border:#e2e6ee;
+  --text:#1b2230; --muted:#5d6779; --accent:#0f766e; --accent-soft:#e3f4f1;
+  --accent-2:#4f46e5; --warn:#b45309; --warn-soft:#fff5e6; --danger:#b91c1c; --danger-soft:#fdecec;
+  --ok:#15803d; --ok-soft:#e8f6ec; --code-bg:#0f1720; --code-text:#dbe4ee;
+  --tk-kw:#c792ea; --tk-str:#addb67; --tk-com:#6c7f93; --tk-num:#f78c6c; --tk-title:#82aaff; --tk-type:#ffcb6b; --tk-attr:#7fdbca; --tk-meta:#f07178;
+  --line:#8a94a6; --shadow:0 1px 2px rgba(16,24,40,.05),0 4px 16px rgba(16,24,40,.06);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0e1116; --surface:#161b22; --surface-2:#1d242e; --border:#2a3240;
+    --text:#e6eaf0; --muted:#9aa5b5; --accent:#2dd4bf; --accent-soft:#12302c;
+    --accent-2:#a5b4fc; --warn:#fbbf24; --warn-soft:#2e2412; --danger:#f87171; --danger-soft:#331b1b;
+    --ok:#4ade80; --ok-soft:#14291b; --code-bg:#0a0d12; --line:#6b7587; --shadow:none;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0e1116; --surface:#161b22; --surface-2:#1d242e; --border:#2a3240;
+  --text:#e6eaf0; --muted:#9aa5b5; --accent:#2dd4bf; --accent-soft:#12302c;
+  --accent-2:#a5b4fc; --warn:#fbbf24; --warn-soft:#2e2412; --danger:#f87171; --danger-soft:#331b1b;
+  --ok:#4ade80; --ok-soft:#14291b; --code-bg:#0a0d12; --line:#6b7587; --shadow:none;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.7 "Be Vietnam Pro",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:var(--accent)}
+code{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:.86em;background:var(--surface-2);border:1px solid var(--border);padding:.08em .38em;border-radius:5px}
+h1,h2,h3,h4{line-height:1.3;letter-spacing:-.01em}
+h2{font-size:1.65rem;margin:0 0 .4rem}
+h3{font-size:1.2rem;margin:2rem 0 .6rem}
+h4{font-size:1rem;margin:1.4rem 0 .4rem}
+p{margin:.6rem 0}
+ul,ol{padding-left:1.3rem}
+li{margin:.25rem 0}
+
+/* Topbar */
+.topbar{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:12px;height:56px;padding:0 16px;background:color-mix(in srgb,var(--surface) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--border)}
+.topbar .brand{font-weight:800;font-size:15px;display:flex;align-items:center;gap:10px;color:var(--text);text-decoration:none}
+.brand .tag{background:var(--accent);color:var(--surface);font-size:11px;padding:3px 8px;border-radius:999px;letter-spacing:.04em}
+.topbar .spacer{flex:1}
+.progress{position:absolute;left:0;bottom:-1px;height:2px;background:var(--accent);width:0}
+.icon-btn{border:1px solid var(--border);background:var(--surface);color:var(--text);height:34px;min-width:34px;border-radius:8px;cursor:pointer;font:inherit;font-size:13px;padding:0 10px}
+.menu-btn{display:none}
+
+/* Layout */
+.layout{display:grid;grid-template-columns:270px minmax(0,1fr);max-width:1240px;margin:0 auto}
+nav.toc{position:sticky;top:56px;height:calc(100vh - 56px);overflow:auto;padding:24px 12px 40px 20px;border-right:1px solid var(--border);font-size:14px}
+.toc .grp{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:700;margin:18px 8px 6px}
+.toc a{display:block;padding:5px 10px;border-radius:7px;color:var(--muted);text-decoration:none;line-height:1.45}
+.toc a:hover{background:var(--surface-2);color:var(--text)}
+.toc a.active{background:var(--accent-soft);color:var(--accent);font-weight:600}
+.toc a.sub{padding-left:22px;font-size:13px}
+main{padding:32px 40px 120px;min-width:0}
+section{max-width:860px;margin:0 auto 64px}
+.eyebrow{font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--accent)}
+.lead{font-size:1.06rem;color:var(--muted)}
+
+/* Hero */
+.hero{max-width:860px;margin:0 auto 48px}
+.hero h1{font-size:2.3rem;margin:.3rem 0 .6rem;font-weight:800}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+.chip{font-size:12.5px;padding:4px 10px;border-radius:999px;background:var(--surface);border:1px solid var(--border);color:var(--muted)}
+.chip b{color:var(--text)}
+
+/* Cards / boxes */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:18px 20px;box-shadow:var(--shadow)}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.callout{border-left:4px solid var(--accent);background:var(--accent-soft);padding:12px 16px;border-radius:0 10px 10px 0;margin:16px 0}
+.callout.warn{border-color:var(--warn);background:var(--warn-soft)}
+.callout.danger{border-color:var(--danger);background:var(--danger-soft)}
+.callout.ok{border-color:var(--ok);background:var(--ok-soft)}
+.callout b.t{display:block;margin-bottom:2px}
+.callout p{margin:.3rem 0}
+
+/* Tables */
+.table-wrap{overflow-x:auto;margin:14px 0;border:1px solid var(--border);border-radius:12px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-size:14.5px}
+th,td{text-align:left;padding:10px 14px;border-bottom:1px solid var(--border);vertical-align:top}
+th{background:var(--surface-2);font-weight:700;font-size:13px}
+tr:last-child td{border-bottom:none}
+td.pts{font-weight:700;color:var(--accent);white-space:nowrap}
+
+/* Prereq cards */
+.pre-card{margin:18px 0}
+.pre-card h3{margin:0 0 4px;display:flex;align-items:center;gap:10px}
+.pre-card .num{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:8px;background:var(--accent-soft);color:var(--accent);font-size:13px;font-weight:800;flex:none}
+.pre-card .use{font-size:13px;color:var(--muted);margin-top:8px}
+.pre-card .use b{color:var(--text)}
+
+/* Steps */
+.step{position:relative;margin:28px 0 0;padding-left:52px}
+.step::before{content:"";position:absolute;left:17px;top:44px;bottom:-28px;width:2px;background:var(--border)}
+.step:last-child::before{display:none}
+.step .badge{position:absolute;left:0;top:0;width:36px;height:36px;border-radius:50%;background:var(--accent);color:var(--surface);display:grid;place-items:center;font-weight:800;font-size:14px}
+.step h3{margin:4px 0 6px}
+.goal{font-size:14px;color:var(--muted);margin:0 0 8px}
+.goal b{color:var(--text)}
+.explain{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:12px 16px;margin:12px 0}
+.explain>b{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--accent-2)}
+.explain ul{margin:.4rem 0}
+.verify{font-size:14px;background:var(--ok-soft);border-radius:10px;padding:10px 14px;margin:12px 0}
+.verify::before{content:"✔ Kiểm tra: ";font-weight:700;color:var(--ok)}
+
+/* Code */
+figure.code{margin:14px 0;border-radius:12px;overflow:hidden;border:1px solid var(--border);background:var(--code-bg)}
+figure.code figcaption{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 12px;background:color-mix(in srgb,var(--code-bg) 80%,#ffffff 6%);border-bottom:1px solid rgba(255,255,255,.07);font:12.5px "JetBrains Mono",monospace;color:#9fb0c3}
+figure.code button{background:transparent;border:1px solid rgba(255,255,255,.18);color:#c6d2df;border-radius:6px;font:12px "Be Vietnam Pro",sans-serif;padding:2px 9px;cursor:pointer}
+figure.code button:hover{background:rgba(255,255,255,.08)}
+figure.code pre{margin:0;padding:14px 16px;overflow-x:auto;max-height:640px}
+figure.code code{background:none;border:none;padding:0;color:var(--code-text);font-size:13px;line-height:1.6;white-space:pre}
+.hljs-keyword,.hljs-selector-tag{color:var(--tk-kw)}
+.hljs-string,.hljs-regexp{color:var(--tk-str)}
+.hljs-comment,.hljs-quote{color:var(--tk-com);font-style:italic}
+.hljs-number,.hljs-literal{color:var(--tk-num)}
+.hljs-title,.hljs-title.function_,.hljs-function .hljs-title{color:var(--tk-title)}
+.hljs-type,.hljs-built_in,.hljs-title.class_{color:var(--tk-type)}
+.hljs-attr,.hljs-attribute,.hljs-name,.hljs-tag{color:var(--tk-attr)}
+.hljs-meta,.hljs-symbol{color:var(--tk-meta)}
+.hljs-params,.hljs-variable{color:var(--code-text)}
+
+/* Phones mockup */
+.phones{display:flex;gap:28px;justify-content:center;flex-wrap:wrap;margin:22px 0}
+.phone{width:200px;height:400px;border-radius:30px;border:8px solid #1b1f27;background:#fafafa;position:relative;overflow:hidden;box-shadow:var(--shadow)}
+.phone .cap{position:absolute;bottom:-30px;left:0;right:0;text-align:center;font-size:13px;color:var(--muted)}
+.phone-wrap{position:relative;padding-bottom:30px}
+.ph-search{margin:22px 10px 8px;height:26px;border-radius:13px;background:#e9ecf1;font-size:10px;color:#7a8494;display:flex;align-items:center;padding-left:10px}
+.ph-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:0 8px}
+.ph-col{display:flex;flex-direction:column;gap:6px}
+.ph-img{border-radius:8px;position:relative}
+.ph-img span{position:absolute;left:5px;bottom:3px;font-size:8px;color:#fff;font-weight:600}
+.ph-detail{background:#000;height:100%;position:relative}
+.ph-detail .img{position:absolute;left:0;right:0;top:130px;height:120px;background:linear-gradient(135deg,#8d6e63,#d7ccc8 45%,#6d4c41)}
+.ph-btn{position:absolute;width:22px;height:22px;border-radius:50%;background:#fff;display:grid;place-items:center;font-size:10px;color:#000}
+.ph-btn.back{background:#111;color:#fff;border:1px solid #555;left:10px;top:24px}
+.ph-pull{position:absolute;top:44px;left:50%;transform:translateX(-50%);width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.25);display:grid;place-items:center;font-size:11px;color:#0f766e}
+
+/* Diagram */
+.diagram{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:12px;margin:16px 0;overflow-x:auto}
+.diagram svg{display:block;width:100%;min-width:640px;height:auto}
+.d-box{fill:var(--surface-2);stroke:var(--border);stroke-width:1.5}
+.d-box.ui{fill:var(--accent-soft);stroke:var(--accent)}
+.d-box.vm{stroke:var(--accent-2)}
+.d-box.ext{stroke-dasharray:5 4}
+.d-t{fill:var(--text);font:600 13px "Be Vietnam Pro",sans-serif}
+.d-s{fill:var(--muted);font:11px "JetBrains Mono",monospace}
+.d-l{fill:var(--muted);font:700 10.5px "Be Vietnam Pro",sans-serif;letter-spacing:.08em}
+.d-a{stroke:var(--line);stroke-width:1.5;fill:none}
+.d-head{fill:var(--line)}
+
+/* Flow list */
+.flow{counter-reset:f;list-style:none;padding:0;margin:14px 0}
+.flow li{counter-increment:f;position:relative;padding:8px 12px 8px 46px;background:var(--surface);border:1px solid var(--border);border-radius:10px;margin:8px 0;font-size:14.5px}
+.flow li::before{content:counter(f);position:absolute;left:12px;top:8px;width:24px;height:24px;border-radius:50%;background:var(--accent-2);color:var(--surface);font-size:12px;font-weight:700;display:grid;place-items:center}
+
+/* Tree */
+.tree{font:13px/1.7 "JetBrains Mono",monospace;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:14px 18px;overflow-x:auto;white-space:pre;margin:14px 0}
+.tree .c{color:var(--muted)}
+
+/* Checklist */
+.check{list-style:none;padding:0}
+.check li{display:flex;gap:12px;align-items:flex-start;padding:10px 14px;background:var(--surface);border:1px solid var(--border);border-radius:10px;margin:8px 0}
+.check input{width:18px;height:18px;margin-top:4px;accent-color:var(--accent);flex:none}
+.check li.done label{color:var(--muted);text-decoration:line-through}
+.check .p{margin-left:auto;font-weight:700;color:var(--accent);white-space:nowrap;font-size:14px}
+.score-bar{display:flex;align-items:center;gap:12px;margin:10px 0 4px;font-weight:700}
+.score-track{flex:1;height:10px;background:var(--surface-2);border-radius:999px;overflow:hidden;border:1px solid var(--border)}
+.score-fill{height:100%;width:0;background:var(--accent);transition:width .3s}
+
+details{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:10px 14px;margin:10px 0}
+details summary{cursor:pointer;font-weight:600}
+.kbd{font:12px "JetBrains Mono",monospace;padding:1px 6px;border:1px solid var(--border);border-bottom-width:2px;border-radius:5px;background:var(--surface)}
+.timeline{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:14px 0}
+.timeline .card{padding:12px 14px;font-size:14px}
+.timeline .card b{display:block;color:var(--accent)}
+
+@media (max-width: 980px){
+  .layout{grid-template-columns:1fr}
+  nav.toc{position:fixed;left:0;top:56px;width:280px;z-index:25;background:var(--surface);transform:translateX(-100%);transition:transform .2s;box-shadow:var(--shadow)}
+  nav.toc.open{transform:none}
+  .menu-btn{display:inline-block}
+  main{padding:24px 16px 100px}
+  .grid3,.timeline{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width: 600px){
+  .grid2,.grid3,.timeline{grid-template-columns:1fr}
+  .hero h1{font-size:1.75rem}
+  h2{font-size:1.4rem}
+  .step{padding-left:0}
+  .step .badge{position:static;margin-bottom:6px}
+  .step::before{display:none}
+}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <button class="icon-btn menu-btn" id="menuBtn" aria-label="Mở mục lục">☰</button>
+  <a class="brand" href="#top"><span class="tag">MAD · W07</span> Wallpaper App – Hướng dẫn giữa kỳ</a>
+  <span class="spacer"></span>
+  <button class="icon-btn" id="themeBtn" title="Đổi giao diện sáng/tối">◐ Giao diện</button>
+  <div class="progress" id="progress"></div>
+</header>
+
+<div class="layout">
+<nav class="toc" id="toc">
+  <div class="grp">Bắt đầu</div>
+  <a href="#overview">Tổng quan đề bài</a>
+  <a href="#scoring">Bảng điểm và cách đáp ứng</a>
+  <div class="grp">Phần 1 · Kiến thức nền</div>
+  <a href="#k-kotlin">1. Kotlin và Coroutines (Threads)</a>
+  <a href="#k-compose">2. Compose: State và Recomposition</a>
+  <a href="#k-lazy">3. Lazy list và Staggered Grid</a>
+  <a href="#k-rest">4. REST API, JSON và Pixabay</a>
+  <a href="#k-retrofit">5. Retrofit + Gson</a>
+  <a href="#k-coil">6. Coil – tải ảnh</a>
+  <a href="#k-mvvm">7. MVVM: ViewModel + StateFlow</a>
+  <a href="#k-nav">8. Navigation Compose</a>
+  <a href="#k-system">9. API hệ thống Android</a>
+  <a href="#k-bitmap">10. Bitmap và ColorMatrix</a>
+  <div class="grp">Phần 2 · Làm bài</div>
+  <a href="#arch">Kiến trúc và cấu trúc thư mục</a>
+  <a href="#s0" class="sub">B0. Lấy API key Pixabay</a>
+  <a href="#s1" class="sub">B1. Tạo project và Gradle</a>
+  <a href="#s2" class="sub">B2. Manifest và FileProvider</a>
+  <a href="#s3" class="sub">B3. Model dữ liệu</a>
+  <a href="#s4" class="sub">B4. Retrofit service</a>
+  <a href="#s5" class="sub">B5. ViewModel</a>
+  <a href="#s6" class="sub">B6. Màn hình 1 – Danh sách</a>
+  <a href="#s7" class="sub">B7. Navigation</a>
+  <a href="#s8" class="sub">B8. Màn hình 2 – Chi tiết</a>
+  <a href="#s9" class="sub">B9. ImageUtils: Lưu và Chia sẻ</a>
+  <a href="#s10" class="sub">B10. Nâng cao 1 – Đặt hình nền</a>
+  <a href="#s11" class="sub">B11. Nâng cao 2 – Chỉnh sửa ảnh</a>
+  <a href="#s12" class="sub">B12. Làm đẹp UI</a>
+  <div class="grp">Hoàn thiện</div>
+  <a href="#errors">Lỗi thường gặp</a>
+  <a href="#checklist">Checklist nộp bài</a>
+</nav>
+
+<main id="top">
+
+<!-- ================= HERO ================= -->
+<div class="hero">
+  <div class="eyebrow">Mobile Application Development · FIT-HCMUS</div>
+  <h1>Wallpaper App với Jetpack Compose và Pixabay API</h1>
+  <p class="lead">Hướng dẫn từng bước cho bài giữa kỳ W07. Phần 1 tổng hợp kiến thức cần nắm trước khi làm, Phần 2 đi qua từng bước code, kèm giải thích <em>vì sao</em> làm như vậy, để bạn tự làm và trả lời được khi thầy hỏi lúc chấm.</p>
+  <div class="chips">
+    <span class="chip">Ngôn ngữ: <b>Kotlin</b></span>
+    <span class="chip">UI: <b>Jetpack Compose (Material 3)</b></span>
+    <span class="chip">API: <b>Pixabay</b></span>
+    <span class="chip">Mạng: <b>Retrofit + Gson</b></span>
+    <span class="chip">Ảnh: <b>Coil</b></span>
+    <span class="chip">Nâng cao: <b>Đặt hình nền · Chỉnh sửa ảnh</b></span>
+  </div>
+</div>
+
+<!-- ================= OVERVIEW ================= -->
+<section id="overview">
+  <div class="eyebrow">Bắt đầu</div>
+  <h2>Tổng quan đề bài</h2>
+  <p>Đề yêu cầu một ứng dụng hình nền đơn giản, lấy ảnh chất lượng cao từ <b>Pixabay</b> (hoặc Unsplash). Ứng dụng có <b>2 màn hình</b>:</p>
+  <div class="grid2">
+    <div class="card">
+      <h4 style="margin-top:0">Màn hình 1 – Danh sách ảnh (7đ)</h4>
+      <ul>
+        <li>Danh sách dạng lưới, mỗi ô là một ảnh tải từ API.</li>
+        <li><b>Kéo danh sách xuống</b> → tải thêm ảnh vào <b>chính danh sách đó</b>.</li>
+        <li>Ảnh mới luôn nằm <b>trên đầu</b> danh sách (pull-to-refresh).</li>
+        <li>Mỗi ô có <b>chiều cao ngẫu nhiên</b>.</li>
+        <li>Có ô <b>tìm kiếm</b> ảnh.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h4 style="margin-top:0">Màn hình 2 – Chi tiết ảnh (2đ)</h4>
+      <ul>
+        <li>Hiển thị ảnh lớn kèm 4 nút:</li>
+        <li>① <b>Back</b> – quay lại</li>
+        <li>② <b>Save</b> – lưu ảnh vào thư viện Ảnh</li>
+        <li>③ <b>Share</b> – chia sẻ ảnh sang app khác</li>
+        <li>④ <b>Full screen</b> – bật/tắt toàn màn hình</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="phones" aria-label="Phác thảo giao diện hai màn hình">
+    <div class="phone-wrap">
+      <div class="phone">
+        <div class="ph-search">🔍 Tìm ảnh…</div>
+        <div class="ph-pull">↻</div>
+        <div class="ph-grid">
+          <div class="ph-col">
+            <div class="ph-img" style="height:110px;background:linear-gradient(135deg,#e91e63,#3f51b5 60%,#26c6da)"><span>Ruvim</span></div>
+            <div class="ph-img" style="height:70px;background:linear-gradient(135deg,#43a047,#c0ca33)"><span>Anna</span></div>
+            <div class="ph-img" style="height:130px;background:linear-gradient(135deg,#ff7043,#ffca28)"><span>Josch</span></div>
+          </div>
+          <div class="ph-col">
+            <div class="ph-img" style="height:80px;background:linear-gradient(135deg,#607d8b,#cfd8dc)"><span>Lee</span></div>
+            <div class="ph-img" style="height:140px;background:linear-gradient(135deg,#5e35b1,#ec407a)"><span>Mai</span></div>
+            <div class="ph-img" style="height:90px;background:linear-gradient(135deg,#00897b,#80cbc4)"><span>Tom</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="cap">Màn 1: lưới cao ngẫu nhiên + kéo để tải</div>
+    </div>
+    <div class="phone-wrap">
+      <div class="phone">
+        <div class="ph-detail">
+          <div class="ph-btn back">‹</div>
+          <div class="ph-btn" style="right:10px;top:24px">⤢</div>
+          <div class="ph-btn" style="right:10px;top:52px">⭳</div>
+          <div class="ph-btn" style="right:10px;top:80px">➦</div>
+          <div class="ph-btn" style="right:10px;top:108px;background:#c8f0ea">▣</div>
+          <div class="ph-btn" style="right:10px;top:136px;background:#c8f0ea">✎</div>
+          <div class="img"></div>
+        </div>
+      </div>
+      <div class="cap">Màn 2: ảnh + 4 nút (+2 nút nâng cao)</div>
+    </div>
+  </div>
+
+  <div class="callout warn">
+    <b class="t">Điểm dễ hiểu sai nhất của đề</b>
+    <p>Danh sách thông thường tải thêm khi cuộn <em>xuống cuối</em>. Đề này thì ngược lại: <b>kéo từ trên xuống</b> (pull-to-refresh) để tải <b>trang tiếp theo</b>, rồi <b>chèn ảnh mới lên đầu</b> danh sách, còn ảnh cũ vẫn giữ nguyên bên dưới. Không được xoá danh sách cũ rồi thay bằng danh sách mới.</p>
+  </div>
+</section>
+
+<!-- ================= SCORING ================= -->
+<section id="scoring">
+  <h2>Bảng điểm và cách đáp ứng</h2>
+  <p>Tổng điểm theo đề là 7 + 2 + 1.5 = <b>10.5</b>. Bảng dưới ghép từng tiêu chí với kỹ thuật dùng để làm và bước hướng dẫn tương ứng.</p>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Tiêu chí</th><th>Điểm</th><th>Cách làm trong Compose</th><th>Bước</th></tr></thead>
+    <tbody>
+      <tr><td>Danh sách hiển thị ảnh từ API</td><td class="pts">2</td><td><code>LazyVerticalStaggeredGrid</code> + Retrofit + Coil <code>AsyncImage</code></td><td>B3–B6</td></tr>
+      <tr><td>Kéo xuống để hiện thêm ảnh</td><td class="pts">1</td><td><code>PullToRefreshBox</code> → <code>viewModel.loadMore()</code> tải trang <code>page + 1</code></td><td>B5, B6</td></tr>
+      <tr><td>Ảnh mới luôn ở đầu danh sách</td><td class="pts">1</td><td><code>items = newItems + oldItems</code> rồi cuộn về vị trí 0</td><td>B5, B6</td></tr>
+      <tr><td>Chiều cao ngẫu nhiên</td><td class="pts">1</td><td>Sinh <code>Random.nextInt(160, 340)</code> <b>một lần trong ViewModel</b>, lưu vào <code>WallpaperItem</code></td><td>B3, B5</td></tr>
+      <tr><td>Tìm kiếm</td><td class="pts">2</td><td>Ô <code>OutlinedTextField</code> + tham số <code>q</code> của Pixabay</td><td>B4–B6</td></tr>
+      <tr><td>Màn chi tiết với 4 nút</td><td class="pts">2</td><td>Back: <code>popBackStack</code> · Save: <code>MediaStore</code> · Share: <code>FileProvider</code> + <code>ACTION_SEND</code> · Fullscreen: <code>WindowInsetsController</code></td><td>B7–B9</td></tr>
+      <tr><td>2+ tính năng nâng cao</td><td class="pts" rowspan="3">1.5</td><td>① Đặt hình nền (<code>WallpaperManager</code>) ② Chỉnh sửa ảnh (<code>ColorMatrix</code>, xoay)</td><td>B10, B11</td></tr>
+      <tr><td>UI đẹp</td><td>Material 3, bo góc, gradient tên tác giả, crossfade, trạng thái loading/lỗi</td><td>B12</td></tr>
+      <tr><td>Threads</td><td>Coroutines: <code>viewModelScope</code>, <code>Dispatchers.IO/Default</code>, không chặn Main thread</td><td>K1, B5, B9</td></tr>
+    </tbody>
+  </table></div>
+
+  <h4>Lộ trình gợi ý</h4>
+  <div class="timeline">
+    <div class="card"><b>Buổi 1</b>B0–B4: key, project, model, Retrofit. Log được JSON ra Logcat.</div>
+    <div class="card"><b>Buổi 2</b>B5–B6: ViewModel, lưới ảnh, kéo để tải, tìm kiếm (đủ 7đ).</div>
+    <div class="card"><b>Buổi 3</b>B7–B9: điều hướng, màn chi tiết, 4 nút (đủ 9đ).</div>
+    <div class="card"><b>Buổi 4</b>B10–B12: hình nền, chỉnh sửa ảnh, làm đẹp, kiểm thử.</div>
+  </div>
+</section>
+
+<!-- ================= PART 1: KNOWLEDGE ================= -->
+<section id="knowledge">
+  <div class="eyebrow">Phần 1</div>
+  <h2>Kiến thức cần có trước khi làm bài</h2>
+  <p class="lead">Mỗi mục gồm: khái niệm cốt lõi, đoạn code nhỏ để nhớ cú pháp, và bước nào trong bài sẽ dùng đến. Mục nào đã chắc thì đọc lướt.</p>
+
+  <!-- K1 -->
+  <div class="card pre-card" id="k-kotlin">
+    <h3><span class="num">1</span>Kotlin cơ bản và Coroutines (phần "Threads" của đề)</h3>
+    <p><b>Kotlin cần nắm:</b> <code>data class</code> (tự có <code>copy()</code>, <code>equals()</code>), kiểu nullable <code>String?</code> với <code>?.</code>, <code>?:</code>, lambda <code>{ x -&gt; ... }</code>, <code>object</code> (singleton), <code>enum class</code>, các hàm <code>map</code>, <code>filter</code>, <code>firstOrNull</code>.</p>
+    <p><b>Main thread (UI thread)</b> vẽ giao diện khoảng 60 lần mỗi giây. Nếu bạn gọi mạng hoặc xử lý ảnh nặng trên thread này, app sẽ đơ, và sau khoảng 5 giây sẽ bị <b>ANR</b> (Application Not Responding). Android còn cấm hẳn gọi mạng trên Main thread: làm vậy sẽ gặp <code>NetworkOnMainThreadException</code>.</p>
+    <p><b>Coroutine</b> giải quyết vấn đề này: viết code trông như tuần tự, nhưng chỗ nào phải chờ (gọi mạng, đọc file) thì <em>tạm dừng</em> (suspend) mà không chặn thread.</p>
+    <script type="text/plain" class="src" data-lang="kotlin" data-title="Ví dụ coroutine">
+// suspend = hàm có thể "tạm dừng" để chờ, không chặn thread
+suspend fun loadData(): String = withContext(Dispatchers.IO) {
+    // chạy trên thread pool dành cho I/O (mạng, file, database)
+    URL("https://example.com").readText()
+}
+
+// Trong ViewModel: viewModelScope tự huỷ coroutine khi ViewModel bị huỷ
+viewModelScope.launch {          // mặc định chạy trên Main
+    val text = loadData()        // tạm dừng, Main thread vẫn rảnh để vẽ UI
+    _state.value = text          // quay lại Main, cập nhật UI an toàn
+}
+</script>
+    <div class="table-wrap"><table>
+      <tr><th>Dispatcher</th><th>Dùng cho</th><th>Trong bài</th></tr>
+      <tr><td><code>Dispatchers.Main</code></td><td>Cập nhật UI, hiện Toast, mở Activity</td><td>Mặc định của <code>viewModelScope</code> và <code>rememberCoroutineScope</code></td></tr>
+      <tr><td><code>Dispatchers.IO</code></td><td>Mạng, đọc/ghi file, MediaStore</td><td>Lưu ảnh, ghi file để share, đặt hình nền</td></tr>
+      <tr><td><code>Dispatchers.Default</code></td><td>Tính toán nặng cho CPU</td><td>Áp bộ lọc màu và xoay bitmap</td></tr>
+    </table></div>
+    <div class="use"><b>Dùng ở:</b> B5 (ViewModel gọi API), B9–B11 (xử lý ảnh). Khi demo, chỉ cho thầy thấy chỗ dùng <code>withContext(Dispatchers.IO)</code>: đây là phần "Threads" trong điểm cộng.</div>
+  </div>
+
+  <!-- K2 -->
+  <div class="card pre-card" id="k-compose">
+    <h3><span class="num">2</span>Jetpack Compose: Composable, State, Recomposition</h3>
+    <ul>
+      <li><b>@Composable</b>: một hàm mô tả giao diện. Bạn không "sửa" view mà <em>mô tả UI theo dữ liệu hiện tại</em>.</li>
+      <li><b>State</b>: khi giá trị trong <code>mutableStateOf</code> thay đổi, Compose <b>gọi lại</b> (recompose) những hàm đang đọc giá trị đó.</li>
+      <li><b>remember</b> giữ giá trị qua các lần recompose. <b>rememberSaveable</b> giữ được cả khi xoay màn hình hoặc quay lại từ màn khác.</li>
+      <li><b>Side effect</b>: <code>LaunchedEffect(key)</code> chạy một coroutine khi <code>key</code> thay đổi. <code>DisposableEffect</code> có thêm <code>onDispose</code> để dọn dẹp khi rời màn hình.</li>
+      <li><b>Modifier</b>: chuỗi cấu hình kích thước, padding, nền, click… Thứ tự trong chuỗi có ảnh hưởng đến kết quả.</li>
+    </ul>
+    <script type="text/plain" class="src" data-lang="kotlin" data-title="State cơ bản">
+@Composable
+fun Counter() {
+    var count by remember { mutableStateOf(0) }   // state
+    Button(onClick = { count++ }) {                // đổi state → recompose
+        Text("Đã bấm $count lần")
+    }
+}
+</script>
+    <div class="callout"><b class="t">Lưu ý quan trọng cho tiêu chí "chiều cao ngẫu nhiên"</b>
+    <p>Nếu viết <code>Random.nextInt()</code> thẳng trong hàm Composable, mỗi lần recompose ảnh sẽ đổi chiều cao và lưới bị "nhảy". Dùng <code>remember</code> trong item của lưới cũng không đủ, vì item cuộn ra khỏi màn hình sẽ bị huỷ, khi cuộn lại sẽ random lại. Cách đúng là sinh chiều cao <b>một lần duy nhất</b> khi dữ liệu về, trong ViewModel (xem B5).</p></div>
+    <div class="use"><b>Dùng ở:</b> mọi màn hình (B6, B8, B11).</div>
+  </div>
+
+  <!-- K3 -->
+  <div class="card pre-card" id="k-lazy">
+    <h3><span class="num">3</span>Lazy list và Staggered Grid (tương đương RecyclerView)</h3>
+    <p><code>LazyColumn</code> và <code>LazyVerticalGrid</code> chỉ vẽ các item đang hiện trên màn hình, giống RecyclerView ở tuần 4. Để có lưới mà các ô <b>cao khác nhau</b> như ảnh mẫu, dùng <code>LazyVerticalStaggeredGrid</code> (tương đương <code>StaggeredGridLayoutManager</code>).</p>
+    <script type="text/plain" class="src" data-lang="kotlin" data-title="Staggered grid">
+LazyVerticalStaggeredGrid(
+    columns = StaggeredGridCells.Fixed(2),     // 2 cột; Fixed(1) = 1 cột giống ảnh mẫu trong đề
+    verticalItemSpacing = 8.dp,
+    horizontalArrangement = Arrangement.spacedBy(8.dp)
+) {
+    items(list, key = { it.id }) { item ->     // key giúp Compose nhận diện item
+        Box(Modifier.height(item.height.dp)) { /* ... */ }
+    }
+}
+</script>
+    <ul>
+      <li><b>key</b> bắt buộc phải <b>duy nhất</b>. Hai item trùng key sẽ làm app crash (<code>IllegalArgumentException: Key ... was already used</code>). Khi tải thêm ảnh, Pixabay đôi khi trả lại ảnh đã có, nên phải lọc trùng.</li>
+      <li>Khi chèn item <b>lên trên</b> item đang nhìn thấy, lưới <b>giữ nguyên vị trí cuộn theo key</b>, nên ảnh mới nằm khuất phía trên. Phải chủ động gọi <code>gridState.animateScrollToItem(0)</code> (xem B6).</li>
+    </ul>
+    <div class="use"><b>Dùng ở:</b> B6.</div>
+  </div>
+
+  <!-- K4 -->
+  <div class="card pre-card" id="k-rest">
+    <h3><span class="num">4</span>REST API, JSON và Pixabay API</h3>
+    <p>App gửi <b>HTTP GET</b> tới một URL kèm tham số (query string). Server trả về <b>JSON</b>. Với Pixabay:</p>
+    <div class="table-wrap"><table>
+      <tr><th>Tham số</th><th>Ý nghĩa</th><th>Giá trị dùng trong bài</th></tr>
+      <tr><td><code>key</code></td><td>API key của bạn (bắt buộc)</td><td>Lấy từ <code>BuildConfig</code></td></tr>
+      <tr><td><code>page</code></td><td>Số trang, bắt đầu từ 1</td><td>Tăng dần mỗi lần kéo</td></tr>
+      <tr><td><code>per_page</code></td><td>Số ảnh mỗi trang (3–200, mặc định 20)</td><td>20</td></tr>
+      <tr><td><code>q</code></td><td>Từ khoá tìm kiếm (tối đa 100 ký tự). Bỏ trống = tất cả ảnh</td><td>Nội dung ô tìm kiếm</td></tr>
+      <tr><td><code>image_type</code></td><td><code>all</code>, <code>photo</code>, <code>illustration</code>, <code>vector</code></td><td><code>photo</code> (theo đề)</td></tr>
+      <tr><td><code>safesearch</code></td><td>Lọc ảnh nhạy cảm</td><td><code>true</code></td></tr>
+      <tr><td><code>orientation</code></td><td><code>all</code>, <code>horizontal</code>, <code>vertical</code></td><td>Tuỳ chọn: <code>vertical</code> hợp làm hình nền điện thoại</td></tr>
+    </table></div>
+    <script type="text/plain" class="src" data-lang="json" data-title="Phản hồi mẫu (rút gọn)">
+{
+  "total": 4692,
+  "totalHits": 500,
+  "hits": [
+    {
+      "id": 195893,
+      "tags": "blossom, bloom, flower",
+      "previewURL": "https://cdn.pixabay.com/photo/.../flower-195893_150.jpg",
+      "webformatURL": "https://pixabay.com/get/..._640.jpg",
+      "webformatWidth": 640,
+      "webformatHeight": 360,
+      "largeImageURL": "https://pixabay.com/get/..._1280.jpg",
+      "imageWidth": 4000,
+      "imageHeight": 2250,
+      "likes": 5,
+      "downloads": 6439,
+      "user": "Josch13",
+      "userImageURL": "https://cdn.pixabay.com/user/..._250x250.jpg"
+    }
+  ]
+}
+</script>
+    <ul>
+      <li><code>webformatURL</code> (khoảng 640px): dùng cho <b>lưới</b>, tải nhanh.</li>
+      <li><code>largeImageURL</code> (khoảng 1280px): dùng cho <b>màn chi tiết, lưu, chia sẻ, hình nền</b>.</li>
+      <li><b>Cảnh báo (đã gặp khi chạy thật):</b> hai URL trên trỏ tới <code>pixabay.com/get/...</code>, máy chủ này giới hạn lượt tải rất gắt. Thử 20 ảnh thì 17 ảnh bị <code>HTTP 429</code>, nên ô ảnh hiện xám. <code>previewURL</code> nằm trên CDN (<code>cdn.pixabay.com/..._150.jpg</code>), và CDN có sẵn bản <code>_640</code> và <code>_1280</code> của cùng ảnh. Vì vậy app tự suy ra <code>gridUrl</code> và <code>fullUrl</code> từ <code>previewURL</code> (xem B3).</li>
+      <li><code>totalHits</code>: số ảnh tối đa API cho phép lấy với truy vấn này (<b>tối đa 500</b>). Xin <code>page</code> vượt quá số đó sẽ bị lỗi <code>400</code>.</li>
+      <li>Giới hạn: 100 request mỗi 60 giây. Thầy cũng nên thấy dòng ghi nguồn "Images from Pixabay" trong app.</li>
+    </ul>
+    <div class="use"><b>Dùng ở:</b> B0, B3, B4.</div>
+  </div>
+
+  <!-- K5 -->
+  <div class="card pre-card" id="k-retrofit">
+    <h3><span class="num">5</span>Retrofit + Gson (đã học ở bài RestAPIDemo tuần 7)</h3>
+    <p><b>Retrofit</b> biến một <code>interface</code> Kotlin thành code gọi HTTP. <b>Gson</b> chuyển JSON thành <code>data class</code> theo <b>tên trường</b>: tên property phải trùng tên key trong JSON, hoặc dùng <code>@SerializedName</code>.</p>
+    <script type="text/plain" class="src" data-lang="kotlin" data-title="Mẫu Retrofit">
+interface Api {
+    @GET("api/")                                   // nối vào sau baseUrl
+    suspend fun search(@Query("q") q: String?): Response   // q = null → không gửi tham số
+}
+val api = Retrofit.Builder()
+    .baseUrl("https://pixabay.com/")               // PHẢI kết thúc bằng "/"
+    .addConverterFactory(GsonConverterFactory.create())
+    .build()
+    .create(Api::class.java)
+</script>
+    <p>Khác với demo của thầy (dùng <code>Call</code> + <code>enqueue</code> callback), ở đây ta dùng <b><code>suspend fun</code></b>. Retrofit tự chuyển request sang thread nền, nên gọi được trực tiếp trong <code>viewModelScope.launch</code> mà không cần <code>Dispatchers.IO</code>. Lỗi mạng hoặc HTTP 4xx/5xx được ném ra thành exception, bắt bằng <code>try/catch</code>.</p>
+    <div class="use"><b>Dùng ở:</b> B4, B5.</div>
+  </div>
+
+  <!-- K6 -->
+  <div class="card pre-card" id="k-coil">
+    <h3><span class="num">6</span>Coil – thư viện tải ảnh cho Compose</h3>
+    <p>Coil tải ảnh từ URL trên thread nền, giải mã, thu nhỏ đúng kích thước ô và <b>cache</b> lại (trong RAM và trên đĩa). Nếu tự tải bằng <code>HttpURLConnection</code>, bạn phải tự xử lý tất cả những việc này.</p>
+    <script type="text/plain" class="src" data-lang="kotlin" data-title="AsyncImage">
+AsyncImage(
+    model = ImageRequest.Builder(LocalContext.current)
+        .data(url)
+        .crossfade(true)             // hiệu ứng mờ dần khi ảnh tải xong
+        .build(),
+    contentDescription = null,
+    contentScale = ContentScale.Crop
+)
+</script>
+    <p>Khi cần <b>Bitmap</b> thật để lưu, chia sẻ hoặc đặt hình nền, dùng <code>context.imageLoader.execute(request)</code>. Cách này dùng lại cache, nên không phải tải lại ảnh từ mạng.</p>
+    <div class="use"><b>Dùng ở:</b> B6, B8, B9.</div>
+  </div>
+
+  <!-- K7 -->
+  <div class="card pre-card" id="k-mvvm">
+    <h3><span class="num">7</span>Kiến trúc MVVM: ViewModel + StateFlow</h3>
+    <ul>
+      <li><b>ViewModel</b> giữ dữ liệu và logic, <b>không bị huỷ khi xoay màn hình</b>. Nhờ vậy danh sách ảnh và trang hiện tại không mất.</li>
+      <li><b>StateFlow</b> là một luồng luôn có giá trị hiện tại. UI gọi <code>collectAsState()</code> để tự recompose khi state đổi.</li>
+      <li><b>Luồng dữ liệu một chiều:</b> UI gửi sự kiện (<code>loadMore()</code>, <code>search()</code>) cho ViewModel → ViewModel cập nhật state → UI vẽ lại.</li>
+    </ul>
+    <script type="text/plain" class="src" data-lang="kotlin" data-title="Mẫu ViewModel">
+class MyViewModel : ViewModel() {
+    private val _state = MutableStateFlow(UiState())   // chỉ ViewModel được sửa
+    val state: StateFlow<UiState> = _state.asStateFlow() // UI chỉ đọc
+
+    fun onEvent() = _state.update { it.copy(isLoading = true) }
+}
+
+@Composable
+fun Screen(vm: MyViewModel = viewModel()) {
+    val state by vm.state.collectAsState()
+}
+</script>
+    <div class="use"><b>Dùng ở:</b> B5, B6.</div>
+  </div>
+
+  <!-- K8 -->
+  <div class="card pre-card" id="k-nav">
+    <h3><span class="num">8</span>Navigation Compose</h3>
+    <p><code>NavHost</code> chứa các "route" (giống URL). Chuyển màn bằng <code>navController.navigate("detail/123")</code>, quay lại bằng <code>navController.popBackStack()</code>. Nút Back của hệ thống tự hoạt động.</p>
+    <p>Chỉ truyền <b>id</b> qua route. Không truyền cả object hay URL dài, vì URL có ký tự đặc biệt phải encode. Màn chi tiết lấy lại dữ liệu từ ViewModel dùng chung theo id.</p>
+    <div class="use"><b>Dùng ở:</b> B7.</div>
+  </div>
+
+  <!-- K9 -->
+  <div class="card pre-card" id="k-system">
+    <h3><span class="num">9</span>Các API hệ thống Android dùng cho 4 nút và tính năng nâng cao</h3>
+    <div class="table-wrap"><table>
+      <tr><th>Chức năng</th><th>API</th><th>Ghi nhớ</th></tr>
+      <tr><td>Quyền mạng</td><td><code>android.permission.INTERNET</code></td><td>Khai báo trong Manifest, không cần xin lúc chạy</td></tr>
+      <tr><td>Lưu ảnh vào thư viện</td><td><code>MediaStore</code> + <code>ContentResolver</code></td><td>Từ Android 10 (API 29), lưu vào <code>Pictures/</code> <b>không cần xin quyền</b>. Android 9 trở xuống phải xin quyền <code>WRITE_EXTERNAL_STORAGE</code> lúc chạy và ghi file theo cách cũ (xem B9)</td></tr>
+      <tr><td>Chia sẻ ảnh</td><td><code>Intent.ACTION_SEND</code> + <code>FileProvider</code></td><td>Không được gửi đường dẫn <code>file://</code> (sẽ gặp <code>FileUriExposedException</code>), phải dùng <code>content://</code> qua FileProvider</td></tr>
+      <tr><td>Toàn màn hình</td><td><code>WindowInsetsControllerCompat</code></td><td><code>hide(systemBars())</code> ẩn thanh trạng thái và thanh điều hướng</td></tr>
+      <tr><td>Đặt hình nền</td><td><code>WallpaperManager</code></td><td>Quyền <code>SET_WALLPAPER</code> (quyền thường, không cần hỏi người dùng)</td></tr>
+    </table></div>
+    <div class="use"><b>Dùng ở:</b> B2, B8–B10.</div>
+  </div>
+
+  <!-- K10 -->
+  <div class="card pre-card" id="k-bitmap">
+    <h3><span class="num">10</span>Bitmap và ColorMatrix (cho tính năng chỉnh sửa ảnh)</h3>
+    <p><b>Bitmap</b> là ma trận điểm ảnh trong bộ nhớ. <b>ColorMatrix</b> là ma trận 4×5 biến đổi màu từng pixel:</p>
+    <script type="text/plain" class="src" data-lang="plaintext" data-title="Công thức ColorMatrix">
+R' = a·R + b·G + c·B + d·A + e
+G' = f·R + g·G + h·B + i·A + j        (giá trị màu trong khoảng 0..255)
+B' = k·R + l·G + m·B + n·A + o
+A' = p·R + q·G + r·B + s·A + t
+
+Độ sáng   : cộng thêm b vào cột cuối  (e = j = o = b)
+Tương phản: nhân c và dịch (1 - c)·128 (giữ màu xám giữa không đổi)
+Trắng đen : setSaturation(0f)
+Sepia     : ma trận hệ số cố định (xem B11)
+</script>
+    <p>Cùng một ma trận dùng được cho 2 việc:</p>
+    <ul>
+      <li><b>Xem trước</b>: <code>AsyncImage(colorFilter = ColorFilter.colorMatrix(...))</code>. GPU xử lý nên kéo slider vẫn mượt.</li>
+      <li><b>Xuất ảnh thật</b>: vẽ bitmap gốc lên <code>Canvas</code> với <code>Paint.colorFilter = ColorMatrixColorFilter(...)</code> để có bitmap mới, rồi lưu hoặc đặt hình nền.</li>
+    </ul>
+    <div class="use"><b>Dùng ở:</b> B11.</div>
+  </div>
+</section>
+
+<!-- ================= PART 2: ARCH ================= -->
+<section id="arch">
+  <div class="eyebrow">Phần 2</div>
+  <h2>Kiến trúc và cấu trúc thư mục</h2>
+  <p>Ứng dụng được chia thành các tầng có trách nhiệm rõ ràng. Mũi tên chỉ chiều "gọi đến":</p>
+  <div class="diagram">
+    <svg viewBox="0 0 800 430" role="img" aria-label="Sơ đồ kiến trúc ứng dụng">
+      <defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="d-head" d="M0,0 L10,5 L0,10 z"/></marker></defs>
+      <text class="d-l" x="40" y="26">TẦNG UI · JETPACK COMPOSE</text>
+      <rect class="d-box ui" x="40" y="36" width="200" height="54" rx="10"/><text class="d-t" x="140" y="60" text-anchor="middle">HomeScreen</text><text class="d-s" x="140" y="78" text-anchor="middle">lưới · tìm kiếm · kéo</text>
+      <rect class="d-box ui" x="300" y="36" width="200" height="54" rx="10"/><text class="d-t" x="400" y="60" text-anchor="middle">DetailScreen</text><text class="d-s" x="400" y="78" text-anchor="middle">4 nút + hình nền</text>
+      <rect class="d-box ui" x="560" y="36" width="200" height="54" rx="10"/><text class="d-t" x="660" y="60" text-anchor="middle">EditScreen</text><text class="d-s" x="660" y="78" text-anchor="middle">bộ lọc · xoay</text>
+
+      <text class="d-l" x="40" y="160">LOGIC</text>
+      <rect class="d-box vm" x="40" y="170" width="220" height="58" rx="10"/><text class="d-t" x="150" y="194" text-anchor="middle">WallpaperViewModel</text><text class="d-s" x="150" y="213" text-anchor="middle">StateFlow&lt;HomeUiState&gt;</text>
+      <rect class="d-box vm" x="400" y="170" width="360" height="58" rx="10"/><text class="d-t" x="580" y="194" text-anchor="middle">ImageUtils · ColorMatrixBuilder</text><text class="d-s" x="580" y="213" text-anchor="middle">load · save · share · setWallpaper · applyEdits</text>
+
+      <text class="d-l" x="40" y="282">THƯ VIỆN / HỆ THỐNG</text>
+      <rect class="d-box" x="40" y="292" width="220" height="50" rx="10"/><text class="d-t" x="150" y="314" text-anchor="middle">Retrofit · PixabayApi</text><text class="d-s" x="150" y="331" text-anchor="middle">GET /api/?key&amp;page&amp;q</text>
+      <rect class="d-box" x="290" y="292" width="130" height="50" rx="10"/><text class="d-t" x="355" y="314" text-anchor="middle">Coil</text><text class="d-s" x="355" y="331" text-anchor="middle">tải + cache ảnh</text>
+      <rect class="d-box" x="440" y="292" width="100" height="50" rx="10"/><text class="d-t" x="490" y="322" text-anchor="middle">MediaStore</text>
+      <rect class="d-box" x="550" y="292" width="100" height="50" rx="10"/><text class="d-t" x="600" y="314" text-anchor="middle">FileProvider</text><text class="d-s" x="600" y="331" text-anchor="middle">+ Intent</text>
+      <rect class="d-box" x="660" y="292" width="100" height="50" rx="10"/><text class="d-t" x="710" y="314" text-anchor="middle">Wallpaper</text><text class="d-s" x="710" y="331" text-anchor="middle">Manager</text>
+
+      <rect class="d-box ext" x="40" y="372" width="380" height="44" rx="10"/><text class="d-t" x="230" y="399" text-anchor="middle">☁ Pixabay (API JSON + CDN ảnh)</text>
+
+      <path class="d-a" d="M140 90 V168" marker-end="url(#ah)"/>
+      <path class="d-a" d="M400 90 L180 168" marker-end="url(#ah)" stroke-dasharray="4 4"/>
+      <path class="d-a" d="M420 90 L520 168" marker-end="url(#ah)"/>
+      <path class="d-a" d="M660 90 V168" marker-end="url(#ah)"/>
+      <path class="d-a" d="M150 228 V290" marker-end="url(#ah)"/>
+      <path class="d-a" d="M450 228 L375 290" marker-end="url(#ah)"/>
+      <path class="d-a" d="M490 228 V290" marker-end="url(#ah)"/>
+      <path class="d-a" d="M600 228 V290" marker-end="url(#ah)"/>
+      <path class="d-a" d="M710 228 V290" marker-end="url(#ah)"/>
+      <path class="d-a" d="M150 342 V370" marker-end="url(#ah)"/>
+      <path class="d-a" d="M355 342 V370" marker-end="url(#ah)"/>
+    </svg>
+  </div>
+  <p style="font-size:14px;color:var(--muted)">Nét đứt: DetailScreen và EditScreen lấy ảnh từ ViewModel theo <code>id</code> (qua Navigation). HomeScreen cũng dùng Coil (<code>AsyncImage</code>) để vẽ từng ô.</p>
+
+  <h3>Cấu trúc thư mục</h3>
+<div class="tree">app/src/main/
+├── AndroidManifest.xml               <span class="c">← quyền + FileProvider (B2)</span>
+├── res/xml/file_paths.xml            <span class="c">← thư mục FileProvider được chia sẻ (B2)</span>
+└── java/com/example/wallpaperapp/
+    ├── MainActivity.kt               <span class="c">← setContent { WallpaperApp() }</span>
+    ├── data/
+    │   ├── PixabayModels.kt          <span class="c">← data class cho JSON (B3)</span>
+    │   └── PixabayApi.kt             <span class="c">← Retrofit interface + client (B4)</span>
+    ├── ui/
+    │   ├── WallpaperViewModel.kt     <span class="c">← state + tải trang + tìm kiếm (B5)</span>
+    │   ├── HomeScreen.kt             <span class="c">← màn 1 (B6)</span>
+    │   ├── AppNavHost.kt             <span class="c">← điều hướng (B7)</span>
+    │   ├── DetailScreen.kt           <span class="c">← màn 2 (B8, B10)</span>
+    │   ├── EditScreen.kt             <span class="c">← chỉnh sửa (B11)</span>
+    │   └── Components.kt             <span class="c">← RoundIconButton, dialog… (B8)</span>
+    └── util/
+        ├── ImageUtils.kt             <span class="c">← lưu / chia sẻ / hình nền / áp bộ lọc (B9–B11)</span>
+        └── ColorMatrixBuilder.kt     <span class="c">← ma trận màu (B11)</span></div>
+  <div class="callout"><b class="t">Về tên package</b><p>Trong code dưới đây, package là <code>com.example.wallpaperapp</code>. Nếu project của bạn đặt tên khác, sửa dòng <code>package</code> và các dòng <code>import</code> cho khớp. Android Studio tự gợi ý import khi bấm <span class="kbd">Alt</span>+<span class="kbd">Enter</span>.</p><p>Project thật của bạn (<code>~/AndroidStudioProjects/W07Midterm</code>) dùng package <code>com.example.w07_midterm</code> và đã có đủ code của mọi bước.</p></div>
+</section>
+
+<!-- ================= STEPS ================= -->
+<section id="steps">
+  <h2>Các bước thực hiện</h2>
+
+  <!-- B0 -->
+  <div class="step" id="s0">
+    <div class="badge">B0</div>
+    <h3>Lấy API key Pixabay và thử API trên trình duyệt</h3>
+    <p class="goal"><b>Mục tiêu:</b> có key, và tận mắt thấy JSON trả về trước khi viết code.</p>
+    <ol>
+      <li>Đăng ký hoặc đăng nhập tại <a href="https://pixabay.com" target="_blank" rel="noopener">pixabay.com</a>.</li>
+      <li>Mở <a href="https://pixabay.com/api/docs/" target="_blank" rel="noopener">pixabay.com/api/docs</a> (link trong đề sẽ chuyển về đây). Ở mục <b>Parameters</b>, dòng <code>key (required)</code> hiện sẵn key của bạn.</li>
+      <li>Dán URL sau vào trình duyệt, thay <code>KEY_CUA_BAN</code> bằng key thật:</li>
+    </ol>
+    <script type="text/plain" class="src" data-lang="plaintext" data-title="Thử trên trình duyệt">
+https://pixabay.com/api/?key=KEY_CUA_BAN&page=1&per_page=20&image_type=photo
+https://pixabay.com/api/?key=KEY_CUA_BAN&page=1&q=mountain&image_type=photo
+</script>
+    <div class="verify">Trình duyệt hiện JSON có <code>totalHits</code> và mảng <code>hits</code>. Nếu thấy <code>[ERROR 400] Invalid or missing API key</code> thì key bị sai.</div>
+  </div>
+
+  <!-- B1 -->
+  <div class="step" id="s1">
+    <div class="badge">B1</div>
+    <h3>Tạo project và khai báo thư viện</h3>
+    <p class="goal"><b>Mục tiêu:</b> project Compose chạy được, có đủ thư viện, API key không bị lộ trong code.</p>
+    <ol>
+      <li>Android Studio → <b>New Project</b> → <b>Empty Activity</b> (mẫu Compose) → Language: Kotlin, Build config: Kotlin DSL, <b>Minimum SDK: API 27</b> (nhiều máy thật vẫn chạy Android 9 = API 28; chọn 29 sẽ báo lỗi <code>minSdk(API 29) &gt; deviceSdk(API 28)</code>).</li>
+      <li>Thêm key vào file <code>local.properties</code> ở thư mục gốc. File này mặc định đã nằm trong <code>.gitignore</code>, nên key không bị đẩy lên GitHub:</li>
+    </ol>
+    <script type="text/plain" class="src" data-lang="ini" data-title="local.properties">
+sdk.dir=/duong/dan/toi/Android/Sdk
+PIXABAY_KEY=dan_key_cua_ban_vao_day
+</script>
+    <p>Mở <code>app/build.gradle.kts</code>. Giữ nguyên các dòng có sẵn của template, chỉ <b>thêm</b> các phần đánh dấu bên dưới:</p>
+    <script type="text/plain" class="src" data-lang="kotlin" data-title="app/build.gradle.kts">
+import java.util.Properties                      // ← THÊM ở dòng đầu file
+
+plugins {
+    // ... giữ nguyên của template ...
+}
+
+// ← THÊM: đọc key từ local.properties
+val localProps = Properties().apply {
+    val file = rootProject.file("local.properties")
+    if (file.exists()) file.inputStream().use { load(it) }
+}
+
+android {
+    // namespace, compileSdk ... giữ nguyên
+    defaultConfig {
+        // applicationId, targetSdk ... giữ nguyên
+        minSdk = 27                                  // Android 8.1+ (máy Android 9 vẫn cài được)
+        // ← THÊM: tạo hằng BuildConfig.PIXABAY_KEY
+        buildConfigField("String", "PIXABAY_KEY",
+            "\"${localProps.getProperty("PIXABAY_KEY", "")}\"")
+    }
+    buildFeatures {
+        compose = true
+        buildConfig = true                           // ← THÊM: bật sinh lớp BuildConfig
+    }
+}
+
+dependencies {
+    // ... các dòng mặc định (compose-bom, material3, activity-compose...) giữ nguyên
+
+    // ← THÊM các thư viện sau
+    implementation("com.squareup.retrofit2:retrofit:2.11.0")              // gọi API
+    implementation("com.squareup.retrofit2:converter-gson:2.11.0")        // JSON → data class
+    implementation("io.coil-kt:coil-compose:2.7.0")                       // tải & cache ảnh
+    implementation("androidx.navigation:navigation-compose:2.8.4")        // chuyển màn hình
+    implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.8.7")// viewModel() trong Compose
+    implementation("androidx.compose.material:material-icons-extended")   // icon Fullscreen, Download, Wallpaper...
+}
+</script>
+    <div class="explain"><b>Giải thích</b>
+      <ul>
+        <li><code>buildConfigField</code> sinh ra hằng <code>BuildConfig.PIXABAY_KEY</code> lúc build. Phải có dấu <code>\"</code> bao quanh vì giá trị là chuỗi Java.</li>
+        <li><code>material-icons-extended</code> không ghi version, vì version lấy từ Compose BOM. Nếu Gradle báo lỗi không có version, sửa thành <code>...material-icons-extended:1.7.8</code>.</li>
+        <li><code>PullToRefreshBox</code> cần <b>material3 1.3.0 trở lên</b>. Template mới của Android Studio đã có sẵn bản này. Nếu báo lỗi không tìm thấy, nâng <code>composeBom</code> trong <code>gradle/libs.versions.toml</code> lên bản mới.</li>
+        <li>Dùng Coil 2 (<code>io.coil-kt</code>) vì đã tích hợp tải ảnh qua mạng. Nếu dùng Coil 3 (<code>io.coil-kt.coil3</code>), bạn phải thêm <code>coil-network-okhttp</code> và đổi package import.</li>
+      </ul>
+    </div>
+    <div class="verify">Bấm <b>Sync Now</b>, rồi <b>Build → Rebuild Project</b> thành công. Gõ <code>BuildConfig.PIXABAY_KEY</code> trong code không bị gạch đỏ.</div>
+  </div>
+
+  <!-- B2 -->
+  <div class="step" id="s2">
+    <div class="badge">B2</div>
+    <h3>AndroidManifest và FileProvider</h3>
+    <p class="goal"><b>Mục tiêu:</b> khai báo quyền mạng, quyền đặt hình nền, và FileProvider để chia sẻ ảnh.</p>
+    <script type="text/plain" class="src" data-lang="xml" data-title="app/src/main/AndroidManifest.xml">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.SET_WALLPAPER" />
+    <uses-permission
+        android:name="android.permission.WRITE_EXTERNAL_STORAGE"
+        android:maxSdkVersion="28" />
+
+    <application
+        ... giữ nguyên các thuộc tính của template ... >
+
+        <activity android:name=".MainActivity" ... giữ nguyên ... />
+
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.fileprovider"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/file_paths" />
+        </provider>
+    </application>
+</manifest>
+</script>
+    <p>Tạo thư mục <code>res/xml/</code> (chuột phải <code>res</code> → New → Android Resource Directory → type <b>xml</b>), rồi tạo file:</p>
+    <script type="text/plain" class="src" data-lang="xml" data-title="app/src/main/res/xml/file_paths.xml">
+<?xml version="1.0" encoding="utf-8"?>
+<paths>
+    <cache-path name="shared_images" path="images/" />
+</paths>
+</script>
+    <div class="explain"><b>Giải thích</b>
+      <ul>
+        <li><b>FileProvider</b> biến file trong <code>cacheDir/images/</code> thành URI dạng <code>content://com.example.wallpaperapp.fileprovider/shared_images/...</code>. App nhận (Zalo, Gmail…) được cấp quyền đọc tạm thời qua cờ <code>FLAG_GRANT_READ_URI_PERMISSION</code>.</li>
+        <li><code>${applicationId}</code> được Gradle thay bằng package của app. Trong Kotlin, ta dùng <code>context.packageName + ".fileprovider"</code> để khớp với giá trị này.</li>
+        <li><code>path="images/"</code> phải trùng với thư mục ta ghi file vào ở B9. Nếu không trùng sẽ gặp lỗi <code>Failed to find configured root</code>.</li>
+        <li><code>WRITE_EXTERNAL_STORAGE</code> kèm <code>maxSdkVersion="28"</code>: chỉ xin quyền này trên Android 9 trở xuống (nút Save). Từ Android 10, hệ thống bỏ qua dòng này.</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- B3 -->
+  <div class="step" id="s3">
+    <div class="badge">B3</div>
+    <h3>Model dữ liệu</h3>
+    <p class="goal"><b>Mục tiêu:</b> tạo <code>data class</code> khớp với JSON để Gson tự chuyển đổi, và một lớp bọc cho UI có kèm chiều cao ngẫu nhiên.</p>
+    <script type="text/plain" class="src" data-lang="kotlin" data-title="data/PixabayModels.kt">
+package com.example.wallpaperapp.data
+
+/** Toàn bộ phản hồi của Pixabay */
+data class PixabayResponse(
+    val total: Int,
+    val totalHits: Int,               // số ảnh tối đa lấy được (≤ 500)
+    val hits: List<PixabayImage>
+)
+
+/** Một ảnh. Tên property PHẢI trùng tên key trong JSON */
+data class PixabayImage(
+    val id: Int,
+    val tags: String,
+    val previewURL: String,           // ~150px
+    val webformatURL: String,         // ~640px  → dùng cho lưới
+    val webformatWidth: Int,
+    val webformatHeight: Int,
+    val largeImageURL: String,        // ~1280px → chi tiết / lưu / hình nền
+    val imageWidth: Int,
+    val imageHeight: Int,
+    val likes: Int,
+    val downloads: Int,
+    val user: String,                 // tên tác giả (hiện ở góc ảnh như hình mẫu)
+    val userImageURL: String
+) {
+    // webformatURL / largeImageURL (pixabay.com/get/...) hay bị HTTP 429 Too Many Requests.
+    // previewURL nằm trên CDN và CDN có sẵn bản _640 / _1280 → suy ra từ previewURL.
+    // Thuộc tính tính toán (không có backing field) nên Gson không đụng tới.
+
+    /** ~640px cho lưới (Màn 1) */
+    val gridUrl: String
+        get() = if ("_150." in previewURL) previewURL.replace("_150.", "_640.") else webformatURL
+
+    /** ~1280px cho chi tiết / lưu / chia sẻ / hình nền / chỉnh sửa */
+    val fullUrl: String
+        get() = if ("_150." in previewURL) previewURL.replace("_150.", "_1280.") else largeImageURL
+}
+
+/** Item hiển thị trên UI = ảnh + chiều cao ngẫu nhiên CỐ ĐỊNH cho ảnh đó */
+data class WallpaperItem(
+    val image: PixabayImage,
+    val heightDp: Int
+)
+</script>
+    <div class="explain"><b>Giải thích</b>
+      <ul>
+        <li>Không cần khai báo mọi trường của JSON. Gson bỏ qua các key không có trong class.</li>
+        <li>Nếu muốn đặt tên khác key JSON (ví dụ <code>user_id</code> thành <code>userId</code>), dùng <code>@SerializedName("user_id") val userId: Int</code>.</li>
+        <li><b>Vì sao cần <code>WallpaperItem</code>?</b> Chiều cao ngẫu nhiên không có trong API. Ta sinh nó <b>một lần</b> khi ảnh vừa về và gắn kèm ảnh, nên dù cuộn lên xuống hay quay lại từ màn chi tiết, mỗi ảnh vẫn giữ nguyên chiều cao.</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- B4 -->
+  <div class="step" id="s4">
+    <div class="badge">B4</div>
+    <h3>Retrofit service</h3>
+    <p class="goal"><b>Mục tiêu:</b> một hàm duy nhất phục vụ cả "lấy danh sách" lẫn "tìm kiếm".</p>
+    <script type="text/plain" class="src" data-lang="kotlin" data-title="data/PixabayApi.kt">
+package com.example.wallpaperapp.data
+
+import retrofit2.Retrofit
+import retrofit2.converter.gson.GsonConverterFactory
+import retrofit2.http.GET
+import retrofit2.http.Query
+
+interface PixabayApi {
+    // https://pixabay.com/api/?key=..&page=..&per_page=..&q=..&image_type=photo
+    @GET("api/")
+    suspend fun getImages(
+        @Query("key") key: String,
+        @Query("page") page: Int,
+        @Query("per_page") perPage: Int = 20,
+        @Query("q") query: String? = null,          // null → Retrofit KHÔNG gửi tham số q
+        @Query("image_type") imageType: String = "photo",
+        @Query("safesearch") safeSearch: Boolean = true
+    ): PixabayResponse
+}
+
+object RetrofitClient {
+    private const val BASE_URL = "https://pixabay.com/"   // phải kết thúc bằng "/"
+
+    val api: PixabayApi by lazy {                          // chỉ tạo 1 lần khi dùng lần đầu
+        Retrofit.Builder()
+            .baseUrl(BASE_URL)
+            .addConverterFactory(GsonConverterFactory.create())
+            .build()
+            .create(PixabayApi::class.java)
+    }
+}
+</script>
+    <div class="explain"><b>Giải thích</b>
+      <ul>
+        <li>Hai URL trong đề (danh sách và tìm kiếm) chỉ khác nhau ở tham số <code>q</code>. Để <code>q</code> là <code>String?</code>: khi <code>null</code>, Retrofit bỏ tham số này đi, ta có URL danh sách. Khi có giá trị, ta có URL tìm kiếm. Retrofit cũng tự <b>URL-encode</b> từ khoá (dấu cách, tiếng Việt…).</li>
+        <li><code>object</code> + <code>by lazy</code>: Retrofit tốn tài nguyên khi tạo, nên chỉ tạo một lần (singleton).</li>
+      </ul>
+    </div>
+    <details><summary>Muốn kiểm tra nhanh trước khi làm UI?</summary>
+      <p>Thêm tạm đoạn này vào <code>onCreate</code> của MainActivity, chạy app rồi xem <b>Logcat</b> với filter <code>PIXABAY</code>. Kiểm tra xong thì xoá đi.</p>
+      <script type="text/plain" class="src" data-lang="kotlin" data-title="Test tạm trong MainActivity">
+lifecycleScope.launch {
+    try {
+        val res = RetrofitClient.api.getImages(BuildConfig.PIXABAY_KEY, page = 1)
+        Log.d("PIXABAY", "totalHits=${res.totalHits}, first=${res.hits.firstOrNull()?.webformatURL}")
+    } catch (e: Exception) {
+        Log.e("PIXABAY", "Lỗi", e)
+    }
+}
+</script>
+    </details>
+  </div>
+
+  <!-- B5 -->
+  <div class="step" id="s5">
+    <div class="badge">B5</div>
+    <h3>WallpaperViewModel: tải trang, kéo để tải thêm, tìm kiếm</h3>
+    <p class="goal"><b>Mục tiêu:</b> toàn bộ logic của Màn 1 nằm ở đây: phân trang, <b>ảnh mới lên đầu</b>, chiều cao ngẫu nhiên, lọc trùng, xử lý lỗi.</p>
+    <script type="text/plain" class="src" data-lang="kotlin" data-title="ui/WallpaperViewModel.kt">
+package com.example.wallpaperapp.ui
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.example.wallpaperapp.BuildConfig
+import com.example.wallpaperapp.data.RetrofitClient
+import com.example.wallpaperapp.data.WallpaperItem
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+import kotlin.coroutines.cancellation.CancellationException
+import kotlin.random.Random
+
+/** Toàn bộ trạng thái của Màn 1 – UI chỉ việc vẽ theo object này */
+data class HomeUiState(
+    val items: List<WallpaperItem> = emptyList(),
+    val query: String = "",
+    val isLoading: Boolean = false,       // tải lần đầu → spinner giữa màn hình
+    val isRefreshing: Boolean = false,    // đang kéo để tải thêm → vòng xoay trên đầu
+    val message: String? = null           // lỗi / "hết ảnh" → Snackbar
+)
+
+class WallpaperViewModel : ViewModel() {
+
+    private val api = RetrofitClient.api
+    private val perPage = 20
+
+    private val _uiState = MutableStateFlow(HomeUiState())
+    val uiState: StateFlow<HomeUiState> = _uiState.asStateFlow()
+
+    private var currentPage = 0                 // trang đã tải gần nhất
+    private var totalHits = Int.MAX_VALUE       // biết sau lần gọi đầu tiên
+    private var loadJob: Job? = null
+
+    init {
+        fetchNextPage(isPullToRefresh = false)  // mở app là tải trang 1
+    }
+
+    /** Người dùng KÉO danh sách xuống → tải trang tiếp theo, chèn lên đầu */
+    fun loadMore() = fetchNextPage(isPullToRefresh = true)
+
+    /** Nút "Thử lại" khi lần đầu bị lỗi */
+    fun retry() = fetchNextPage(isPullToRefresh = false)
+
+    /** Tìm kiếm: reset về trang 0 rồi tải lại */
+    fun search(query: String) {
+        val q = query.trim()
+        if (q == _uiState.value.query && _uiState.value.items.isNotEmpty()) return
+        loadJob?.cancel()                       // huỷ request cũ đang chạy (nếu có)
+        currentPage = 0
+        totalHits = Int.MAX_VALUE
+        _uiState.update {
+            it.copy(query = q, items = emptyList(), isLoading = false, isRefreshing = false)
+        }
+        fetchNextPage(isPullToRefresh = false)
+    }
+
+    fun clearMessage() = _uiState.update { it.copy(message = null) }
+
+    fun findById(id: Int): WallpaperItem? =
+        _uiState.value.items.firstOrNull { it.image.id == id }
+
+    private fun fetchNextPage(isPullToRefresh: Boolean) {
+        if (loadJob?.isActive == true) return                 // đang tải → bỏ qua
+        if (currentPage * perPage >= totalHits) {             // đã lấy hết (≤ 500 ảnh)
+            _uiState.update { it.copy(message = "Đã hết ảnh để tải thêm") }
+            return
+        }
+        val nextPage = currentPage + 1
+
+        loadJob = viewModelScope.launch {                     // chạy trên Main
+            _uiState.update {
+                if (isPullToRefresh) it.copy(isRefreshing = true) else it.copy(isLoading = true)
+            }
+            try {
+                // suspend: Retrofit tự chạy request trên thread nền, Main không bị chặn
+                val response = api.getImages(
+                    key = BuildConfig.PIXABAY_KEY,
+                    page = nextPage,
+                    perPage = perPage,
+                    query = _uiState.value.query.ifBlank { null }
+                )
+                currentPage = nextPage
+                totalHits = response.totalHits
+
+                val oldItems = _uiState.value.items
+                val oldIds = oldItems.map { it.image.id }.toSet()
+                val newItems = response.hits
+                    .filter { it.id !in oldIds }                          // tránh trùng key
+                    .map { WallpaperItem(it, Random.nextInt(160, 340)) }  // CHIỀU CAO NGẪU NHIÊN
+
+                _uiState.update {
+                    it.copy(
+                        items = newItems + oldItems,                      // ẢNH MỚI LÊN ĐẦU
+                        isLoading = false,
+                        isRefreshing = false,
+                        message = if (newItems.isEmpty() && oldItems.isEmpty())
+                            "Không tìm thấy ảnh nào" else null
+                    )
+                }
+            } catch (e: CancellationException) {
+                throw e      // bị huỷ do search mới → KHÔNG đụng vào state
+            } catch (e: Exception) {
+                _uiState.update {
+                    it.copy(isLoading = false, isRefreshing = false,
+                        message = "Lỗi tải ảnh: ${e.message}")
+                }
+            }
+        }
+    }
+}
+</script>
+    <div class="explain"><b>Giải thích từng ý quan trọng</b>
+      <ul>
+        <li><b><code>newItems + oldItems</code></b> là dòng giúp đạt tiêu chí "ảnh mới luôn ở đầu". Danh sách cũ được giữ, trang mới được nối vào <em>phía trước</em>.</li>
+        <li><b>Chiều cao ngẫu nhiên</b> sinh ở đây, ngay lúc dữ liệu về, <b>chỉ một lần cho mỗi ảnh</b>. Khoảng 160–340dp giúp lưới so le rõ ràng. Bạn có thể thay bằng tỉ lệ thật <code>webformatHeight / webformatWidth</code> cộng thêm một hệ số ngẫu nhiên.</li>
+        <li><b>Lọc trùng theo <code>id</code></b>: Pixabay có thể trả lại ảnh đã có. Nếu không lọc, <code>key</code> trong lưới bị trùng và app crash.</li>
+        <li><b><code>totalHits</code></b>: Pixabay chỉ cho tối đa 500 ảnh mỗi truy vấn. Kiểm tra trước để không gửi <code>page</code> vượt giới hạn (sẽ bị lỗi 400 "page is out of valid range").</li>
+        <li><b><code>loadJob</code></b> chặn việc kéo liên tục tạo nhiều request cùng lúc. Khi tìm kiếm, request cũ bị <code>cancel()</code> để kết quả cũ không đè lên kết quả mới.</li>
+        <li><b>Bắt <code>CancellationException</code> riêng rồi ném lại</b>: đây là quy tắc của coroutine. Nếu "nuốt" exception này, coroutine bị huỷ vẫn chạy tiếp và sửa state sai.</li>
+        <li><b>Threads:</b> <code>viewModelScope.launch</code> chạy trên Main, nhưng <code>api.getImages</code> là <code>suspend</code> nên Retrofit thực hiện request trên thread của OkHttp. Khi có kết quả, code tiếp tục trên Main để cập nhật state.</li>
+      </ul>
+    </div>
+    <h4>Luồng xử lý khi người dùng kéo xuống</h4>
+    <ol class="flow">
+      <li>Người dùng kéo lưới xuống. <code>PullToRefreshBox</code> gọi <code>onRefresh</code> → <code>vm.loadMore()</code>.</li>
+      <li>ViewModel đặt <code>isRefreshing = true</code>, vòng xoay hiện trên đầu lưới.</li>
+      <li>Gọi API với <code>page = currentPage + 1</code> (cùng từ khoá nếu đang tìm kiếm).</li>
+      <li>Lọc trùng, gán chiều cao ngẫu nhiên, rồi <code>items = newItems + oldItems</code>, <code>isRefreshing = false</code>.</li>
+      <li>UI recompose. <code>LaunchedEffect</code> thấy ảnh đầu tiên đã đổi nên cuộn lưới về vị trí 0 để người dùng thấy ảnh mới.</li>
+    </ol>
+  </div>
+
+  <!-- B6 -->
+  <div class="step" id="s6">
+    <div class="badge">B6</div>
+    <h3>Màn hình 1: HomeScreen (lưới + kéo để tải + tìm kiếm)</h3>
+    <p class="goal"><b>Mục tiêu:</b> vẽ UI theo <code>HomeUiState</code>. Sau bước này bạn đã đủ <b>7 điểm</b> của Màn 1.</p>
+    <script type="text/plain" class="src" data-lang="kotlin" data-title="ui/HomeScreen.kt">
+package com.example.wallpaperapp.ui
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.staggeredgrid.*
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.material3.*
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
+import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.unit.dp
+import coil.compose.AsyncImage
+import coil.request.ImageRequest
+import com.example.wallpaperapp.data.WallpaperItem
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun HomeScreen(vm: WallpaperViewModel, onImageClick: (Int) -> Unit) {
+    val state by vm.uiState.collectAsState()
+    val gridState = rememberLazyStaggeredGridState()
+    val snackbarHostState = remember { SnackbarHostState() }
+
+    // Hiện thông báo (lỗi / hết ảnh) rồi xoá để không hiện lại
+    LaunchedEffect(state.message) {
+        state.message?.let {
+            snackbarHostState.showSnackbar(it)
+            vm.clearMessage()
+        }
+    }
+
+    // Ảnh đầu tiên đổi (vừa chèn ảnh mới / vừa tìm kiếm) → cuộn về đầu
+    val firstId = state.items.firstOrNull()?.image?.id
+    var lastFirstId by rememberSaveable { mutableStateOf<Int?>(null) }
+    LaunchedEffect(firstId) {
+        if (firstId != null && lastFirstId != null && firstId != lastFirstId) {
+            gridState.animateScrollToItem(0)
+        }
+        lastFirstId = firstId
+    }
+
+    Scaffold(
+        topBar = { SearchField(initialQuery = state.query, onSearch = vm::search) },
+        snackbarHost = { SnackbarHost(snackbarHostState) }
+    ) { padding ->
+        PullToRefreshBox(
+            isRefreshing = state.isRefreshing,
+            onRefresh = { vm.loadMore() },            // KÉO XUỐNG → TẢI THÊM
+            modifier = Modifier.padding(padding).fillMaxSize()
+        ) {
+            when {
+                state.isLoading && state.items.isEmpty() ->
+                    CircularProgressIndicator(Modifier.align(Alignment.Center))
+
+                state.items.isEmpty() ->
+                    Column(Modifier.align(Alignment.Center),
+                        horizontalAlignment = Alignment.CenterHorizontally) {
+                        Text("Chưa có ảnh nào")
+                        TextButton(onClick = { vm.retry() }) { Text("Thử lại") }
+                    }
+
+                else -> LazyVerticalStaggeredGrid(
+                    columns = StaggeredGridCells.Fixed(2),
+                    state = gridState,
+                    contentPadding = PaddingValues(8.dp),
+                    verticalItemSpacing = 8.dp,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    modifier = Modifier.fillMaxSize()
+                ) {
+                    items(state.items, key = { it.image.id }) { item ->
+                        WallpaperCard(item) { onImageClick(item.image.id) }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun SearchField(initialQuery: String, onSearch: (String) -> Unit) {
+    var text by rememberSaveable { mutableStateOf(initialQuery) }
+    val focusManager = LocalFocusManager.current
+
+    OutlinedTextField(
+        value = text,
+        onValueChange = { text = it },
+        placeholder = { Text("Tìm ảnh: nature, city, cat…") },
+        leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
+        trailingIcon = {
+            if (text.isNotEmpty()) {
+                IconButton(onClick = { text = ""; onSearch("") }) {   // xoá → về danh sách mặc định
+                    Icon(Icons.Default.Close, contentDescription = "Xoá")
+                }
+            }
+        },
+        singleLine = true,
+        shape = RoundedCornerShape(28.dp),
+        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),   // phím Enter thành 🔍
+        keyboardActions = KeyboardActions(onSearch = {
+            onSearch(text)
+            focusManager.clearFocus()                                      // ẩn bàn phím
+        }),
+        modifier = Modifier
+            .fillMaxWidth()
+            .statusBarsPadding()
+            .padding(horizontal = 12.dp, vertical = 8.dp)
+    )
+}
+
+@Composable
+fun WallpaperCard(item: WallpaperItem, onClick: () -> Unit) {
+    Card(onClick = onClick, shape = RoundedCornerShape(16.dp)) {
+        Box {
+            AsyncImage(
+                model = ImageRequest.Builder(LocalContext.current)
+                    .data(item.image.gridUrl)
+                    .crossfade(true)
+                    .build(),
+                contentDescription = item.image.tags,
+                contentScale = ContentScale.Crop,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(item.heightDp.dp)                 // CHIỀU CAO NGẪU NHIÊN
+                    .background(MaterialTheme.colorScheme.surfaceVariant)
+            )
+            // Tên tác giả trên nền gradient, giống ảnh mẫu trong đề
+            Text(
+                text = item.image.user,
+                color = Color.White,
+                style = MaterialTheme.typography.labelMedium,
+                modifier = Modifier
+                    .align(Alignment.BottomStart)
+                    .fillMaxWidth()
+                    .background(Brush.verticalGradient(
+                        listOf(Color.Transparent, Color.Black.copy(alpha = 0.6f))))
+                    .padding(horizontal = 10.dp, vertical = 8.dp)
+            )
+        }
+    }
+}
+</script>
+    <div class="explain"><b>Giải thích</b>
+      <ul>
+        <li><b><code>PullToRefreshBox</code></b> bọc nội dung có thể cuộn. Khi người dùng kéo quá ngưỡng, nó gọi <code>onRefresh</code>. Vòng xoay hiện chừng nào <code>isRefreshing</code> còn là <code>true</code>, và việc đó do ViewModel quyết định.</li>
+        <li><b>Vì sao cần <code>lastFirstId</code>?</b> Khi bạn mở màn chi tiết rồi quay lại, HomeScreen được tạo lại và <code>LaunchedEffect</code> chạy lại. Nếu luôn cuộn về 0, người dùng sẽ mất vị trí đang xem. <code>rememberSaveable</code> nhớ id đầu tiên của lần trước, nên chỉ cuộn khi thật sự có ảnh mới lên đầu.</li>
+        <li><b><code>key = { it.image.id }</code></b> giúp Compose giữ đúng trạng thái từng ô khi danh sách thay đổi, và giúp vị trí cuộn ổn định.</li>
+        <li><b>Tìm kiếm:</b> bấm phím 🔍 trên bàn phím sẽ gọi <code>vm.search(text)</code>. Bấm ✕ sẽ quay về danh sách mặc định. Kéo xuống khi đang tìm kiếm sẽ tải <em>trang tiếp theo của kết quả tìm kiếm</em>, vì ViewModel vẫn giữ <code>query</code>.</li>
+        <li>Muốn giống hệt ảnh mẫu (1 cột, ảnh tràn ngang), đổi thành <code>StaggeredGridCells.Fixed(1)</code>.</li>
+      </ul>
+    </div>
+    <div class="callout"><b class="t">Tuỳ chọn: tải thêm khi cuộn xuống cuối</b><p>Đề chỉ yêu cầu kéo xuống. Nếu muốn có thêm cuộn vô hạn, theo dõi <code>gridState.layoutInfo.visibleItemsInfo.lastOrNull()?.index</code>, khi gần cuối danh sách thì gọi một hàm khác <b>nối trang mới vào cuối</b> (<code>oldItems + newItems</code>). Chỉ làm khi đã xong phần bắt buộc.</p></div>
+    <div class="verify">Chạy app: lưới 2 cột với các ô cao thấp khác nhau. Kéo xuống thì vòng xoay hiện, ảnh mới xuất hiện trên đầu và lưới tự cuộn lên. Gõ "cat" rồi bấm 🔍 thì chỉ còn ảnh mèo.</div>
+  </div>
+
+  <!-- B7 -->
+  <div class="step" id="s7">
+    <div class="badge">B7</div>
+    <h3>Navigation: nối các màn hình</h3>
+    <p class="goal"><b>Mục tiêu:</b> bấm ảnh thì mở màn chi tiết. Các màn hình <b>dùng chung một ViewModel</b> để lấy ảnh theo id.</p>
+    <script type="text/plain" class="src" data-lang="kotlin" data-title="ui/AppNavHost.kt">
+package com.example.wallpaperapp.ui
+
+import androidx.compose.runtime.Composable
+import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.navigation.NavType
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.rememberNavController
+import androidx.navigation.navArgument
+
+@Composable
+fun WallpaperApp() {
+    val navController = rememberNavController()
+    val vm: WallpaperViewModel = viewModel()     // tạo ở đây → dùng chung cho mọi màn
+
+    NavHost(navController = navController, startDestination = "home") {
+
+        composable("home") {
+            HomeScreen(vm, onImageClick = { id -> navController.navigate("detail/$id") })
+        }
+
+        composable(
+            route = "detail/{id}",
+            arguments = listOf(navArgument("id") { type = NavType.IntType })
+        ) { entry ->
+            val item = vm.findById(entry.arguments?.getInt("id") ?: -1) ?: return@composable
+            DetailScreen(
+                item = item,
+                onBack = { navController.popBackStack() },              // NÚT 1 – BACK
+                onEdit = { navController.navigate("edit/${item.image.id}") }
+            )
+        }
+
+        composable(
+            route = "edit/{id}",
+            arguments = listOf(navArgument("id") { type = NavType.IntType })
+        ) { entry ->
+            val item = vm.findById(entry.arguments?.getInt("id") ?: -1) ?: return@composable
+            EditScreen(item = item, onBack = { navController.popBackStack() })
+        }
+    }
+}
+</script>
+    <script type="text/plain" class="src" data-lang="kotlin" data-title="MainActivity.kt">
+package com.example.wallpaperapp
+
+import android.os.Bundle
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
+import com.example.wallpaperapp.ui.WallpaperApp
+import com.example.wallpaperapp.ui.theme.WallpaperAppTheme   // tên theme theo tên project của bạn
+
+class MainActivity : ComponentActivity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        enableEdgeToEdge()                     // vẽ tràn dưới thanh trạng thái
+        setContent {
+            WallpaperAppTheme { WallpaperApp() }
+        }
+    }
+}
+</script>
+    <div class="explain"><b>Giải thích</b>
+      <ul>
+        <li><code>viewModel()</code> gọi trong <code>WallpaperApp</code> gắn với Activity, nên HomeScreen, DetailScreen và EditScreen nhận <b>cùng một instance</b>. Màn chi tiết chỉ cần id là tìm được ảnh qua <code>vm.findById</code>.</li>
+        <li><code>enableEdgeToEdge()</code> làm nội dung vẽ tràn dưới thanh trạng thái. Vì vậy ở các màn hình ta thêm <code>statusBarsPadding()</code> để nút không bị che.</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- B8 -->
+  <div class="step" id="s8">
+    <div class="badge">B8</div>
+    <h3>Màn hình 2: DetailScreen với 4 nút</h3>
+    <p class="goal"><b>Mục tiêu:</b> hiện ảnh lớn. Nút Back ở góc trái trên, cột nút tròn bên phải giống ảnh mẫu: Fullscreen, Save, Share, cùng 2 nút nâng cao (Hình nền, Chỉnh sửa).</p>
+    <p>Trước hết là các component dùng chung:</p>
+    <script type="text/plain" class="src" data-lang="kotlin" data-title="ui/Components.kt">
+package com.example.wallpaperapp.ui
+
+import android.app.Activity
+import android.app.WallpaperManager
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalView
+import android.Manifest
+import android.content.pm.PackageManager
+import android.os.Build
+import android.widget.Toast
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.content.ContextCompat
+import androidx.compose.ui.unit.dp
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
+
+/** Nút tròn như ảnh mẫu: trắng (mặc định) hoặc đen (nút Back) */
+@Composable
+fun RoundIconButton(
+    icon: ImageVector,
+    description: String,
+    modifier: Modifier = Modifier,
+    dark: Boolean = false,
+    onClick: () -> Unit
+) {
+    FilledIconButton(
+        onClick = onClick,
+        modifier = modifier.size(48.dp),
+        colors = IconButtonDefaults.filledIconButtonColors(
+            containerColor = if (dark) Color.Black.copy(alpha = 0.75f) else Color.White.copy(alpha = 0.9f),
+            contentColor = if (dark) Color.White else Color.Black
+        )
+    ) { Icon(icon, contentDescription = description) }
+}
+
+/** NÚT 4 – Ẩn/hiện thanh trạng thái + thanh điều hướng */
+@Composable
+fun FullScreenEffect(enabled: Boolean) {
+    val view = LocalView.current
+    DisposableEffect(enabled) {
+        val window = (view.context as Activity).window
+        val controller = WindowCompat.getInsetsController(window, view)
+        if (enabled) {
+            controller.systemBarsBehavior =
+                WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE  // vuốt mép để hiện tạm
+            controller.hide(WindowInsetsCompat.Type.systemBars())
+        } else {
+            controller.show(WindowInsetsCompat.Type.systemBars())
+        }
+        onDispose { controller.show(WindowInsetsCompat.Type.systemBars()) }  // rời màn → luôn hiện lại
+    }
+}
+
+/** Hộp thoại chọn nơi đặt hình nền (dùng ở B10, B11) */
+@Composable
+fun WallpaperTargetDialog(onDismiss: () -> Unit, onSelect: (Int) -> Unit) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("Đặt làm hình nền cho") },
+        text = {
+            Column {
+                TextButton(onClick = { onSelect(WallpaperManager.FLAG_SYSTEM) }) { Text("Màn hình chính") }
+                TextButton(onClick = { onSelect(WallpaperManager.FLAG_LOCK) }) { Text("Màn hình khoá") }
+                TextButton(onClick = {
+                    onSelect(WallpaperManager.FLAG_SYSTEM or WallpaperManager.FLAG_LOCK)
+                }) { Text("Cả hai") }
+            }
+        },
+        confirmButton = {},
+        dismissButton = { TextButton(onClick = onDismiss) { Text("Huỷ") } }
+    )
+}
+
+/** Dùng trước khi LƯU ẢNH.
+ *  Android 10+: không cần quyền → chạy action ngay.
+ *  Android 9- : hỏi quyền WRITE_EXTERNAL_STORAGE, người dùng đồng ý mới chạy action. */
+@Composable
+fun rememberStoragePermission(): (action: () -> Unit) -> Unit {
+    val context = LocalContext.current
+    var pendingAction by remember { mutableStateOf<(() -> Unit)?>(null) }
+
+    val launcher = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { granted ->
+        if (granted) pendingAction?.invoke()
+        else Toast.makeText(context, "Cần cấp quyền bộ nhớ để lưu ảnh", Toast.LENGTH_SHORT).show()
+        pendingAction = null
+    }
+
+    return { action ->
+        val needPermission = Build.VERSION.SDK_INT < Build.VERSION_CODES.Q &&
+            ContextCompat.checkSelfPermission(context, Manifest.permission.WRITE_EXTERNAL_STORAGE) !=
+            PackageManager.PERMISSION_GRANTED
+        if (needPermission) {
+            pendingAction = action
+            launcher.launch(Manifest.permission.WRITE_EXTERNAL_STORAGE)
+        } else {
+            action()
+        }
+    }
+}
+</script>
+    <p>Tiếp theo là màn chi tiết:</p>
+    <script type="text/plain" class="src" data-lang="kotlin" data-title="ui/DetailScreen.kt">
+package com.example.wallpaperapp.ui
+
+import android.graphics.Bitmap
+import android.widget.Toast
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.*
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.*
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.unit.dp
+import coil.compose.SubcomposeAsyncImage
+import coil.request.ImageRequest
+import com.example.wallpaperapp.data.WallpaperItem
+import com.example.wallpaperapp.util.ImageUtils
+import kotlinx.coroutines.launch
+
+@Composable
+fun DetailScreen(item: WallpaperItem, onBack: () -> Unit, onEdit: () -> Unit) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()                 // coroutine gắn với màn hình, chạy trên Main
+    val runWithStorage = rememberStoragePermission()     // Android 9: hỏi quyền trước khi lưu
+    var isFullScreen by rememberSaveable { mutableStateOf(false) }
+    var isWorking by remember { mutableStateOf(false) }
+    var showWallpaperDialog by remember { mutableStateOf(false) }
+
+    FullScreenEffect(enabled = isFullScreen)
+
+    // Tải Bitmap gốc → chạy action → hiện Toast kết quả (nếu có)
+    fun withBitmap(action: suspend (Bitmap) -> String?) {
+        if (isWorking) return
+        scope.launch {
+            isWorking = true
+            val bitmap = ImageUtils.loadBitmap(context, item.image.fullUrl)
+            val msg = if (bitmap == null) "Không tải được ảnh" else action(bitmap)
+            isWorking = false
+            msg?.let { Toast.makeText(context, it, Toast.LENGTH_SHORT).show() }
+        }
+    }
+
+    Box(Modifier.fillMaxSize().background(Color.Black)) {
+        SubcomposeAsyncImage(
+            model = ImageRequest.Builder(context).data(item.image.fullUrl).crossfade(true).build(),
+            contentDescription = item.image.tags,
+            contentScale = if (isFullScreen) ContentScale.Crop else ContentScale.Fit,
+            loading = {
+                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                    CircularProgressIndicator(color = Color.White)
+                }
+            },
+            modifier = Modifier
+                .fillMaxSize()
+                .clickable(                                   // chạm ảnh cũng bật/tắt fullscreen
+                    interactionSource = remember { MutableInteractionSource() },
+                    indication = null
+                ) { isFullScreen = !isFullScreen }
+        )
+
+        // NÚT 1 – BACK
+        if (!isFullScreen) {
+            RoundIconButton(
+                icon = Icons.AutoMirrored.Filled.ArrowBack,
+                description = "Quay lại",
+                dark = true,
+                onClick = onBack,
+                modifier = Modifier.align(Alignment.TopStart).statusBarsPadding().padding(16.dp)
+            )
+        }
+
+        Column(
+            modifier = Modifier.align(Alignment.TopEnd).statusBarsPadding().padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            // NÚT 4 – FULL SCREEN (luôn hiện để thoát được)
+            RoundIconButton(
+                icon = if (isFullScreen) Icons.Filled.FullscreenExit else Icons.Filled.Fullscreen,
+                description = "Toàn màn hình"
+            ) { isFullScreen = !isFullScreen }
+
+            if (!isFullScreen) {
+                // NÚT 2 – SAVE
+                RoundIconButton(Icons.Filled.Download, "Lưu ảnh") {
+                    runWithStorage {
+                        withBitmap { bmp ->
+                            val ok = ImageUtils.saveToGallery(context, bmp, "pixabay_${item.image.id}")
+                            if (ok) "Đã lưu vào album WallpaperApp" else "Lưu ảnh thất bại"
+                        }
+                    }
+                }
+                // NÚT 3 – SHARE
+                RoundIconButton(Icons.Filled.Share, "Chia sẻ") {
+                    withBitmap { bmp -> ImageUtils.shareBitmap(context, bmp); null }
+                }
+                // NÂNG CAO 1 – ĐẶT HÌNH NỀN
+                RoundIconButton(Icons.Filled.Wallpaper, "Đặt hình nền") { showWallpaperDialog = true }
+                // NÂNG CAO 2 – CHỈNH SỬA
+                RoundIconButton(Icons.Filled.Edit, "Chỉnh sửa", onClick = onEdit)
+            }
+        }
+
+        if (isWorking) CircularProgressIndicator(Modifier.align(Alignment.Center), color = Color.White)
+    }
+
+    if (showWallpaperDialog) {
+        WallpaperTargetDialog(onDismiss = { showWallpaperDialog = false }) { flags ->
+            showWallpaperDialog = false
+            withBitmap { bmp ->
+                if (ImageUtils.setWallpaper(context, bmp, flags)) "Đã đặt hình nền 🎉" else "Đặt hình nền thất bại"
+            }
+        }
+    }
+}
+</script>
+    <div class="explain"><b>Giải thích 4 nút</b>
+      <ul>
+        <li><b>Nút 1 – Back:</b> <code>onBack</code> → <code>navController.popBackStack()</code>, xoá màn chi tiết khỏi back stack và quay về lưới ở đúng vị trí cũ.</li>
+        <li><b>Nút 2 – Save, Nút 3 – Share:</b> đều cần <b>Bitmap thật</b>. Hàm <code>withBitmap</code> gom phần lặp lại: hiện vòng xoay, tải bitmap (Coil lấy từ cache nên rất nhanh), chạy hành động, rồi hiện Toast. Chi tiết lưu và chia sẻ nằm ở B9.</li>
+        <li><b>Nút 4 – Full screen:</b> đổi state <code>isFullScreen</code>. Có 3 việc xảy ra: (1) <code>FullScreenEffect</code> ẩn thanh hệ thống, (2) các nút khác ẩn đi, (3) ảnh đổi từ <code>Fit</code> (thấy trọn ảnh, có viền đen) sang <code>Crop</code> (lấp kín màn hình). <code>onDispose</code> bảo đảm thanh hệ thống luôn hiện lại khi rời màn.</li>
+        <li><b><code>rememberCoroutineScope</code></b> cho phép chạy coroutine khi bấm nút. Coroutine tự huỷ khi rời màn hình. Scope này chạy trên Main, nên hiện Toast trực tiếp được sau khi các hàm <code>suspend</code> làm xong việc ở thread nền.</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- B9 -->
+  <div class="step" id="s9">
+    <div class="badge">B9</div>
+    <h3>ImageUtils: tải Bitmap, Lưu, Chia sẻ (và hai hàm cho phần nâng cao)</h3>
+    <p class="goal"><b>Mục tiêu:</b> gom mọi xử lý ảnh vào một chỗ. Hàm nào nặng thì tự chuyển sang thread nền, nên gọi từ đâu cũng an toàn (main-safe).</p>
+    <script type="text/plain" class="src" data-lang="kotlin" data-title="util/ImageUtils.kt">
+package com.example.wallpaperapp.util
+
+import android.app.WallpaperManager
+import android.content.ContentValues
+import android.content.Context
+import android.content.Intent
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.ColorMatrixColorFilter
+import android.graphics.Matrix
+import android.graphics.Paint
+import android.media.MediaScannerConnection
+import android.os.Build
+import android.os.Environment
+import android.provider.MediaStore
+import androidx.core.content.FileProvider
+import androidx.core.graphics.drawable.toBitmap
+import coil.imageLoader
+import coil.request.ImageRequest
+import coil.request.SuccessResult
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import java.io.File
+import java.io.FileOutputStream
+import java.io.IOException
+import android.graphics.ColorMatrix as AndroidColorMatrix
+
+object ImageUtils {
+
+    /** Tải ảnh thành Bitmap, dùng lại cache của Coil.
+     *  allowHardware(false): bitmap "phần cứng" không vẽ/nén được → phải tắt. */
+    suspend fun loadBitmap(context: Context, url: String): Bitmap? {
+        val request = ImageRequest.Builder(context)
+            .data(url)
+            .allowHardware(false)
+            .build()
+        val result = context.imageLoader.execute(request)      // suspend, Coil tự chạy nền
+        return (result as? SuccessResult)?.drawable?.toBitmap()
+    }
+
+    /** NÚT 2 – Lưu vào thư viện Ảnh (album Pictures/WallpaperApp).
+     *  Android 10+: MediaStore, không cần quyền.
+     *  Android 9- : ghi file trực tiếp, CẦN quyền WRITE_EXTERNAL_STORAGE (xin ở UI trước khi gọi). */
+    suspend fun saveToGallery(context: Context, bitmap: Bitmap, fileName: String): Boolean =
+        withContext(Dispatchers.IO) {                          // ghi file → thread I/O
+            val name = "${fileName}_${System.currentTimeMillis()}.jpg"
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) saveWithMediaStore(context, bitmap, name)
+            else saveLegacy(context, bitmap, name)
+        }
+
+    /** Android 10+ (API 29+) */
+    private fun saveWithMediaStore(context: Context, bitmap: Bitmap, name: String): Boolean {
+        val resolver = context.contentResolver
+        val values = ContentValues().apply {
+            put(MediaStore.Images.Media.DISPLAY_NAME, name)
+            put(MediaStore.Images.Media.MIME_TYPE, "image/jpeg")
+            put(MediaStore.Images.Media.RELATIVE_PATH, "${Environment.DIRECTORY_PICTURES}/WallpaperApp")
+            put(MediaStore.Images.Media.IS_PENDING, 1)     // đang ghi → app khác chưa thấy
+        }
+        val uri = resolver.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, values) ?: return false
+        return try {
+            resolver.openOutputStream(uri)?.use { out ->
+                bitmap.compress(Bitmap.CompressFormat.JPEG, 95, out)
+            } ?: throw IOException("Không mở được OutputStream")
+            values.clear()
+            values.put(MediaStore.Images.Media.IS_PENDING, 0)   // ghi xong → hiện trong Ảnh
+            resolver.update(uri, values, null, null)
+            true
+        } catch (e: Exception) {
+            resolver.delete(uri, null, null)                    // lỗi → xoá file dở dang
+            false
+        }
+    }
+
+    /** Android 9 trở xuống (API ≤ 28) */
+    @Suppress("DEPRECATION")
+    private fun saveLegacy(context: Context, bitmap: Bitmap, name: String): Boolean = try {
+        val dir = File(
+            Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_PICTURES), "WallpaperApp"
+        ).apply { mkdirs() }
+        val file = File(dir, name)
+        FileOutputStream(file).use { bitmap.compress(Bitmap.CompressFormat.JPEG, 95, it) }
+        // báo hệ thống quét file mới để nó hiện trong app Thư viện/Ảnh
+        MediaScannerConnection.scanFile(context, arrayOf(file.absolutePath), arrayOf("image/jpeg"), null)
+        true
+    } catch (e: Exception) {
+        false
+    }
+
+    /** NÚT 3 – Chia sẻ ảnh (file thật, không chỉ link) sang app khác */
+    suspend fun shareBitmap(context: Context, bitmap: Bitmap) {
+        val uri = withContext(Dispatchers.IO) {
+            val dir = File(context.cacheDir, "images").apply { mkdirs() }   // khớp file_paths.xml
+            val file = File(dir, "shared_image.jpg")
+            FileOutputStream(file).use { bitmap.compress(Bitmap.CompressFormat.JPEG, 95, it) }
+            FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", file)
+        }
+        // quay lại Main → mở hộp chọn ứng dụng
+        val intent = Intent(Intent.ACTION_SEND).apply {
+            type = "image/jpeg"
+            putExtra(Intent.EXTRA_STREAM, uri)
+            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)   // cho app nhận quyền đọc
+        }
+        context.startActivity(Intent.createChooser(intent, "Chia sẻ ảnh qua…"))
+    }
+
+    /** NÂNG CAO 1 – Đặt hình nền. flags: FLAG_SYSTEM / FLAG_LOCK / cả hai */
+    suspend fun setWallpaper(context: Context, bitmap: Bitmap, flags: Int): Boolean =
+        withContext(Dispatchers.IO) {
+            try {
+                WallpaperManager.getInstance(context).setBitmap(bitmap, null, true, flags)
+                true
+            } catch (e: Exception) {
+                false
+            }
+        }
+
+    /** NÂNG CAO 2 – Áp bộ lọc màu + xoay lên bitmap thật (để lưu / đặt hình nền) */
+    suspend fun applyEdits(src: Bitmap, colorMatrix: AndroidColorMatrix, rotation: Float): Bitmap =
+        withContext(Dispatchers.Default) {                    // tính toán pixel → thread CPU
+            val colored = Bitmap.createBitmap(src.width, src.height, Bitmap.Config.ARGB_8888)
+            val paint = Paint().apply { colorFilter = ColorMatrixColorFilter(colorMatrix) }
+            Canvas(colored).drawBitmap(src, 0f, 0f, paint)
+            if (rotation % 360f == 0f) colored
+            else Bitmap.createBitmap(
+                colored, 0, 0, colored.width, colored.height,
+                Matrix().apply { postRotate(rotation) }, true
+            )
+        }
+}
+</script>
+    <div class="explain"><b>Giải thích</b>
+      <ul>
+        <li><b>MediaStore</b> là "cơ sở dữ liệu" ảnh của hệ thống. Ta <code>insert</code> một bản ghi để nhận về <code>Uri</code>, rồi ghi byte JPEG vào Uri đó. <code>IS_PENDING = 1</code> trong lúc ghi giúp app Ảnh không hiện file đang ghi dở.</li>
+        <li><b>Chia sẻ file ảnh thật</b> thay vì gửi link: người nhận thấy ảnh ngay. Link <code>largeImageURL</code> của Pixabay cũng chỉ có hiệu lực tạm thời.</li>
+        <li><b>Threads:</b> ghi file và đặt hình nền chạy trên <code>Dispatchers.IO</code>, áp bộ lọc trên <code>Dispatchers.Default</code>. <code>startActivity</code> chạy trên Main sau khi <code>withContext</code> trả kết quả.</li>
+        <li><b>Android 9 trở xuống</b> không có <code>RELATIVE_PATH</code>/<code>IS_PENDING</code>, nên <code>saveLegacy</code> ghi thẳng file vào <code>Pictures/WallpaperApp</code> rồi gọi <code>MediaScannerConnection</code> để ảnh hiện trong app Thư viện. Nhánh này cần quyền <code>WRITE_EXTERNAL_STORAGE</code>, được xin ở UI bằng <code>rememberStoragePermission()</code> (xem Components.kt ở B8) trước khi gọi <code>saveToGallery</code>.</li>
+      </ul>
+    </div>
+    <div class="verify">Bấm Lưu → mở app <b>Photos/Ảnh</b> trên máy ảo, thấy album <i>WallpaperApp</i>. Bấm Share → hộp chọn ứng dụng hiện ra, gửi được ảnh qua Messages/Gmail.</div>
+  </div>
+
+  <!-- B10 -->
+  <div class="step" id="s10">
+    <div class="badge">B10</div>
+    <h3>Nâng cao 1: Đặt làm hình nền</h3>
+    <p class="goal"><b>Mục tiêu:</b> đặt ảnh làm hình nền cho màn hình chính, màn hình khoá, hoặc cả hai.</p>
+    <p>Phần này <b>đã có sẵn</b> trong code các bước trước, tóm tắt lại như sau:</p>
+    <ol class="flow">
+      <li>Manifest có quyền <code>SET_WALLPAPER</code> (B2). Đây là quyền thường nên không phải hỏi người dùng.</li>
+      <li>Nút <b>Wallpaper</b> ở DetailScreen bật <code>showWallpaperDialog</code> (B8).</li>
+      <li><code>WallpaperTargetDialog</code> cho chọn <code>FLAG_SYSTEM</code>, <code>FLAG_LOCK</code> hoặc cả hai (B8).</li>
+      <li><code>ImageUtils.setWallpaper()</code> gọi <code>WallpaperManager.setBitmap(bitmap, null, true, flags)</code> trên thread I/O (B9).</li>
+    </ol>
+    <div class="explain"><b>Giải thích tham số <code>setBitmap(bitmap, visibleCropHint, allowBackup, which)</code></b>
+      <ul>
+        <li><code>visibleCropHint = null</code>: dùng toàn bộ ảnh. Có thể truyền một <code>Rect</code> để chỉ định vùng hiển thị.</li>
+        <li><code>allowBackup = true</code>: cho phép sao lưu hình nền cùng dữ liệu máy.</li>
+        <li><code>which</code>: phải dùng hằng số cờ, kết hợp bằng <code>or</code> (bitwise OR).</li>
+      </ul>
+    </div>
+    <div class="callout"><b class="t">Cách khác (tuỳ chọn)</b><p><code>WallpaperManager.getInstance(ctx).getCropAndSetWallpaperIntent(uri)</code> mở màn hình cắt ảnh có sẵn của hệ thống. Cách này cần <code>content://</code> URI, ví dụ từ MediaStore sau khi lưu. Một số máy không hỗ trợ nên cần <code>try/catch</code>.</p></div>
+    <div class="verify">Chọn "Màn hình chính" → bấm Home trên máy ảo, hình nền đã đổi.</div>
+  </div>
+
+  <!-- B11 -->
+  <div class="step" id="s11">
+    <div class="badge">B11</div>
+    <h3>Nâng cao 2: Chỉnh sửa ảnh (bộ lọc, sáng, tương phản, bão hoà, xoay)</h3>
+    <p class="goal"><b>Mục tiêu:</b> xem trước theo thời gian thực khi kéo slider, rồi xuất ảnh đã chỉnh để <b>Lưu</b> hoặc <b>Đặt hình nền</b>. Hai tính năng nâng cao nối với nhau nên demo rất thuyết phục.</p>
+    <div class="callout ok"><b class="t">Tính năng này có hợp lý không?</b><p>Hợp lý. Đây là tính năng nâng cao thật sự: dùng phép biến đổi ma trận màu, xử lý Bitmap trên thread nền, và vẫn bám chủ đề "wallpaper", vì người dùng chỉnh ảnh cho hợp gu trước khi đặt hình nền. Chỉ nên làm ở mức bộ lọc màu + xoay, không cần cắt ảnh hay vẽ lên ảnh, để tránh tốn thời gian.</p></div>
+    <script type="text/plain" class="src" data-lang="kotlin" data-title="util/ColorMatrixBuilder.kt">
+package com.example.wallpaperapp.util
+
+import android.graphics.ColorMatrix as AndroidColorMatrix
+
+enum class PhotoFilter(val label: String) {
+    NONE("Gốc"), GRAYSCALE("Trắng đen"), SEPIA("Sepia"), INVERT("Âm bản")
+}
+
+object ColorMatrixBuilder {
+
+    /**
+     * brightness: -100..100 (cộng vào mỗi kênh màu 0..255)
+     * contrast  : 0.5..2    (1 = giữ nguyên)
+     * saturation: 0..2      (0 = xám, 1 = giữ nguyên)
+     */
+    fun build(brightness: Float, contrast: Float, saturation: Float, filter: PhotoFilter): AndroidColorMatrix {
+        val m = AndroidColorMatrix()                       // ma trận đơn vị (không đổi gì)
+
+        // 1) Độ bão hoà
+        m.postConcat(AndroidColorMatrix().apply { setSaturation(saturation) })
+
+        // 2) Tương phản: nhân hệ số, dịch để điểm xám 128 đứng yên
+        val t = (1f - contrast) * 128f
+        m.postConcat(AndroidColorMatrix(floatArrayOf(
+            contrast, 0f, 0f, 0f, t,
+            0f, contrast, 0f, 0f, t,
+            0f, 0f, contrast, 0f, t,
+            0f, 0f, 0f, 1f, 0f
+        )))
+
+        // 3) Độ sáng: cộng thẳng vào R, G, B
+        m.postConcat(AndroidColorMatrix(floatArrayOf(
+            1f, 0f, 0f, 0f, brightness,
+            0f, 1f, 0f, 0f, brightness,
+            0f, 0f, 1f, 0f, brightness,
+            0f, 0f, 0f, 1f, 0f
+        )))
+
+        // 4) Bộ lọc có sẵn
+        when (filter) {
+            PhotoFilter.NONE -> Unit
+            PhotoFilter.GRAYSCALE -> m.postConcat(AndroidColorMatrix().apply { setSaturation(0f) })
+            PhotoFilter.SEPIA -> m.postConcat(AndroidColorMatrix(floatArrayOf(
+                0.393f, 0.769f, 0.189f, 0f, 0f,
+                0.349f, 0.686f, 0.168f, 0f, 0f,
+                0.272f, 0.534f, 0.131f, 0f, 0f,
+                0f, 0f, 0f, 1f, 0f
+            )))
+            PhotoFilter.INVERT -> m.postConcat(AndroidColorMatrix(floatArrayOf(
+                -1f, 0f, 0f, 0f, 255f,
+                0f, -1f, 0f, 0f, 255f,
+                0f, 0f, -1f, 0f, 255f,
+                0f, 0f, 0f, 1f, 0f
+            )))
+        }
+        return m
+    }
+}
+</script>
+    <script type="text/plain" class="src" data-lang="kotlin" data-title="ui/EditScreen.kt">
+package com.example.wallpaperapp.ui
+
+import android.graphics.Bitmap
+import android.widget.Toast
+import androidx.compose.foundation.background
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.filled.Rotate90DegreesCw
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.unit.dp
+import coil.compose.AsyncImage
+import com.example.wallpaperapp.data.WallpaperItem
+import com.example.wallpaperapp.util.ColorMatrixBuilder
+import com.example.wallpaperapp.util.ImageUtils
+import com.example.wallpaperapp.util.PhotoFilter
+import kotlinx.coroutines.launch
+import androidx.compose.ui.graphics.ColorMatrix as ComposeColorMatrix
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun EditScreen(item: WallpaperItem, onBack: () -> Unit) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val runWithStorage = rememberStoragePermission()
+
+    var brightness by rememberSaveable { mutableFloatStateOf(0f) }
+    var contrast by rememberSaveable { mutableFloatStateOf(1f) }
+    var saturation by rememberSaveable { mutableFloatStateOf(1f) }
+    var filter by rememberSaveable { mutableStateOf(PhotoFilter.NONE) }
+    var rotation by rememberSaveable { mutableFloatStateOf(0f) }
+    var isWorking by remember { mutableStateOf(false) }
+    var showWallpaperDialog by remember { mutableStateOf(false) }
+
+    // Tính lại ma trận chỉ khi 1 trong 4 giá trị thay đổi
+    val matrix = remember(brightness, contrast, saturation, filter) {
+        ColorMatrixBuilder.build(brightness, contrast, saturation, filter)
+    }
+
+    // Tải ảnh gốc → áp chỉnh sửa (thread nền) → chạy action → Toast
+    fun exportAndRun(action: suspend (Bitmap) -> String) {
+        if (isWorking) return
+        scope.launch {
+            isWorking = true
+            val src = ImageUtils.loadBitmap(context, item.image.fullUrl)
+            val msg = if (src == null) "Không tải được ảnh"
+                      else action(ImageUtils.applyEdits(src, matrix, rotation))
+            isWorking = false
+            Toast.makeText(context, msg, Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    Scaffold(
+        topBar = {
+            TopAppBar(
+                title = { Text("Chỉnh sửa ảnh") },
+                navigationIcon = {
+                    IconButton(onClick = onBack) {
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Quay lại")
+                    }
+                }
+            )
+        }
+    ) { padding ->
+        Column(
+            Modifier.padding(padding).fillMaxSize().verticalScroll(rememberScrollState())
+                .padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            // XEM TRƯỚC – GPU áp ColorFilter, kéo slider vẫn mượt
+            Box(
+                Modifier.fillMaxWidth().height(340.dp).background(Color.Black).clipToBounds(),
+                contentAlignment = Alignment.Center
+            ) {
+                AsyncImage(
+                    model = item.image.fullUrl,
+                    contentDescription = null,
+                    contentScale = ContentScale.Fit,
+                    colorFilter = ColorFilter.colorMatrix(ComposeColorMatrix(matrix.array)),
+                    modifier = Modifier.fillMaxSize().rotate(rotation)
+                )
+                if (isWorking) CircularProgressIndicator(color = Color.White)
+            }
+
+            // Bộ lọc có sẵn
+            Row(Modifier.horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                PhotoFilter.entries.forEach { f ->
+                    FilterChip(selected = filter == f, onClick = { filter = f }, label = { Text(f.label) })
+                }
+            }
+
+            LabeledSlider("Độ sáng", brightness, -100f..100f) { brightness = it }
+            LabeledSlider("Tương phản", contrast, 0.5f..2f) { contrast = it }
+            LabeledSlider("Độ bão hoà", saturation, 0f..2f) { saturation = it }
+
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedButton(onClick = { rotation = (rotation + 90f) % 360f }) {
+                    Icon(Icons.Filled.Rotate90DegreesCw, null); Spacer(Modifier.width(6.dp)); Text("Xoay 90°")
+                }
+                OutlinedButton(onClick = {
+                    brightness = 0f; contrast = 1f; saturation = 1f
+                    filter = PhotoFilter.NONE; rotation = 0f
+                }) {
+                    Icon(Icons.Filled.Refresh, null); Spacer(Modifier.width(6.dp)); Text("Đặt lại")
+                }
+            }
+
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Button(modifier = Modifier.weight(1f), onClick = {
+                    runWithStorage {
+                        exportAndRun { bmp ->
+                            if (ImageUtils.saveToGallery(context, bmp, "edited_${item.image.id}"))
+                                "Đã lưu ảnh đã chỉnh" else "Lưu thất bại"
+                        }
+                    }
+                }) { Text("Lưu ảnh") }
+                Button(modifier = Modifier.weight(1f), onClick = { showWallpaperDialog = true }) {
+                    Text("Đặt hình nền")
+                }
+            }
+        }
+    }
+
+    if (showWallpaperDialog) {
+        WallpaperTargetDialog(onDismiss = { showWallpaperDialog = false }) { flags ->
+            showWallpaperDialog = false
+            exportAndRun { bmp ->
+                if (ImageUtils.setWallpaper(context, bmp, flags)) "Đã đặt ảnh đã chỉnh làm hình nền" else "Thất bại"
+            }
+        }
+    }
+}
+
+@Composable
+fun LabeledSlider(
+    label: String,
+    value: Float,
+    range: ClosedFloatingPointRange<Float>,
+    onChange: (Float) -> Unit
+) {
+    Column(Modifier.fillMaxWidth()) {
+        Text("$label: ${"%.2f".format(value)}", style = MaterialTheme.typography.labelLarge)
+        Slider(value = value, onValueChange = onChange, valueRange = range)
+    }
+}
+</script>
+    <div class="explain"><b>Giải thích</b>
+      <ul>
+        <li><b>Một ma trận, hai cách dùng:</b> <code>ColorMatrixBuilder</code> trả về <code>android.graphics.ColorMatrix</code>. Để xem trước, ta chuyển sang ColorMatrix của Compose bằng <code>matrix.array</code>, cùng 20 số. Để xuất ảnh, truyền thẳng vào <code>ColorMatrixColorFilter</code>. Nhờ vậy ảnh lưu ra <b>giống hệt</b> bản xem trước.</li>
+        <li><b><code>postConcat</code></b> ghép ma trận theo thứ tự: bão hoà → tương phản → sáng → bộ lọc. Ghép 4 ma trận thành 1, nên mỗi pixel chỉ phải tính một lần.</li>
+        <li><b><code>import ... as</code></b> đặt bí danh để tránh trùng tên, vì Compose và Android đều có lớp tên <code>ColorMatrix</code>.</li>
+        <li><b>Xoay:</b> khi xem trước dùng <code>Modifier.rotate()</code> (chỉ xoay lúc vẽ). Khi xuất ảnh dùng <code>Matrix.postRotate()</code> để tạo bitmap mới đã xoay thật.</li>
+        <li><b>Threads:</b> <code>applyEdits</code> duyệt khoảng 1 triệu pixel. Nó chạy trên <code>Dispatchers.Default</code> nên UI không bị khựng.</li>
+      </ul>
+    </div>
+    <div class="verify">Chọn Sepia, tăng sáng, xoay 90° → bấm "Đặt hình nền" → màn hình chính có hình nền đúng như bản xem trước.</div>
+  </div>
+
+  <!-- B12 -->
+  <div class="step" id="s12">
+    <div class="badge">B12</div>
+    <h3>Làm đẹp UI (điểm "Nice UI")</h3>
+    <p class="goal"><b>Mục tiêu:</b> những chỉnh sửa nhỏ nhưng làm app trông chuyên nghiệp hơn hẳn.</p>
+    <div class="grid2">
+      <div class="card"><b>Đã có trong code</b>
+        <ul>
+          <li>Bo góc 16dp, khoảng cách 8dp đều nhau</li>
+          <li>Tên tác giả trên nền gradient tối</li>
+          <li>Ảnh hiện dần (<code>crossfade</code>)</li>
+          <li>Nền placeholder khi ảnh chưa tải xong</li>
+          <li>Trạng thái loading, rỗng, lỗi (Snackbar + nút Thử lại)</li>
+          <li>Màn chi tiết nền đen, nút tròn mờ giống ảnh mẫu</li>
+        </ul>
+      </div>
+      <div class="card"><b>Gợi ý thêm nếu còn thời gian</b>
+        <ul>
+          <li>Dark mode: template Material 3 đã hỗ trợ sẵn, chỉ cần kiểm tra màu chữ</li>
+          <li>Dòng ghi nguồn "Images from Pixabay" dưới ô tìm kiếm</li>
+          <li>Hàng chip gợi ý từ khoá: Nature, City, Space…</li>
+          <li>Hiện lượt like/download ở màn chi tiết</li>
+          <li>Icon app riêng: <i>res → New → Image Asset</i></li>
+          <li>Đổi tên app trong <code>strings.xml</code></li>
+        </ul>
+      </div>
+    </div>
+    <details><summary>Code mẫu: hàng chip gợi ý từ khoá (đặt dưới SearchField)</summary>
+      <script type="text/plain" class="src" data-lang="kotlin" data-title="Gợi ý từ khoá">
+val suggestions = listOf("nature", "city", "space", "flowers", "ocean", "mountain")
+
+Row(
+    Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 12.dp),
+    horizontalArrangement = Arrangement.spacedBy(8.dp)
+) {
+    suggestions.forEach { s ->
+        SuggestionChip(onClick = { onSearch(s) }, label = { Text(s) })
+    }
+}
+</script>
+      <p style="font-size:14px">Để đưa vào <code>topBar</code>, bọc <code>SearchField</code> và hàng chip trong một <code>Column</code>. Nếu muốn ô tìm kiếm hiện đúng từ khoá vừa bấm, chuyển state <code>text</code> lên ViewModel (dùng <code>state.query</code>).</p>
+    </details>
+  </div>
+</section>
+
+<!-- ================= ERRORS ================= -->
+<section id="errors">
+  <h2>Lỗi thường gặp và cách sửa</h2>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Triệu chứng</th><th>Nguyên nhân</th><th>Cách sửa</th></tr></thead>
+    <tbody>
+      <tr><td>Ảnh không hiện, Logcat báo <code>Permission denied (missing INTERNET permission?)</code></td><td>Thiếu quyền mạng</td><td>Thêm <code>&lt;uses-permission android:name="android.permission.INTERNET"/&gt;</code></td></tr>
+      <tr><td><code>HTTP 400</code> / "Invalid or missing API key"</td><td>Key sai hoặc rỗng</td><td>Kiểm tra <code>local.properties</code>, rồi Sync và Rebuild để BuildConfig được sinh lại</td></tr>
+      <tr><td><code>HTTP 400</code> "page is out of valid range"</td><td>Xin trang vượt <code>totalHits</code> (tối đa 500 ảnh)</td><td>Kiểm tra <code>currentPage * perPage &gt;= totalHits</code> trước khi gọi (đã có ở B5)</td></tr>
+      <tr><td><code>Unresolved reference: BuildConfig</code></td><td>Chưa bật sinh BuildConfig</td><td><code>buildFeatures { buildConfig = true }</code></td></tr>
+      <tr><td>Crash <code>Key "123" was already used</code></td><td>Trùng id trong lưới</td><td>Lọc trùng <code>filter { it.id !in oldIds }</code></td></tr>
+      <tr><td>Ô ảnh đổi chiều cao khi cuộn</td><td>Random trong Composable</td><td>Sinh chiều cao trong ViewModel (B5)</td></tr>
+      <tr><td>Kéo xuống có tải nhưng không thấy ảnh mới</td><td>Lưới giữ vị trí theo key, ảnh mới nằm phía trên</td><td><code>gridState.animateScrollToItem(0)</code> (B6)</td></tr>
+      <tr><td><code>Unresolved reference: PullToRefreshBox</code></td><td>material3 cũ hơn 1.3.0</td><td>Nâng Compose BOM trong <code>libs.versions.toml</code></td></tr>
+      <tr><td><code>Software rendering doesn't support hardware bitmaps</code></td><td>Bitmap phần cứng của Coil</td><td><code>.allowHardware(false)</code> khi tải bitmap (B9)</td></tr>
+      <tr><td><code>Failed to find configured root that contains ...</code></td><td><code>file_paths.xml</code> không khớp thư mục ghi file</td><td><code>cache-path path="images/"</code> và <code>File(cacheDir, "images")</code></td></tr>
+      <tr><td>Thoát màn chi tiết khi đang fullscreen thì thanh trạng thái mất luôn</td><td>Không khôi phục thanh hệ thống</td><td><code>onDispose { controller.show(...) }</code> (B8)</td></tr>
+      <tr><td><code>minSdk(API 29) &gt; deviceSdk(API 28)</code> khi cài lên máy thật</td><td>Máy chạy Android thấp hơn <code>minSdk</code></td><td>Hạ <code>minSdk</code> (bài này dùng 27) và xử lý nhánh Android 9 cho nút Save (B9)</td></tr>
+      <tr><td>Lưới có tên tác giả nhưng ảnh xám; Logcat (filter <code>COIL</code>) báo <code>HTTP 429</code></td><td>Máy chủ <code>pixabay.com/get/</code> giới hạn lượt tải</td><td>Dùng <code>gridUrl</code>/<code>fullUrl</code> suy từ <code>previewURL</code> (CDN), xem B3</td></tr>
+      <tr><td>Icon thanh trạng thái không thấy ở màn chi tiết (đen trên nền đen)</td><td>Theme sáng dùng icon tối</td><td><code>controller.isAppearanceLightStatusBars = false</code> khi vào màn chi tiết, trả lại khi rời màn (<code>LightSystemBarIconsEffect</code> trong project)</td></tr>
+      <tr><td>Máy ảo không có mạng</td><td>Lỗi emulator hoặc DNS</td><td>Cold Boot máy ảo, hoặc thử mở trình duyệt trong máy ảo trước</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<!-- ================= CHECKLIST ================= -->
+<section id="checklist">
+  <h2>Checklist trước khi nộp</h2>
+  <p>Tick từng mục sau khi đã <b>tự kiểm tra trên máy ảo hoặc máy thật</b>. Trạng thái được lưu trên trình duyệt này.</p>
+  <div class="score-bar"><span id="scoreText">0 / 10.5 điểm</span><div class="score-track"><div class="score-fill" id="scoreFill"></div></div></div>
+  <ul class="check" id="checkList">
+    <li><input type="checkbox" id="c1" data-p="2"><label for="c1">Mở app, lưới hiện ảnh từ Pixabay</label><span class="p">2đ</span></li>
+    <li><input type="checkbox" id="c2" data-p="1"><label for="c2">Kéo xuống thì tải thêm ảnh vào cùng danh sách, ảnh cũ vẫn còn</label><span class="p">1đ</span></li>
+    <li><input type="checkbox" id="c3" data-p="1"><label for="c3">Ảnh mới nằm trên đầu, có vòng xoay pull-to-refresh</label><span class="p">1đ</span></li>
+    <li><input type="checkbox" id="c4" data-p="1"><label for="c4">Các ô có chiều cao ngẫu nhiên và không đổi khi cuộn</label><span class="p">1đ</span></li>
+    <li><input type="checkbox" id="c5" data-p="2"><label for="c5">Tìm kiếm ra đúng ảnh; kéo xuống khi đang tìm thì tải thêm kết quả; xoá từ khoá thì về danh sách mặc định</label><span class="p">2đ</span></li>
+    <li><input type="checkbox" id="c6" data-p="0.5"><label for="c6">Nút Back quay về lưới, giữ nguyên vị trí cuộn</label><span class="p">0.5đ</span></li>
+    <li><input type="checkbox" id="c7" data-p="0.5"><label for="c7">Nút Save: ảnh xuất hiện trong app Ảnh (Pictures/WallpaperApp)</label><span class="p">0.5đ</span></li>
+    <li><input type="checkbox" id="c8" data-p="0.5"><label for="c8">Nút Share: mở hộp chọn app và gửi được ảnh</label><span class="p">0.5đ</span></li>
+    <li><input type="checkbox" id="c9" data-p="0.5"><label for="c9">Nút Full screen: ẩn/hiện thanh hệ thống và các nút; thoát màn thì thanh trạng thái hiện lại</label><span class="p">0.5đ</span></li>
+    <li><input type="checkbox" id="c10" data-p="0.5"><label for="c10">Đặt hình nền hoạt động cho màn hình chính và màn hình khoá</label><span class="p">0.5đ</span></li>
+    <li><input type="checkbox" id="c11" data-p="0.5"><label for="c11">Chỉnh sửa ảnh: bộ lọc, slider, xoay; lưu hoặc đặt hình nền ảnh đã chỉnh</label><span class="p">0.5đ</span></li>
+    <li><input type="checkbox" id="c12" data-p="0.5"><label for="c12">UI gọn đẹp, có trạng thái loading/lỗi; giải thích được phần Threads (coroutine, Dispatchers)</label><span class="p">0.5đ</span></li>
+  </ul>
+  <div class="callout warn"><b class="t">Trước khi nén file nộp</b>
+    <p>• Chạy <b>Build → Clean Project</b> rồi xoá thư mục <code>build/</code> và <code>app/build/</code> để file nhẹ hơn.<br>
+    • Kiểm tra lại <code>local.properties</code>: nếu thầy cần chạy app, ghi chú cho thầy cách thêm <code>PIXABAY_KEY</code>, hoặc kèm key theo hướng dẫn nộp bài của lớp.<br>
+    • Ôn lại phần giải thích ở từng bước. Thầy thường hỏi "dòng này làm gì?", nhất là ở B5 (ảnh mới lên đầu, chiều cao ngẫu nhiên) và phần Threads.</p>
+  </div>
+  <p style="margin-top:20px"><button class="icon-btn" id="resetCheck">Bỏ tick tất cả</button></p>
+</section>
+
+</main>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script>
+(function(){
+  // ---- Code blocks: dựng từ <script type="text/plain"> để không phải escape ----
+  document.querySelectorAll('script.src').forEach(function(s){
+    var lang = s.dataset.lang || 'plaintext';
+    var fig = document.createElement('figure'); fig.className = 'code';
+    var cap = document.createElement('figcaption');
+    var name = document.createElement('span'); name.textContent = s.dataset.title || lang;
+    var btn = document.createElement('button'); btn.type = 'button'; btn.textContent = 'Sao chép';
+    cap.append(name, btn);
+    var pre = document.createElement('pre'); var code = document.createElement('code');
+    code.className = 'language-' + lang;
+    code.textContent = s.textContent.replace(/^\n/, '').replace(/\s+$/, '');
+    pre.appendChild(code); fig.append(cap, pre); s.replaceWith(fig);
+    if (window.hljs && lang !== 'plaintext') { try { hljs.highlightElement(code); } catch(e){} }
+    btn.addEventListener('click', function(){
+      var text = code.textContent;
+      var done = function(){ btn.textContent = 'Đã chép ✓'; setTimeout(function(){ btn.textContent = 'Sao chép'; }, 1500); };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done, function(){ fallback(text); done(); });
+      } else { fallback(text); done(); }
+    });
+  });
+  function fallback(t){ var ta=document.createElement('textarea'); ta.value=t; document.body.appendChild(ta); ta.select(); try{document.execCommand('copy');}catch(e){} ta.remove(); }
+
+  // ---- Storage helpers ----
+  function load(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }
+  function save(k,v){ try { localStorage.setItem(k,v); } catch(e){} }
+
+  // ---- Theme ----
+  var root = document.documentElement;
+  var saved = load('wp-guide-theme'); if (saved) root.setAttribute('data-theme', saved);
+  document.getElementById('themeBtn').addEventListener('click', function(){
+    var cur = root.getAttribute('data-theme');
+    var isDark = cur ? cur === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;
+    var next = isDark ? 'light' : 'dark';
+    root.setAttribute('data-theme', next); save('wp-guide-theme', next);
+  });
+
+  // ---- Mobile menu ----
+  var toc = document.getElementById('toc');
+  document.getElementById('menuBtn').addEventListener('click', function(){ toc.classList.toggle('open'); });
+  toc.addEventListener('click', function(e){ if (e.target.tagName === 'A') toc.classList.remove('open'); });
+
+  // ---- Reading progress + active TOC ----
+  var bar = document.getElementById('progress');
+  window.addEventListener('scroll', function(){
+    var h = document.documentElement.scrollHeight - innerHeight;
+    bar.style.width = (h > 0 ? scrollY / h * 100 : 0) + '%';
+  }, {passive:true});
+  var links = Array.prototype.slice.call(toc.querySelectorAll('a'));
+  var targets = links.map(function(a){ return document.querySelector(a.getAttribute('href')); }).filter(Boolean);
+  if ('IntersectionObserver' in window) {
+    var obs = new IntersectionObserver(function(entries){
+      entries.forEach(function(en){
+        if (en.isIntersecting) {
+          links.forEach(function(a){ a.classList.toggle('active', a.getAttribute('href') === '#' + en.target.id); });
+        }
+      });
+    }, {rootMargin: '-70px 0px -70% 0px'});
+    targets.forEach(function(t){ obs.observe(t); });
+  }
+
+  // ---- Checklist ----
+  var boxes = document.querySelectorAll('#checkList input');
+  var state = {}; try { state = JSON.parse(load('wp-guide-check') || '{}'); } catch(e){ state = {}; }
+  function refresh(){
+    var total = 0;
+    boxes.forEach(function(b){ b.closest('li').classList.toggle('done', b.checked); if (b.checked) total += parseFloat(b.dataset.p); });
+    document.getElementById('scoreText').textContent = (Math.round(total*10)/10) + ' / 10.5 điểm';
+    document.getElementById('scoreFill').style.width = (total / 10.5 * 100) + '%';
+  }
+  boxes.forEach(function(b){
+    b.checked = !!state[b.id];
+    b.addEventListener('change', function(){ state[b.id] = b.checked; save('wp-guide-check', JSON.stringify(state)); refresh(); });
+  });
+  document.getElementById('resetCheck').addEventListener('click', function(){
+    state = {}; save('wp-guide-check', '{}'); boxes.forEach(function(b){ b.checked = false; }); refresh();
+  });
+  refresh();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,463 @@
+        <!-- ==========================================
+             CHƯƠNG 04: CÁC KIẾN TRÚC GIAO DIỆN: MVC, MVVM & JETPACK COMPOSE
+             ========================================== -->
+        <section id="chapter-04" class="chapter-container">
+          <div class="chapter-header">
+            <div class="chapter-badge">Chương 04 • Bài giảng A05.a</div>
+            <h2 class="chapter-title">Kiến Trúc UI Hiện Đại: Từ MVC Truyền Thống, MVVM StateFlow Đến Jetpack Compose</h2>
+            <p class="chapter-lead">Mổ xẻ chi tiết 3 mô hình kiến trúc giao diện quan trọng nhất trong lộ trình phát triển Android: tách biệt trách nhiệm trong MVC, luồng dữ liệu đơn hướng (UDF) và sống sót qua xoay màn hình với MVVM, cùng mô hình giao diện khai báo (Declarative UI) với Jetpack Compose.</p>
+          </div>
+
+          <!-- Lesson 4.1 -->
+          <article id="lesson-4-1" class="lesson-card">
+            <div class="lesson-header">
+              <span class="lesson-id">Bài học 4.1</span>
+              <h3 class="lesson-title">Mô Hình Model-View-Controller (MVC) Trong Android</h3>
+            </div>
+
+            <div class="concept-grid">
+              <div class="concept-card">
+                <h4 class="concept-title">1. What is MVC? (Bản chất phân vai)</h4>
+                <p class="step-desc">
+                  Mô hình MVC phân định rõ 3 thành phần nhằm tách rời UI, dữ liệu và logic điều khiển:
+                </p>
+                <div class="diagram-container">
+                  <div class="mermaid">
+flowchart LR
+    User(["Người dùng"]) -->|"1. Tương tác nhấn nút (+1)"| V["VIEW<br/>(activity_counter.xml)"]
+    V -->|"2. Phát sinh sự kiện Click"| C["CONTROLLER<br/>(CounterActivity.kt)"]
+    C -->|"3. Gọi nghiệp vụ increment()"| M["MODEL<br/>(CounterModel.kt)"]
+    M -->|"4. Trả về count mới (0 -> 1)"| C
+    C -->|"5. Gọi lệnh render():<br/>tvCount.text = '1'"| V
+
+    style M fill:#e0e7ff,stroke:#4338ca,stroke-width:2px
+    style V fill:#dcfce7,stroke:#15803d,stroke-width:2px
+    style C fill:#fef3c7,stroke:#b45309,stroke-width:2px
+                  </div>
+                  <div class="diagram-caption">Hình 4.1: Vòng lặp luân chuyển sự kiện và cập nhật giao diện trong mô hình MVC Android</div>
+                </div>
+
+                <div class="table-responsive">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Thành Phần</th>
+                        <th>Hiện Thực Trong Android</th>
+                        <th>Trách Nhiệm Cốt Lõi</th>
+                        <th>Quy Tắc Vàng</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td><strong>Model</strong></td>
+                        <td><code>CounterModel.kt</code> (Thuần Kotlin)</td>
+                        <td>Chứa dữ liệu ứng dụng (state) và các hàm biến đổi logic (business rules).</td>
+                        <td><strong>TUYỆT ĐỐI KHÔNG tham chiếu đến TextView, Button, Activity hay Android Context!</strong> Có thể viết Unit Test chạy độc lập mà không cần bật máy ảo.</td>
+                      </tr>
+                      <tr>
+                        <td><strong>View</strong></td>
+                        <td><code>activity_counter.xml</code></td>
+                        <td>Định dạng layout hiển thị và các widget đồ họa trực quan.</td>
+                        <td>Không chứa bất kỳ dòng logic tính toán nghiệp vụ nào.</td>
+                      </tr>
+                      <tr>
+                        <td><strong>Controller</strong></td>
+                        <td><code>CounterActivity.kt</code></td>
+                        <td>Nhận sự kiện bấm nút từ View, gọi Model cập nhật dữ liệu, và chủ động gọi hàm <code>render()</code> để đổi text trên TextView.</td>
+                        <td>Đóng vai trò nhạc trưởng điều phối.</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+              <!-- Code MVC Sample -->
+              <div class="concept-card">
+                <h4 class="concept-title">2. Mã Nguồn Mẫu Hoàn Chỉnh: Simple Counter App (MVC)</h4>
+                <div class="code-wrapper">
+                  <div class="code-header">
+                    <span class="code-filename">CounterModel.kt (Model Thuần Túy)</span>
+                    <button class="copy-code-btn">Copy</button>
+                  </div>
+                  <pre><code class="language-kotlin">class CounterModel {
+    // Biến lưu trạng thái bộ đếm, chỉ cho phép đọc từ ngoài, sửa đổi nội bộ
+    var count: Int = 0
+        private set
+
+    fun increment() {
+        count++
+    }
+
+    fun reset() {
+        count = 0
+    }
+}</code></pre>
+                </div>
+
+                <div class="code-wrapper">
+                  <div class="code-header">
+                    <span class="code-filename">CounterActivity.kt (Controller Điều Phối)</span>
+                    <button class="copy-code-btn">Copy</button>
+                  </div>
+                  <pre><code class="language-kotlin">class CounterActivity : AppCompatActivity() {
+    private val model = CounterModel()
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setContentView(R.layout.activity_counter)
+
+        val tvCount = findViewById&lt;TextView&gt;(R.id.tvCount)
+        fun render() { tvCount.text = model.count.toString() }
+
+        findViewById&lt;Button&gt;(R.id.btnAdd).setOnClickListener {
+            model.increment()
+            render() // Controller chủ động cập nhật View
+        }
+
+        findViewById&lt;Button&gt;(R.id.btnReset).setOnClickListener {
+            model.reset()
+            render()
+        }
+
+        render() // Khởi tạo giao diện lần đầu
+    }
+}</code></pre>
+                </div>
+
+                <div class="info-box danger">
+                  <div class="info-box-header">⚠️ Nhược Điểm Chí Mạng Của MVC Trong Android</div>
+                  <ul>
+                    <li><strong>Mất dữ liệu khi xoay màn hình:</strong> Do <code>CounterModel()</code> được khởi tạo trực tiếp trong <code>CounterActivity</code>, khi người dùng xoay điện thoại, Activity bị hủy ➔ Model bị hủy theo ➔ Biến <code>count</code> bị reset về 0!</li>
+                    <li><strong>Vi phạm nguyên tắc Single Responsibility:</strong> Activity vừa đóng vai trò nạp View, vừa nhận sự kiện, vừa làm Controller. Trong các dự án lớn, Activity nhanh chóng phình to hàng ngàn dòng code (hiện tượng "God Activity").</li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- Lesson 4.2 -->
+          <article id="lesson-4-2" class="lesson-card">
+            <div class="lesson-header">
+              <span class="lesson-id">Bài học 4.2</span>
+              <h3 class="lesson-title">Mô Hình Model-View-ViewModel (MVVM) Với StateFlow</h3>
+            </div>
+
+            <div class="concept-grid">
+              <div class="concept-card">
+                <h4 class="concept-title">1. Cải Tiến Vượt Trội Của MVVM</h4>
+                <p class="step-desc">
+                  Kiến trúc MVVM giải quyết triệt để 2 vấn đề của MVC bằng cách đưa vào <strong>Android Jetpack ViewModel</strong>: một đối tượng có khả năng <strong>sống sót qua các đợt thay đổi cấu hình (Configuration Changes / Rotation)</strong> và phát ra dòng dữ liệu trạng thái (StateFlow) để giao diện tự quan sát lắng nghe.
+                </p>
+                <div class="diagram-container">
+                  <div class="mermaid">
+flowchart TD
+    subgraph UI ["Tầng Hiển Thị (View)"]
+        Activity["CounterMvvmActivity.kt"]
+        XML["activity_counter_mvvm.xml"]
+    end
+    
+    subgraph VM ["Tầng ViewModel"]
+        ViewModel["CounterViewModel : ViewModel()"]
+        State["StateFlow&lt;Int&gt; (Bất biến)"]
+    end
+    
+    subgraph Data ["Tầng Dữ Liệu (Model)"]
+        Repo["CounterRepository.kt"]
+    end
+
+    Activity -->|"1. Người dùng bấm +1 -> Gửi Event: vm.increment()"| ViewModel
+    ViewModel -->|"2. Thay đổi dữ liệu"| Repo
+    Repo -->|"3. Trả về kết quả mới"| ViewModel
+    ViewModel -->|"4. Đẩy giá trị vào StateFlow"| State
+    State -.->|"5. Tự động thông báo tới Coroutine Collector"| Activity
+    Activity -->|"6. Cập nhật tvCount.text"| XML
+
+    style UI fill:#dcfce7,stroke:#15803d,stroke-width:2px
+    style VM fill:#dbeafe,stroke:#1d4ed8,stroke-width:2px
+    style Data fill:#fef3c7,stroke:#b45309,stroke-width:2px
+                  </div>
+                  <div class="diagram-caption">Hình 4.2: Luồng dữ liệu đơn hướng (Unidirectional Data Flow - UDF) trong kiến trúc MVVM</div>
+                </div>
+              </div>
+
+              <!-- Code MVVM -->
+              <div class="concept-card">
+                <h4 class="concept-title">2. Mã Nguồn Mẫu MVVM Chuẩn Jetpack (Slide A05.a Trang 12-14)</h4>
+                <div class="code-wrapper">
+                  <div class="code-header">
+                    <span class="code-filename">CounterRepository.kt (Model)</span>
+                    <button class="copy-code-btn">Copy</button>
+                  </div>
+                  <pre><code class="language-kotlin">class CounterRepository {
+    private var count = 0
+    fun current(): Int = count
+    fun increment(): Int = ++count
+    fun reset() { count = 0 }
+}</code></pre>
+                </div>
+
+                <div class="code-wrapper">
+                  <div class="code-header">
+                    <span class="code-filename">CounterViewModel.kt (Quản Lý Trạng Thái UI)</span>
+                    <button class="copy-code-btn">Copy</button>
+                  </div>
+                  <pre><code class="language-kotlin">import androidx.lifecycle.ViewModel
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+
+class CounterViewModel : ViewModel() {
+    private val repo = CounterRepository()
+
+    // 1. MutableStateFlow nội bộ để ViewModel thay đổi giá trị
+    private val _count = MutableStateFlow(repo.current())
+
+    // 2. StateFlow công khai chỉ cho phép View quan sát (Read-only)
+    val count: StateFlow&lt;Int&gt; = _count.asStateFlow()
+
+    fun increment() {
+        _count.value = repo.increment()
+    }
+
+    fun reset() {
+        repo.reset()
+        _count.value = repo.current()
+    }
+}</code></pre>
+                </div>
+
+                <div class="code-wrapper">
+                  <div class="code-header">
+                    <span class="code-filename">CounterMvvmActivity.kt (View Quan Sát Luồng)</span>
+                    <button class="copy-code-btn">Copy</button>
+                  </div>
+                  <pre><code class="language-kotlin">import android.os.Bundle
+import android.widget.Button
+import android.widget.TextView
+import androidx.activity.viewModels
+import androidx.appcompat.app.AppCompatActivity
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
+import kotlinx.coroutines.launch
+
+class CounterMvvmActivity : AppCompatActivity() {
+    // Khởi tạo ViewModel sống sót qua Rotation bằng delegate by viewModels()
+    private val vm: CounterViewModel by viewModels()
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setContentView(R.layout.activity_counter_mvvm)
+
+        val tvCount = findViewById&lt;TextView&gt;(R.id.tvCount)
+
+        findViewById&lt;Button&gt;(R.id.btnAdd).setOnClickListener { vm.increment() }
+        findViewById&lt;Button&gt;(R.id.btnReset).setOnClickListener { vm.reset() }
+
+        // Lắng nghe dòng dữ liệu an toàn theo vòng đời với repeatOnLifecycle
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                vm.count.collect { newCount ->
+                    tvCount.text = newCount.toString()
+                }
+            }
+        }
+    }
+}</code></pre>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- Lesson 4.3 -->
+          <article id="lesson-4-3" class="lesson-card">
+            <div class="lesson-header">
+              <span class="lesson-id">Bài học 4.3</span>
+              <h3 class="lesson-title">Jetpack Compose & Cơ Chế Nâng Trạng Thái (State Hoisting)</h3>
+            </div>
+
+            <div class="concept-grid">
+              <div class="concept-card">
+                <h4 class="concept-title">1. Bước Tiến Mới: Jetpack Compose (Giao Diện Khai Báo)</h4>
+                <p class="step-desc">
+                  Trong Jetpack Compose, toàn bộ file layout XML bị loại bỏ. Giao diện được mô tả bằng các hàm Kotlin có đánh dấu <code>@Composable</code>.<br>
+                  Nguyên tắc cốt lõi là <strong>Nâng trạng thái (State Hoisting)</strong>: Composable không tự lưu trạng thái nội bộ, mà nhận trạng thái từ trên truyền xuống (State ↓) và phát ra sự kiện bắn ngược lên (Events ↑).
+                </p>
+
+                <div class="code-wrapper">
+                  <div class="code-header">
+                    <span class="code-filename">CounterScreen.kt (Stateless Composable - Slide A05.a Trang 16)</span>
+                    <button class="copy-code-btn">Copy</button>
+                  </div>
+                  <pre><code class="language-kotlin">@Composable
+fun CounterScreen(
+    count: Int,               // State truyền từ trên xuống
+    onAdd: () -> Unit,        // Event phát ngược lên
+    onReset: () -> Unit
+) {
+    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+        Text("Count: $count")
+        Button(onClick = onAdd) { Text("+1") }
+        OutlinedButton(onClick = onReset) { Text("Reset") }
+    }
+}</code></pre>
+                </div>
+
+                <div class="code-wrapper">
+                  <div class="code-header">
+                    <span class="code-filename">MainActivity.kt (Tích hợp Compose + ViewModel - Slide A05.a Trang 15)</span>
+                    <button class="copy-code-btn">Copy</button>
+                  </div>
+                  <pre><code class="language-kotlin">class MainActivity : ComponentActivity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setContent {
+            val vm: CounterViewModel = viewModel()
+            val count by vm.count.collectAsStateWithLifecycle()
+            CounterScreen(
+                count = count,
+                onAdd = vm::increment,
+                onReset = vm::reset
+            )
+        }
+    }
+}</code></pre>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- Lesson 4.4 -->
+          <article id="lesson-4-4" class="lesson-card">
+            <div class="lesson-header">
+              <span class="lesson-id">Bài học 4.4</span>
+              <h3 class="lesson-title">Bảng So Sánh Kiến Trúc Toàn Diện (MVC vs MVVM vs Compose)</h3>
+            </div>
+
+            <div class="concept-grid">
+              <div class="concept-card">
+                <h4 class="concept-title">Bảng Ma Trận Đánh Giá 5 Tiêu Chí</h4>
+                <div class="table-responsive">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Tiêu Chí So Sánh</th>
+                        <th>MVC (Truyền Thống)</th>
+                        <th>MVVM (Tiêu Chuẩn Android)</th>
+                        <th>Jetpack Compose (Hiện Đại)</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td><strong>Công nghệ View</strong></td>
+                        <td>XML Layouts + <code>findViewById</code></td>
+                        <td>XML Layouts + ViewBinding / DataBinding</td>
+                        <td>Mã nguồn Kotlin thuần (<code>@Composable</code>)</td>
+                      </tr>
+                      <tr>
+                        <td><strong>Sống sót qua Rotation</strong></td>
+                        <td>❌ Không (Trừ khi lưu thủ công bằng Bundle)</td>
+                        <td>✅ Có (ViewModel tồn tại trong ViewModelStore)</td>
+                        <td>✅ Có (Kết hợp ViewModel & <code>rememberSaveable</code>)</td>
+                      </tr>
+                      <tr>
+                        <td><strong>Độ gắn kết (Coupling)</strong></td>
+                        <td>Rất cao (Activity vừa là View vừa là Controller)</td>
+                        <td>Thấp (View chỉ lắng nghe State, không biết logic)</td>
+                        <td>Cực kỳ thấp (Composable hoàn toàn Stateless)</td>
+                      </tr>
+                      <tr>
+                        <td><strong>Khả năng Unit Test</strong></td>
+                        <td>Khó test tầng Controller vì dính chặt Android SDK</td>
+                        <td>Rất dễ test ViewModel và Repository độc lập</td>
+                        <td>Dễ dàng viết Compose UI Test và Preview tương tác</td>
+                      </tr>
+                      <tr>
+                        <td><strong>Luồng dữ liệu</strong></td>
+                        <td>Hai chiều, phân tán</td>
+                        <td>Đơn hướng (UDF: State xuống, Event lên)</td>
+                        <td>Đơn hướng tuyệt đối (State Hoisting)</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+
+                <div class="info-box tip">
+                  <div class="info-box-header">🚀 Lời Khuyên Chọn Lựa Kiến Trúc Khi Đi Làm</div>
+                  <p>
+                    • Dự án mới khởi tạo hôm nay: Bắt buộc chọn <strong>Jetpack Compose + MVVM (hoặc MVI)</strong>.<br>
+                    • Dự án bảo trì doanh nghiệp đã viết bằng XML: Chuẩn mực tối ưu là <strong>MVVM + ViewBinding + Coroutine/StateFlow</strong>.<br>
+                    • Tránh xa việc viết code theo kiểu MVC nhồi toàn bộ logic vào Activity.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- Lab 04 -->
+          <div id="lab-04" class="lab-card">
+            <div class="lab-header">
+              <div class="lab-meta">
+                <span class="lab-tag">Thực Hành Cấp Độ 3 • Tái Cấu Trúc (Refactoring)</span>
+                <h3 class="lab-title">Lab 04: Thử Thách Tái Cấu Trúc: Từ MVC Sang MVVM & Compose</h3>
+              </div>
+              <span class="badge badge-purple">Kiến Trúc Nâng Cao</span>
+            </div>
+
+            <div class="info-box objectives">
+              <div class="info-box-header">🎯 Mục tiêu Lab</div>
+              <p>Thực hành nâng cấp toàn diện ứng dụng đếm Counter từ mô hình MVC sơ khai (bị mất dữ liệu khi xoay màn hình) sang kiến trúc chuẩn MVVM với StateFlow sống sót qua Rotation, và chuyển đổi tầng View sang Jetpack Compose.</p>
+            </div>
+
+            <div class="task-list">
+              <div class="task-item">
+                <input type="checkbox" class="task-checkbox" data-task-id="lab4-t1">
+                <div class="task-label"><strong>Nhiệm vụ 1:</strong> Tạo lớp <code>CounterRepository</code> quản lý biến <code>count</code> với các phương thức <code>increment()</code>, <code>reset()</code>, <code>current()</code>.</div>
+              </div>
+              <div class="task-item">
+                <input type="checkbox" class="task-checkbox" data-task-id="lab4-t2">
+                <div class="task-label"><strong>Nhiệm vụ 2:</strong> Tạo <code>CounterViewModel : ViewModel()</code> đóng gói <code>_count: MutableStateFlow</code> nội bộ và <code>count: StateFlow</code> công khai.</div>
+              </div>
+              <div class="task-item">
+                <input type="checkbox" class="task-checkbox" data-task-id="lab4-t3">
+                <div class="task-label"><strong>Nhiệm vụ 3:</strong> Hiện thực <code>CounterMvvmActivity</code> kết nối ViewModel bằng <code>by viewModels()</code> và lắng nghe luồng với <code>repeatOnLifecycle(Lifecycle.State.STARTED)</code>.</div>
+              </div>
+              <div class="task-item">
+                <input type="checkbox" class="task-checkbox" data-task-id="lab4-t4">
+                <div class="task-label"><strong>Nhiệm vụ 4:</strong> Viết hàm Composable <code>CounterScreen</code> áp dụng mẫu State Hoisting nhận <code>count</code> và 2 callback <code>onAdd</code>, <code>onReset</code>.</div>
+              </div>
+            </div>
+
+            <!-- Solution -->
+            <div class="solution-container">
+              <button class="solution-toggle-btn">
+                <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+                Xem Hướng Dẫn Tái Cấu Trúc Toàn Diện
+              </button>
+              <div class="solution-body">
+                <div class="solution-explanation">
+                  <strong>3 Bước Vàng Khi Chuyển Đổi Từ MVC Sang MVVM:</strong><br>
+                  1. <em>Tách Data Source thành Repository:</em> Giúp code có thể thay đổi nguồn dữ liệu từ biến nhớ RAM sang Room SQLite hoặc Retrofit REST API mà tầng UI không hề hay biết.<br>
+                  2. <em>Đưa ViewModel vào làm lớp đệm:</em> Kế thừa từ <code>androidx.lifecycle.ViewModel</code>. Đây là chìa khóa giúp dữ liệu không bị reset khi người dùng xoay điện thoại.<br>
+                  3. <em>Dùng StateFlow thay vì cập nhật thủ công:</em> Loại bỏ hoàn toàn hàm <code>render()</code> cồng kềnh của Controller. UI chỉ cần đóng vai trò là "Observer" quan sát dữ liệu và tự động vẽ lại khi có số mới.
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Quiz 04 -->
+          <div id="quiz-04" class="quiz-card" data-correct="1" data-explanation="StateFlow là luồng dữ liệu liên tục. Nếu lắng nghe bằng lifecycleScope thông thường, khi app rơi vào nền (onStop), Coroutine vẫn tiếp tục chạy và cập nhật TextView gây lãng phí CPU và pin. repeatOnLifecycle(STARTED) tự động tạm ngưng Coroutine khi Activity vào onStop và tự động tái kích hoạt khi vào onStart.">
+            <div class="quiz-header">
+              <span class="quiz-badge">Kiểm tra nhanh 04 • MVVM & Coroutines</span>
+              <h4 class="quiz-question">Tại sao trong CounterMvvmActivity bắt buộc phải gom lệnh vm.count.collect vào khối repeatOnLifecycle(Lifecycle.State.STARTED)?</h4>
+            </div>
+            <div class="quiz-options">
+              <div class="quiz-option">A. Để đảm bảo code chạy trên Background Thread thay vì Main Thread.</div>
+              <div class="quiz-option">B. Để tự động ngừng thu thập dữ liệu khi Activity không hiển thị (tiết kiệm pin, CPU) và tự động thu thập lại khi Activity quay lại màn hình.</div>
+              <div class="quiz-option">C. Để cho phép ViewModel tự do gọi các hàm của Activity.</div>
+              <div class="quiz-option">D. Vì nếu không có repeatOnLifecycle thì app sẽ không thể biên dịch được.</div>
+            </div>
+            <button class="quiz-submit-btn">Kiểm Tra Câu Trả Lời</button>
+            <div class="quiz-feedback"></div>
+          </div>
+        </section>

@@ -1,0 +1,430 @@
+      <!-- ===================================================================
+           CHAPTER 4: HORIZONTALSCROLLVIEW & DYNAMIC CONSTRAINTSET
+           =================================================================== -->
+      <section id="ch4-horizontal-scroll" class="chapter-wrapper">
+        <div class="chapter-header">
+          <div class="chapter-meta">
+            <span class="chapter-tag">CHƯƠNG 04</span>
+            <span class="chapter-reading-time">Thời lượng tự học: ~45 phút</span>
+          </div>
+          <h2 class="chapter-title">HorizontalScrollView &amp; Lập Trình Giao Diện Động Bằng ConstraintSet (Demo 8.7)</h2>
+          <p class="chapter-desc">
+            Phân tích bài toán Bộ chọn màu (Color Picker) trong Demo 8.7: Cơ chế cuộn ngang và quy tắc một con trực tiếp, kỹ thuật nạp View động bằng mã Kotlin, tạo hình tròn bằng Shape Drawable, cơ chế cô lập trạng thái đồ họa mutate(), và xâu chuỗi liên kết các View lúc runtime bằng ConstraintSet.
+          </p>
+        </div>
+
+        <!-- Lesson 4.1 -->
+        <article id="lesson-4-1" class="lesson-card">
+          <div class="lesson-header">
+            <span class="lesson-badge">BÀI 4.1</span>
+            <h3 class="lesson-title">HorizontalScrollView: Cơ Chế Cuộn Ngang &amp; Quy Tắc Single Direct Child</h3>
+          </div>
+
+          <div class="concept-box">
+            <h4>1. What is HorizontalScrollView?</h4>
+            <p>
+              <code>HorizontalScrollView</code> là một <code>FrameLayout</code> đặc biệt cho phép các phần tử bên trong nó được cuộn theo trục hoành (từ trái sang phải và ngược lại). Nó thường được dùng khi bạn có một tập hợp các nút chọn nhỏ (như dải chọn màu sắc, dải chọn kích cỡ giày S/M/L/XL, hoặc thanh chọn bộ lọc filter ảnh).
+            </p>
+          </div>
+
+          <div class="concept-box">
+            <h4>2. Bố cục màn hình chính trong Demo 8.7 (activity_main.xml)</h4>
+            <p>
+              Tương tự như ScrollView dọc, <strong>HorizontalScrollView chỉ cho phép chứa DUY NHẤT 1 ViewGroup con trực tiếp</strong>:
+            </p>
+            <div class="code-wrapper">
+              <button class="copy-code-btn" title="Copy code">Copy</button>
+              <pre><code class="language-xml">&lt;?xml version="1.0" encoding="utf-8"?&gt;
+&lt;androidx.constraintlayout.widget.ConstraintLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/rootLayout"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"&gt;
+
+    &lt;!-- Thanh cuộn ngang ghim ở đầu màn hình --&gt;
+    &lt;HorizontalScrollView
+        android:id="@+id/colorsHScollView"
+        android:layout_width="0dp"
+        android:layout_height="100dp"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toTopOf="parent"&gt;
+
+        &lt;!-- Duy nhất 1 ViewGroup con trực tiếp để chứa các nút màu --&gt;
+        &lt;androidx.constraintlayout.widget.ConstraintLayout
+            android:id="@+id/contents"
+            android:layout_width="wrap_content"
+            android:layout_height="100dp"&gt;
+        &lt;/androidx.constraintlayout.widget.ConstraintLayout&gt;
+    &lt;/HorizontalScrollView&gt;
+
+    &lt;!-- TextView chịu tác động đổi màu chữ khi click nút phía trên --&gt;
+    &lt;TextView
+        android:id="@+id/helloWorldTV"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="32dp"
+        android:text="Hello World"
+        android:textAlignment="center"
+        android:textSize="26sp"
+        android:textStyle="bold"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/colorsHScollView" /&gt;
+
+&lt;/androidx.constraintlayout.widget.ConstraintLayout&gt;</code></pre>
+            </div>
+            <div class="figure-card">
+              <img src="images/p2_demo_horizontal_scroll.png" alt="Demo HorizontalScrollView" class="figure-img">
+              <div class="figure-caption">Hình 4.1: Trích xuất Slide A08 p2 (Trang 74-78) - Thiết kế màn hình Demo 8.7 Color Picker</div>
+            </div>
+          </div>
+
+          <div class="task-item">
+            <input type="checkbox" id="task-4-1" class="task-checkbox" data-task-id="w4a-ch4-task-1">
+            <label for="task-4-1">Tôi đã hiểu cấu trúc bọc duy nhất 1 ConstraintLayout con bên trong HorizontalScrollView.</label>
+          </div>
+        </article>
+
+        <!-- Lesson 4.2 -->
+        <article id="lesson-4-2" class="lesson-card">
+          <div class="lesson-header">
+            <span class="lesson-badge">BÀI 4.2</span>
+            <h3 class="lesson-title">Bơm Giao Diện Động (Dynamic View Inflation) Trong Vòng Lặp</h3>
+          </div>
+
+          <div class="concept-box">
+            <h4>1. Layout cho từng ô nút màu: hd_list_item2.xml</h4>
+            <div class="code-wrapper">
+              <button class="copy-code-btn" title="Copy code">Copy</button>
+              <pre><code class="language-xml">&lt;?xml version="1.0" encoding="utf-8"?&gt;
+&lt;androidx.constraintlayout.widget.ConstraintLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="100dp"
+    android:layout_height="100dp"&gt;
+
+    &lt;Button
+        android:id="@+id/colorBtn"
+        android:layout_width="80dp"
+        android:layout_height="80dp"
+        android:background="@drawable/btn_background"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintBottom_toBottomOf="parent" /&gt;
+
+&lt;/androidx.constraintlayout.widget.ConstraintLayout&gt;</code></pre>
+            </div>
+          </div>
+
+          <div class="concept-box">
+            <h4>2. Kỹ thuật sinh View động bằng Kotlin</h4>
+            <p>
+              Thay vì dùng Adapter như ListView, với HorizontalScrollView ta dùng vòng lặp duyệt qua danh sách các mã màu <code>colors</code> để tự tay bơm từng layout và gán ID động:
+            </p>
+            <div class="code-wrapper">
+              <button class="copy-code-btn" title="Copy code">Copy</button>
+              <pre><code class="language-kotlin">for (color in colors) {
+    // 1. Nạp file XML hd_list_item2 thành một View
+    val singleFrame: View = layoutInflater.inflate(R.layout.hd_list_item2, null)
+
+    // 2. Gán ID định danh duy nhất (Bắt buộc để ConstraintSet neo được điểm!)
+    singleFrame.id = View.generateViewId()
+
+    // 3. Xử lý sự kiện click đổi màu chữ
+    val btn = singleFrame.findViewById&lt;Button&gt;(R.id.colorBtn)
+    btn.setOnClickListener {
+        helloWorldTV.setTextColor(color)
+    }
+
+    // 4. Đổi màu nút (Xem chi tiết ở Bài 4.4)
+    // ...
+
+    // 5. Thêm View vào danh sách quản lý và thêm vào ViewGroup cha
+    colorViews.add(singleFrame)
+    content.addView(singleFrame)
+}</code></pre>
+            </div>
+          </div>
+
+          <div class="task-item">
+            <input type="checkbox" id="task-4-2" class="task-checkbox" data-task-id="w4a-ch4-task-2">
+            <label for="task-4-2">Tôi đã nắm rõ kỹ thuật dùng LayoutInflater để bơm View động và gán View ID trong vòng lặp.</label>
+          </div>
+        </article>
+
+        <!-- Lesson 4.3 -->
+        <article id="lesson-4-3" class="lesson-card">
+          <div class="lesson-header">
+            <span class="lesson-badge">BÀI 4.3</span>
+            <h3 class="lesson-title">Shape Drawables: Tạo Nút Tròn Bằng XML res/drawable/btn_background.xml</h3>
+          </div>
+
+          <div class="concept-box">
+            <h4>1. Công thức biến hình chữ nhật thành hình tròn</h4>
+            <p>
+              Trong Android, bạn không cần phải nhờ Designer cắt từng ảnh tròn PNG. Chỉ cần một tệp XML định nghĩa hình khối vector trong <code>res/drawable/</code>:
+            </p>
+            <div class="code-wrapper">
+              <button class="copy-code-btn" title="Copy code">Copy</button>
+              <pre><code class="language-xml">&lt;!-- res/drawable/btn_background.xml --&gt;
+&lt;shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle"&gt;
+    &lt;!-- Bo góc 40dp: Đúng bằng một nửa chiều rộng/chiều cao 80dp của Button! --&gt;
+    &lt;corners android:radius="40dp"/&gt;
+    &lt;solid android:color="#6E6E6E"/&gt;
+&lt;/shape&gt;</code></pre>
+            </div>
+            <div class="formula-box">
+              $$\text{Bán kính bo tròn (Radius)} = \frac{\text{Chiều rộng của nút bấm}}{2} = \frac{80\text{dp}}{2} = 40\text{dp} \implies \text{Hình Tròn Hoàn Hảo!}$$
+            </div>
+          </div>
+
+          <div class="task-item">
+            <input type="checkbox" id="task-4-3" class="task-checkbox" data-task-id="w4a-ch4-task-3">
+            <label for="task-4-3">Tôi đã hiểu công thức đặt radius = 1/2 chiều rộng để tạo nút tròn bằng Shape Drawable XML.</label>
+          </div>
+        </article>
+
+        <!-- Lesson 4.4 -->
+        <article id="lesson-4-4" class="lesson-card">
+          <div class="lesson-header">
+            <span class="lesson-badge">BÀI 4.4</span>
+            <h3 class="lesson-title">Đổi Màu Nền Động: Tại Sao BẮT BUỘC Phải Dùng Drawable.mutate()?</h3>
+          </div>
+
+          <div class="concept-box">
+            <h4>1. Lỗi chia sẻ trạng thái đồ họa (Shared ConstantState)</h4>
+            <p>
+              Để tiết kiệm RAM, Android mặc định thiết lập rằng: Mọi View sử dụng cùng một tệp drawable (<code>@drawable/btn_background</code>) sẽ <strong>chia sẻ chung một vùng nhớ trạng thái (ConstantState)</strong>.
+            </p>
+            <div class="alert-box danger">
+              <strong>Hậu quả tai hại nếu không dùng mutate():</strong> Nếu bạn viết:
+              <br><code>val bg = btn.background as GradientDrawable; bg.setColor(color)</code>
+              <br>Vì tất cả 9 chiếc nút màu đều chia sẻ chung một drawable <code>btn_background</code>, nên khi bạn vừa đổi màu nút thứ 9 thành màu Vàng, <strong>TẤT CẢ 8 CHIẾC NÚT CÒN LẠI SẼ BỊ BIẾN THÀNH MÀU VÀNG THEO!</strong>
+            </div>
+          </div>
+
+          <div class="concept-box">
+            <h4>2. Giải pháp: Cô lập trạng thái độc lập bằng mutate()</h4>
+            <p>
+              Phương thức <code>drawable.mutate()</code> ra lệnh cho hệ thống: <em>"Hãy tách riêng trạng thái của drawable trên nút này ra, biến nó thành bản sao độc lập để tôi chỉnh màu mà không ảnh hưởng tới bất kỳ nút nào khác!"</em>:
+            </p>
+            <div class="code-wrapper">
+              <button class="copy-code-btn" title="Copy code">Copy</button>
+              <pre><code class="language-kotlin">// Lấy background, cô lập trạng thái bằng mutate(), ép kiểu sang GradientDrawable
+val background: GradientDrawable = btn.background.mutate() as GradientDrawable
+
+// Đổi màu sắc riêng biệt cho nút này
+background.setColor(color)
+
+// Yêu cầu vẽ lại ngay lập tức
+background.invalidateSelf()</code></pre>
+            </div>
+          </div>
+
+          <div class="task-item">
+            <input type="checkbox" id="task-4-4" class="task-checkbox" data-task-id="w4a-ch4-task-4">
+            <label for="task-4-4">Tôi đã hiểu cơ chế chia sẻ bộ đệm Drawable và bắt buộc phải gọi mutate() khi đổi màu động.</label>
+          </div>
+        </article>
+
+        <!-- Lesson 4.5 -->
+        <article id="lesson-4-5" class="lesson-card">
+          <div class="lesson-header">
+            <span class="lesson-badge">BÀI 4.5</span>
+            <h3 class="lesson-title">Xâu Chuỗi Ràng Buộc Bằng Code: Thuật Toán ConstraintSet Trong Demo 8.7</h3>
+          </div>
+
+          <div class="concept-box">
+            <h4>1. Thách thức: Làm sao để các View tự động xếp hàng ngang khi sinh bằng code?</h4>
+            <p>
+              Vì các ô nút màu được sinh ra bằng vòng lặp trong file Kotlin chứ không viết sẵn trong XML, nên chúng chưa hề có các ràng buộc Constraint nào cả. Nếu bạn không thiết lập ràng buộc, toàn bộ 9 chiếc nút sẽ nằm chồng đè lên nhau ở tọa độ [0,0]!
+            </p>
+          </div>
+
+          <div class="concept-box">
+            <h4>2. Giải thuật kết nối chuỗi xích (Horizontal Chain) bằng ConstraintSet</h4>
+            <div class="mermaid">
+flowchart LR
+  P1["Parent START"] -->|"connect margin 10dp"| V0["Nút 0"]
+  V0 -->|"connect END to START"| V1["Nút 1"]
+  V1 -->|"connect END to START"| V2["Nút 2 ..."]
+  V2 -->|"connect END to START"| VN["Nút Cuối N-1"]
+  VN -->|"connect margin 10dp"| P2["Parent END"]
+
+  style P1 fill:#e0e7ff,stroke:#6366f1,stroke-width:2px
+  style P2 fill:#e0e7ff,stroke:#6366f1,stroke-width:2px
+  style V0 fill:#fef3c7,stroke:#f59e0b,stroke-width:2px
+  style VN fill:#ecfdf5,stroke:#10b981,stroke-width:2px
+            </div>
+            <div class="code-wrapper">
+              <button class="copy-code-btn" title="Copy code">Copy</button>
+              <pre><code class="language-kotlin">private fun makeConstraintForContentView(content: ConstraintLayout?) {
+    val constraintSet = ConstraintSet()
+    constraintSet.clone(content)
+
+    // 1. Nút đầu tiên (index 0): Neo mép Start vào Start của Parent
+    constraintSet.connect(
+        colorViews[0].id, ConstraintSet.START,
+        ConstraintSet.PARENT_ID, ConstraintSet.START, 10
+    )
+
+    // 2. Các nút ở giữa: Căn giữa dọc và nối đuôi End-to-Start liên tiếp nhau
+    for (i in 0..(colorViews.size - 2)) {
+        constraintSet.centerVertically(colorViews[i].id, ConstraintSet.PARENT_ID)
+        constraintSet.connect(
+            colorViews[i].id, ConstraintSet.END,
+            colorViews[i + 1].id, ConstraintSet.START, 10
+        )
+    }
+
+    // 3. Nút cuối cùng: Neo mép End vào End của Parent
+    val lastIndex = colorViews.size - 1
+    constraintSet.centerVertically(colorViews[lastIndex].id, ConstraintSet.PARENT_ID)
+    constraintSet.connect(
+        colorViews[lastIndex].id, ConstraintSet.END,
+        ConstraintSet.PARENT_ID, ConstraintSet.END, 10
+    )
+
+    // 4. Áp dụng toàn bộ hệ ràng buộc vừa tạo vào layout thật
+    constraintSet.applyTo(content)
+}</code></pre>
+            </div>
+            <div class="figure-card">
+              <img src="images/p2_demo_result.png" alt="Kết quả chạy Demo 8.7" class="figure-img" style="max-height: 420px;">
+              <div class="figure-caption">Hình 4.2: Trích xuất Slide A08 p2 (Trang 84) - Kết quả chọn màu và chữ Hello World đổi màu thành công</div>
+            </div>
+          </div>
+
+          <div class="task-item">
+            <input type="checkbox" id="task-4-5" class="task-checkbox" data-task-id="w4a-ch4-task-5">
+            <label for="task-4-5">Tôi đã nắm vững thuật toán dùng ConstraintSet xâu chuỗi các View động thành hàng ngang.</label>
+          </div>
+        </article>
+
+        <!-- Interactive Simulator 2: HorizontalScrollView Playground -->
+        <div id="hscroll-simulator" class="simulator-card">
+          <div class="simulator-header">
+            <span class="badge-sim">CÔNG CỤ MÔ PHỎNG 02</span>
+            <h3 class="simulator-title">Sandbox Trực Quan: Dải Cuộn Ngang HorizontalScrollView &amp; Đổi Màu Tức Thì</h3>
+          </div>
+          <p class="simulator-desc">
+            Trải nghiệm cuộn ngang các nút tròn màu sắc, click vào bất kỳ nút màu nào để đổi màu cho dòng chữ <code>Hello World</code> bên dưới, thêm các màu mới ngẫu nhiên và theo dõi đoạn mã <code>ConstraintSet</code> được sinh tự động theo thời gian thực!
+          </p>
+
+          <div class="simulator-body">
+            <!-- Palette Viewport Panel -->
+            <div class="sim-canvas-panel">
+              <h5 class="sim-panel-title">1. Dải Cuộn Ngang (HorizontalScrollView):</h5>
+              <div id="hscrollSimViewport" class="sim-hscroll-viewport"></div>
+
+              <div style="margin-top: 1rem; display: flex; gap: 0.5rem;">
+                <button id="hscrollSimAddColor" class="btn btn-primary">🎨 Thêm Màu Mới Ngẫu Nhiên</button>
+              </div>
+
+              <!-- Target Text Preview -->
+              <div class="sim-target-text-preview">
+                <span class="output-label">ĐỐI TƯỢNG CHỊU TÁC ĐỘNG (helloWorldTV):</span>
+                <div id="hscrollSimTargetText" class="sim-target-text" style="color: #EF4444;">
+                  Hello World (RED)!
+                </div>
+              </div>
+            </div>
+
+            <!-- Code Output Panel -->
+            <div class="sim-output-box">
+              <span class="output-label">MÃ NGUỒN KOTLIN CONSTRAINTSET TƯƠNG ỨNG ĐƯỢC CẬP NHẬT:</span>
+              <pre><code id="hscrollSimCodeDisplay" class="language-kotlin">// Đang tải mã nguồn ràng buộc...</code></pre>
+            </div>
+          </div>
+        </div>
+
+        <!-- Lab 04 -->
+        <div id="lab-04" class="lab-card">
+          <div class="lab-header">
+            <span class="lab-badge">LAB THỰC HÀNH 04</span>
+            <h3 class="lab-title">Xây Dựng Bộ Chọn Cỡ Chữ (Font Size Picker) Dạng Cuộn Ngang Bằng ConstraintSet</h3>
+          </div>
+
+          <div class="lab-section">
+            <h4>Mục tiêu bài lab:</h4>
+            <p>Vận dụng kỹ thuật của Demo 8.7 để tạo một thanh chọn cỡ chữ (14sp, 18sp, 22sp, 26sp, 30sp, 36sp) nằm trong HorizontalScrollView. Khi người dùng click vào nút kích cỡ nào, một đoạn văn mẫu bên dưới sẽ thay đổi kích thước chữ (<code>setTextSize</code>) tương ứng.</p>
+          </div>
+
+          <button class="solution-toggle-btn">
+            <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+            Xem Giải Pháp Chi Tiết
+          </button>
+          
+          <div class="solution-body">
+            <h5>Mã nguồn xử lý: <code>FontSizePickerActivity.kt</code></h5>
+            <div class="code-wrapper">
+              <button class="copy-code-btn" title="Copy code">Copy</button>
+              <pre><code class="language-kotlin">class FontSizePickerActivity : AppCompatActivity() {
+    private val fontSizes = listOf(14f, 18f, 22f, 26f, 30f, 36f, 42f)
+    private val buttonViews = arrayListOf&lt;View&gt;()
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setContentView(R.layout.activity_font_picker)
+
+        val tvSample = findViewById&lt;TextView&gt;(R.id.tvSampleText)
+        val contentsLayout = findViewById&lt;ConstraintLayout&gt;(R.id.contentsLayout)
+
+        // Bơm động các nút kích cỡ
+        for (size in fontSizes) {
+            val itemView = layoutInflater.inflate(R.layout.item_font_size_btn, contentsLayout, false)
+            itemView.id = View.generateViewId()
+
+            val btn = itemView.findViewById&lt;Button&gt;(R.id.btnSize)
+            btn.text = "${size.toInt()}"
+
+            btn.setOnClickListener {
+                tvSample.textSize = size
+                Toast.makeText(this, "Đã chọn cỡ: ${size.toInt()}sp", Toast.LENGTH_SHORT).show()
+            }
+
+            buttonViews.add(itemView)
+            contentsLayout.addView(itemView)
+        }
+
+        // Tạo chuỗi liên kết ngang bằng ConstraintSet
+        val set = ConstraintSet()
+        set.clone(contentsLayout)
+
+        set.connect(buttonViews[0].id, ConstraintSet.START, ConstraintSet.PARENT_ID, ConstraintSet.START, 16)
+        for (i in 0..(buttonViews.size - 2)) {
+            set.centerVertically(buttonViews[i].id, ConstraintSet.PARENT_ID)
+            set.connect(buttonViews[i].id, ConstraintSet.END, buttonViews[i + 1].id, ConstraintSet.START, 16)
+        }
+        val last = buttonViews.size - 1
+        set.centerVertically(buttonViews[last].id, ConstraintSet.PARENT_ID)
+        set.connect(buttonViews[last].id, ConstraintSet.END, ConstraintSet.PARENT_ID, ConstraintSet.END, 16)
+
+        set.applyTo(contentsLayout)
+    }
+}</code></pre>
+            </div>
+          </div>
+        </div>
+
+        <!-- Quiz 04 -->
+        <div id="quiz-04" class="quiz-card" data-correct="1" data-explanation="Phương thức drawable.mutate() giúp tạo ra một trạng thái độc lập (state isolation) cho đối tượng Drawable cụ thể đó, ngăn chặn việc đổi màu một nút làm thay đổi màu của tất cả các nút khác đang chia sẻ cùng một tài nguyên XML nền.">
+          <div class="quiz-header">
+            <span class="badge-quiz">KIỂM TRA NHANH 04</span>
+            <h4 class="quiz-question">Tại sao khi đổi màu nền động cho các nút Button sử dụng chung drawable background trong Demo 8.7, ta bắt buộc phải gọi hàm mutate() trên đối tượng Drawable?</h4>
+          </div>
+          <div class="quiz-options">
+            <div class="quiz-option"><span class="opt-letter">A</span> Để chuyển đổi nút bấm sang định dạng ảnh PNG.</div>
+            <div class="quiz-option"><span class="opt-letter">B</span> Để cô lập trạng thái đồ họa độc lập, ngăn việc đổi màu một nút làm ảnh hưởng đến toàn bộ các nút khác đang chia sẻ chung tệp drawable đó.</div>
+            <div class="quiz-option"><span class="opt-letter">C</span> Để kích hoạt chế độ cuộn ngang của HorizontalScrollView.</div>
+            <div class="quiz-option"><span class="opt-letter">D</span> Để tự động xóa bộ nhớ đệm cache của điện thoại.</div>
+          </div>
+          <button class="quiz-submit-btn">Kiểm Tra Câu Trả Lời</button>
+          <div class="quiz-feedback" style="display: none;"></div>
+        </div>
+
+      </section>

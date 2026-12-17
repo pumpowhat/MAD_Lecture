@@ -1,0 +1,3395 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MAD Course Week 04-a: List-Based Widgets, Adapters, HorizontalScrollView &amp; Storage</title>
+  
+  <!-- Google Fonts: Inter & Fira Code -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600;700&family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  
+  <!-- Mermaid.js for Visual Architecture Diagrams -->
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+  <script>
+    mermaid.initialize({
+      startOnLoad: true,
+      theme: 'default',
+      themeVariables: {
+        fontFamily: 'Inter, sans-serif',
+        fontSize: '14px',
+        primaryColor: '#e0e7ff',
+        primaryTextColor: '#1e293b',
+        primaryBorderColor: '#6366f1',
+        lineColor: '#64748b'
+      }
+    });
+  </script>
+
+  <!-- External Stylesheet -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- Top Reading Progress Indicator -->
+  <div class="reading-progress-track">
+    <div id="readingProgressBar" class="reading-progress-bar"></div>
+  </div>
+
+  <!-- Top Fixed Header -->
+  <header class="top-nav">
+    <div class="nav-left">
+      <button id="menuToggleBtn" class="menu-toggle-btn" aria-label="Toggle navigation menu">
+        <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+      </button>
+      <a href="#overview" class="brand-link">
+        <div class="brand-badge">MAD W04-A</div>
+        <div class="brand-text">
+          <span class="brand-title">Mobile App Development</span>
+          <span class="brand-sub">List Widgets, Adapters &amp; File IO</span>
+        </div>
+      </a>
+    </div>
+
+    <div class="nav-center">
+      <div class="progress-pill">
+        <div class="progress-pill-track">
+          <div id="progressPillFill" class="progress-pill-fill" style="width: 0%;"></div>
+        </div>
+        <span id="progressPillText" class="progress-pill-text">0% Hoàn thành</span>
+      </div>
+    </div>
+
+    <div class="nav-right">
+      <button id="searchTrigger" class="search-trigger-btn" title="Tìm kiếm bài học (Ctrl+K)">
+        <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+        <span class="search-btn-text">Tìm kiếm...</span>
+        <kbd class="search-kbd">Ctrl K</kbd>
+      </button>
+
+      <button id="themeToggleBtn" class="icon-btn" title="Chuyển chế độ sáng/tối (T)" aria-label="Toggle theme">
+        <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <div class="app-container">
+
+    <!-- Fixed Sidebar Navigation -->
+    <aside id="sidebar" class="sidebar">
+      <div class="sidebar-header">
+        <span class="sidebar-label">MỤC LỤC GIÁO TRÌNH W04-A</span>
+        <span class="sidebar-sub">48 Slides • 6 Chapters • 6 Labs • 3 Tools</span>
+      </div>
+
+      <nav class="sidebar-nav">
+        <!-- Overview Link -->
+        <a href="#overview" class="nav-item-link active">
+          <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+          <span>Khóa Học &amp; Roadmap</span>
+        </a>
+
+        <!-- Chapter 1 -->
+        <div class="nav-group-title">01. ADAPTER PATTERN ARCHITECTURE</div>
+        <a href="#ch1-adapter" class="nav-item-link"><span class="nav-dot"></span>Chương 1 Tổng Quan</a>
+        <a href="#lesson-1-1" class="nav-item-link sub-link">1.1 Pipeline Data-Adapter-AdapterView</a>
+        <a href="#lesson-1-2" class="nav-item-link sub-link">1.2 Họ AdapterView: List, Grid, Spinner</a>
+        <a href="#lesson-1-3" class="nav-item-link sub-link">1.3 Phân Cấp Adapter: BaseAdapter &amp; ArrayAdapter</a>
+        <a href="#lesson-1-4" class="nav-item-link sub-link">1.4 ArrayAdapter: "Data Beautifier" &amp; toString()</a>
+        <a href="#lab-01" class="nav-item-link lab-link"><span class="badge-lab">Lab 01</span> Custom Object Binding</a>
+        <a href="#quiz-01" class="nav-item-link quiz-link"><span class="badge-quiz">Quiz 01</span> Trắc Nghiệm Ch 01</a>
+
+        <!-- Chapter 2 -->
+        <div class="nav-group-title">02. SIMPLE LISTVIEW (DEMO 8.1)</div>
+        <a href="#ch2-simple-listview" class="nav-item-link"><span class="nav-dot"></span>Chương 2 Tổng Quan</a>
+        <a href="#lesson-2-1" class="nav-item-link sub-link">2.1 Layout Chuẩn: simple_list_item_1</a>
+        <a href="#lesson-2-2" class="nav-item-link sub-link">2.2 Khởi Tạo ArrayAdapter &amp; Tham Số</a>
+        <a href="#lesson-2-3" class="nav-item-link sub-link">2.3 Sự Kiện Chạm: setOnItemClickListener</a>
+        <a href="#lesson-2-4" class="nav-item-link sub-link">2.4 Xử Lý 200+ Dòng &amp; Scroll Mượt</a>
+        <a href="#lab-02" class="nav-item-link lab-link"><span class="badge-lab">Lab 02</span> City Selector ListView</a>
+        <a href="#quiz-02" class="nav-item-link quiz-link"><span class="badge-quiz">Quiz 02</span> Trắc Nghiệm Ch 02</a>
+
+        <!-- Chapter 3 -->
+        <div class="nav-group-title">03. CUSTOM LISTVIEW &amp; RECYCLING</div>
+        <a href="#ch3-custom-listview" class="nav-item-link"><span class="nav-dot"></span>Chương 3 Tổng Quan</a>
+        <a href="#lesson-3-1" class="nav-item-link sub-link">3.1 Layout Từng Dòng: hd_list_item1.xml</a>
+        <a href="#lesson-3-2" class="nav-item-link sub-link">3.2 Xây Dựng MyListAdapter Kế Thừa</a>
+        <a href="#lesson-3-3" class="nav-item-link sub-link">3.3 Override getView() &amp; LayoutInflater</a>
+        <a href="#lesson-3-4" class="nav-item-link sub-link">3.4 Cơ Chế Tái Sử Dụng convertView</a>
+        <a href="#lesson-3-5" class="nav-item-link sub-link">3.5 Mẫu Thiết Kế ViewHolder Tối Ưu</a>
+        <a href="#lv-simulator" class="nav-item-link simulator-link"><span class="badge-sim">Tool 1</span> ListView Playground</a>
+        <a href="#lab-03" class="nav-item-link lab-link"><span class="badge-lab">Lab 03</span> Pokemon Pokedex Card</a>
+        <a href="#quiz-03" class="nav-item-link quiz-link"><span class="badge-quiz">Quiz 03</span> Trắc Nghiệm Ch 03</a>
+
+        <!-- Chapter 4 -->
+        <div class="nav-group-title">04. HORIZONTALSCROLLVIEW &amp; CONSTRAINTSET</div>
+        <a href="#ch4-horizontal-scroll" class="nav-item-link"><span class="nav-dot"></span>Chương 4 Tổng Quan</a>
+        <a href="#lesson-4-1" class="nav-item-link sub-link">4.1 Cơ Chế Cuộn Ngang &amp; Quy Tắc 1 Con</a>
+        <a href="#lesson-4-2" class="nav-item-link sub-link">4.2 Bơm View Động (Dynamic View Inflation)</a>
+        <a href="#lesson-4-3" class="nav-item-link sub-link">4.3 Shape Drawable: Nút Tròn btn_background</a>
+        <a href="#lesson-4-4" class="nav-item-link sub-link">4.4 Đổi Màu Nền Động: mutate() Drawable</a>
+        <a href="#lesson-4-5" class="nav-item-link sub-link">4.5 Ràng Buộc Bằng Code: ConstraintSet</a>
+        <a href="#hscroll-simulator" class="nav-item-link simulator-link"><span class="badge-sim">Tool 2</span> HScrollView Sandbox</a>
+        <a href="#lab-04" class="nav-item-link lab-link"><span class="badge-lab">Lab 04</span> Color Palette Picker</a>
+        <a href="#quiz-04" class="nav-item-link quiz-link"><span class="badge-quiz">Quiz 04</span> Trắc Nghiệm Ch 04</a>
+
+        <!-- Chapter 5 -->
+        <div class="nav-group-title">05. FILE STORAGE FOR LIST DATA</div>
+        <a href="#ch5-file-storage" class="nav-item-link"><span class="nav-dot"></span>Chương 5 Tổng Quan</a>
+        <a href="#lesson-5-1" class="nav-item-link sub-link">5.1 Đọc Tệp Raw Resource: openRawResource</a>
+        <a href="#lesson-5-2" class="nav-item-link sub-link">5.2 Internal Storage: openFileOutput/Input</a>
+        <a href="#lesson-5-3" class="nav-item-link sub-link">5.3 Lưu Theo Vòng Đời: onPause &amp; onStart</a>
+        <a href="#lesson-5-4" class="nav-item-link sub-link">5.4 Lưu Trữ SD Card &amp; Runtime Permissions</a>
+        <a href="#lesson-5-5" class="nav-item-link sub-link">5.5 Xóa Tệp Tin &amp; Thao Tác Thư Mục</a>
+        <a href="#lab-05" class="nav-item-link lab-link"><span class="badge-lab">Lab 05</span> To-Do List Persistent File</a>
+        <a href="#quiz-05" class="nav-item-link quiz-link"><span class="badge-quiz">Quiz 05</span> Trắc Nghiệm Ch 05</a>
+
+        <!-- Chapter 6 -->
+        <div class="nav-group-title">06. CASE STUDY: STUDENT MANAGEMENT APP</div>
+        <a href="#ch6-case-study" class="nav-item-link"><span class="nav-dot"></span>Chương 6 Tổng Quan</a>
+        <a href="#lesson-6-1" class="nav-item-link sub-link">6.1 Phân Tích Đề Bài &amp; Kiến Trúc 3 Tầng</a>
+        <a href="#lesson-6-2" class="nav-item-link sub-link">6.2 Thiết Kế Model Class: Student</a>
+        <a href="#lesson-6-3" class="nav-item-link sub-link">6.3 Cơ Chế Serialize/Deserialize File Text</a>
+        <a href="#lesson-6-4" class="nav-item-link sub-link">6.4 Màn Hình 1: Nhập Liệu &amp; Class Picker</a>
+        <a href="#lesson-6-5" class="nav-item-link sub-link">6.5 Màn Hình 2: Danh Sách &amp; StudentAdapter</a>
+        <a href="#lesson-6-6" class="nav-item-link sub-link">6.6 Màn Hình 3: Sửa &amp; Xóa Sinh Viên</a>
+        <a href="#student-sandbox" class="nav-item-link simulator-link"><span class="badge-sim">Tool 3</span> Student DB Sandbox</a>
+        <a href="#lab-06" class="nav-item-link lab-link"><span class="badge-lab">Lab 06</span> Hoàn Thiện Homework 01</a>
+        <a href="#quiz-06" class="nav-item-link quiz-link"><span class="badge-quiz">Quiz 06</span> Trắc Nghiệm Ch 06</a>
+
+        <!-- Chapter 7 -->
+        <div class="nav-group-title">07. CHEAT SHEETS &amp; MATRICES</div>
+        <a href="#cs-adapter-methods" class="nav-item-link sub-link">Các Phương Thức Adapter</a>
+        <a href="#cs-adapterview-matrix" class="nav-item-link sub-link">Ma Trận Họ AdapterView</a>
+        <a href="#cs-storage-options" class="nav-item-link sub-link">So Sánh Lưu Trữ Tệp Dữ Liệu</a>
+        <a href="#cs-constraintset-api" class="nav-item-link sub-link">Bảng Tra Cứu ConstraintSet</a>
+
+        <!-- Chapter 8 -->
+        <div class="nav-group-title">08. FINAL REVIEW &amp; CAPSTONE</div>
+        <a href="#review-mindmap" class="nav-item-link sub-link">Sơ Đồ Tư Duy Toàn Tuần</a>
+        <a href="#review-qa" class="nav-item-link sub-link">15 Câu Hỏi Phỏng Vấn &amp; Thi Cử</a>
+        <a href="#review-final-quiz" class="nav-item-link quiz-link"><span class="badge-quiz">Final Quiz</span> Kiểm Tra Tổng Hợp W04-A</a>
+        <a href="#review-capstone" class="nav-item-link lab-link"><span class="badge-lab">Capstone</span> School Management System</a>
+      </nav>
+    </aside>
+
+    <!-- Main Content Stream -->
+    <main class="main-content">
+
+      <!-- Course Hero & Overview Section -->
+      <section id="overview" class="hero-section">
+        <div class="hero-badge">MOBILE APPLICATION DEVELOPMENT • TUẦN 04-A</div>
+        <h1 class="hero-title">List-Based Widgets, Adapters, HorizontalScrollView &amp; File IO</h1>
+        <p class="hero-lead">
+          Giáo trình tự học chuyên sâu chuyển hóa toàn bộ 48 slide bài giảng (A08 p1, A08 p2, W4-Practice01, W4-Homework01) thành một hệ sinh thái học tập hoàn chỉnh. Nắm vững mô hình kiến trúc Adapter Pattern, quy trình tái sử dụng giao diện convertView, mẫu thiết kế ViewHolder tối ưu 60fps, lập trình tạo View và liên kết ConstraintSet động, kỹ thuật tuần tự hóa tệp tin văn bản riêng tư và xây dựng toàn diện đồ án thực tế Student Management App.
+        </p>
+
+        <!-- Stats Bar -->
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-number">48</div>
+            <div class="stat-label">Slide Đã Phân Tích &amp; Giảng Dạy</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-number">6</div>
+            <div class="stat-label">Chương Học Chuyên Sâu</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-number">6</div>
+            <div class="stat-label">Phòng Lab Kèm Lời Giải Chi Tiết</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-number">3</div>
+            <div class="stat-label">Interactive Simulators Trực Quan</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-number">15+</div>
+            <div class="stat-label">Câu Hỏi Ôn Thi &amp; Phỏng Vấn Tuyển Dụng</div>
+          </div>
+        </div>
+
+        <!-- Master Learning Roadmap -->
+        <div class="roadmap-card">
+          <h3 class="roadmap-title">
+            <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"/></svg>
+            Lộ Trình Tự Học Tuần 04-A (Learning Pipeline)
+          </h3>
+          <div class="mermaid">
+graph LR
+  subgraph G1 ["1. Kiến Trúc Adapter Pattern"]
+    D["Raw Data\nArray / List / Database"] --> A["Data Adapter\nArrayAdapter, BaseAdapter"]
+    A --> V["AdapterView\nListView, GridView, Spinner"]
+  end
+
+  subgraph G2 ["2. Tối Ưu Hiệu Năng View"]
+    V --> C["Custom ListView\ninflate(R.layout.item)"]
+    C --> R["Recycling Mechanism\nconvertView & ViewHolder Pattern"]
+  end
+
+  subgraph G3 ["3. Dynamic Layouts & Chuyển Động"]
+    R --> H["HorizontalScrollView\nCuộn ngang linh hoạt"]
+    H --> CS["Dynamic ConstraintSet\nconnect(), centerVertically()"]
+  end
+
+  subgraph G4 ["4. Lưu Trữ & Đồ Án Thực Tế"]
+    CS --> F["File Storage Engine\nopenFileOutput / openFileInput"]
+    F --> APP["Capstone Project\nStudent Management App CRUD"]
+  end
+
+  style G1 fill:#eef2ff,stroke:#6366f1,stroke-width:2px
+  style G2 fill:#ecfdf5,stroke:#10b981,stroke-width:2px
+  style G3 fill:#fef3c7,stroke:#f59e0b,stroke-width:2px
+  style G4 fill:#fdf2f8,stroke:#ec4899,stroke-width:2px
+  style APP fill:#ede9fe,stroke:#8b5cf6,stroke-width:3px
+          </div>
+        </div>
+      </section>
+      <!-- ===================================================================
+           CHAPTER 1: ADAPTER PATTERN & ADAPTERVIEW ARCHITECTURE
+           =================================================================== -->
+      <section id="ch1-adapter" class="chapter-wrapper">
+        <div class="chapter-header">
+          <div class="chapter-meta">
+            <span class="chapter-tag">CHƯƠNG 01</span>
+            <span class="chapter-reading-time">Thời lượng tự học: ~40 phút</span>
+          </div>
+          <h2 class="chapter-title">Kiến Trúc Mô Hình Adapter Pattern &amp; Họ Điều Khiển AdapterView</h2>
+          <p class="chapter-desc">
+            Khám phá quy trình chuyển đổi dữ liệu thô thành giao diện trực quan thông qua cây cầu Adapter, phân loại các thành viên trong họ AdapterView (ListView, GridView, Spinner, AutoCompleteTextView), phân cấp kế thừa từ BaseAdapter đến ArrayAdapter, và hiểu rõ hợp đồng toString() của "Bộ làm đẹp dữ liệu" (A Data Beautifier).
+          </p>
+        </div>
+
+        <!-- Lesson 1.1 -->
+        <article id="lesson-1-1" class="lesson-card">
+          <div class="lesson-header">
+            <span class="lesson-badge">BÀI 1.1</span>
+            <h3 class="lesson-title">Quy Trình 3 Trụ Cột: Data ➔ Adapter ➔ AdapterView Pipeline</h3>
+          </div>
+
+          <div class="concept-box">
+            <h4>1. What is it? (Khái niệm là gì?)</h4>
+            <p>
+              Trong Android, việc hiển thị danh sách dữ liệu (như danh bạ, tin nhắn, danh sách sinh viên) không được gắn cứng trực tiếp vào giao diện. Thay vào đó, kiến trúc Android áp dụng mẫu thiết kế kinh điển <strong>Adapter Pattern (Mẫu Bộ Điều Hợp)</strong> gồm 3 thành phần hoàn toàn độc lập:
+            </p>
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Trụ cột</th>
+                    <th>Vai trò trong hệ thống</th>
+                    <th>Ví dụ cụ thể</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>1. Nguồn Dữ Liệu (Data Source)</strong></td>
+                    <td>Chứa dữ liệu thô cần hiển thị. Nguồn dữ liệu không hề biết nó sẽ được vẽ lên màn hình bằng màu gì hay kích thước nào.</td>
+                    <td><code>Array&lt;String&gt;</code>, <code>ArrayList&lt;Student&gt;</code>, hoặc Cursor lấy từ SQLite Database.</td>
+                  </tr>
+                  <tr>
+                    <td><strong>2. Bộ Điều Hợp (Data Adapter)</strong></td>
+                    <td>Đóng vai trò là <em>"cây cầu nối / bộ phiên dịch"</em>. Nó đọc từng đối tượng từ nguồn dữ liệu, bơm (inflate) giao diện từng dòng từ tệp XML và gán dữ liệu vào từng View con.</td>
+                    <td><code>ArrayAdapter&lt;T&gt;</code>, <code>BaseAdapter</code>, <code>CustomStudentAdapter</code>.</td>
+                  </tr>
+                  <tr>
+                    <td><strong>3. Điều Khiển Hiển Thị (AdapterView)</strong></td>
+                    <td>ViewGroup chịu trách nhiệm dựng khung cuộn, nhận các View từng dòng do Adapter cung cấp, quản lý việc cuộn mượt và bắt các sự kiện chạm click của người dùng.</td>
+                    <td><code>ListView</code>, <code>GridView</code>, <code>Spinner</code>.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="concept-box">
+            <h4>2. Why do we need it? (Tại sao lại cần kiến trúc 3 trụ cột này?)</h4>
+            <p>
+              Hãy tưởng tượng nếu không có Adapter: Một <code>ListView</code> sẽ phải tự viết code đọc file SQLite, tự kết nối API mạng, và tự gắn cứng giao diện. Khi bạn muốn đổi sang hiển thị dạng lưới <code>GridView</code>, bạn sẽ phải viết lại toàn bộ logic!
+              <br>Mô hình Adapter phân tách rạch ròi giữa <strong>Dữ liệu (Model)</strong> và <strong>Giao diện (View)</strong>: Cùng một danh sách sinh viên, bạn có thể truyền vào ListView, GridView hay Spinner chỉ bằng cách đổi AdapterView mà không phải sửa một dòng code dữ liệu nào!
+            </p>
+          </div>
+
+          <div class="concept-box">
+            <h4>3. How does it work? (Sơ đồ luồng dữ liệu chuẩn từ Slide bài giảng)</h4>
+            <div class="figure-card">
+              <img src="images/p1_adapter_architecture.png" alt="Sơ đồ kiến trúc Data Adapter AdapterView" class="figure-img">
+              <div class="figure-caption">Hình 1.1: Trích xuất Slide A08 p1 - Luồng chuyển đổi từ Nguồn Dữ Liệu qua Adapter sang AdapterView</div>
+            </div>
+            <div class="mermaid">
+flowchart LR
+  subgraph Data_Layer ["Nguồn Dữ Liệu (Data Source)"]
+    D["Mảng Đối Tượng / Database\nArray / ArrayList / SQLite"]
+  end
+
+  subgraph Adapter_Layer ["Cây Cầu Nối (Adapter)"]
+    A["Data Adapter\n1. Đọc từng Item\n2. Bơm XML Layout dòng\n3. Bind dữ liệu vào View"]
+  end
+
+  subgraph View_Layer ["Giao Diện Người Dùng (AdapterView)"]
+    V["ListView / GridView / Spinner\nHiển thị danh sách cuộn được & Bắt sự kiện Click"]
+  end
+
+  D -->|"create / supply"| A
+  A -->|"format and bind"| V
+  V -->|"user tap action"| D
+  style Data_Layer fill:#eef2ff,stroke:#6366f1,stroke-width:2px
+  style Adapter_Layer fill:#fef3c7,stroke:#f59e0b,stroke-width:2px
+  style View_Layer fill:#ecfdf5,stroke:#10b981,stroke-width:2px
+            </div>
+          </div>
+
+          <div class="task-item">
+            <input type="checkbox" id="task-1-1" class="task-checkbox" data-task-id="w4a-ch1-task-1">
+            <label for="task-1-1">Tôi đã hiểu mô hình 3 trụ cột Data - Adapter - AdapterView và lý do phân tách độc lập.</label>
+          </div>
+        </article>
+
+        <!-- Lesson 1.2 -->
+        <article id="lesson-1-2" class="lesson-card">
+          <div class="lesson-header">
+            <span class="lesson-badge">BÀI 1.2</span>
+            <h3 class="lesson-title">Họ Điều Khiển AdapterView: ListView, GridView, Spinner &amp; AutoComplete</h3>
+          </div>
+
+          <div class="concept-box">
+            <h4>1. AdapterView là gì?</h4>
+            <p>
+              <code>AdapterView&lt;T extends Adapter&gt;</code> là một lớp cha trừu tượng kế thừa từ <code>ViewGroup</code>. Điểm đặc biệt nhất của AdapterView là: <strong>Bạn không thể thêm các View con bằng cách khai báo thẻ XML trực tiếp bên trong nó</strong> (như cách bạn đặt Button trong LinearLayout). Toàn bộ các View con hiển thị bên trong AdapterView đều do Adapter sinh ra lúc ứng dụng đang chạy!
+            </p>
+          </div>
+
+          <div class="concept-box">
+            <h4>2. So sánh các thành viên phổ biến trong họ AdapterView</h4>
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Widget</th>
+                    <th>Hình thức hiển thị</th>
+                    <th>Hướng tương tác</th>
+                    <th>Ứng dụng thực tế</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong><code>ListView</code></strong></td>
+                    <td>Danh sách các hàng (rows) xếp dọc theo 1 cột duy nhất.</td>
+                    <td>Cuộn dọc (Vertical scroll). Chạm vào một dòng để chọn.</td>
+                    <td>Hộp thư đến Gmail, Danh bạ điện thoại, Danh sách sinh viên.</td>
+                  </tr>
+                  <tr>
+                    <td><strong><code>GridView</code></strong></td>
+                    <td>Lưới 2 chiều gồm nhiều hàng và nhiều cột (cấu hình qua <code>numColumns</code>).</td>
+                    <td>Cuộn dọc dạng ô lưới.</td>
+                    <td>Thư viện ảnh Gallery, danh mục ứng dụng, bàn cờ caro.</td>
+                  </tr>
+                  <tr>
+                    <td><strong><code>Spinner</code></strong></td>
+                    <td>Hộp thả chọn (Dropdown Selector) tương tự thẻ <code>&lt;select&gt;</code> HTML.</td>
+                    <td>Chạm để bung menu xổ xuống, chọn 1 mục duy nhất.</td>
+                    <td>Chọn Tỉnh/Thành phố, chọn Lớp học, chọn Giới tính.</td>
+                  </tr>
+                  <tr>
+                    <td><strong><code>AutoCompleteTextView</code></strong></td>
+                    <td>Ô nhập văn bản EditText tích hợp danh sách gợi ý tự động xổ xuống.</td>
+                    <td>Gõ ký tự ➔ Lọc tức thì các từ khóa khớp từ Adapter.</td>
+                    <td>Thanh tìm kiếm Google, nhập tên quốc gia, tra cứu từ điển.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="task-item">
+            <input type="checkbox" id="task-1-2" class="task-checkbox" data-task-id="w4a-ch1-task-2">
+            <label for="task-1-2">Tôi đã nắm rõ đặc điểm và trường hợp sử dụng của 4 widget trong họ AdapterView.</label>
+          </div>
+        </article>
+
+        <!-- Lesson 1.3 -->
+        <article id="lesson-1-3" class="lesson-card">
+          <div class="lesson-header">
+            <span class="lesson-badge">BÀI 1.3</span>
+            <h3 class="lesson-title">Cây Phân Cấp Adapter: Từ Interface Gốc Đến BaseAdapter &amp; ArrayAdapter</h3>
+          </div>
+
+          <div class="concept-box">
+            <h4>1. Phân cấp kế thừa trong thư viện Android SDK</h4>
+            <div class="mermaid">
+classDiagram
+  class Adapter {
+    <<interface>>
+    +getCount() Int
+    +getItem(position) Any
+    +getItemId(position) Long
+    +getView(position, convertView, parent) View
+  }
+
+  class ListAdapter {
+    <<interface>>
+    +areAllItemsEnabled() Boolean
+    +isEnabled(position) Boolean
+  }
+
+  class SpinnerAdapter {
+    <<interface>>
+    +getDropDownView(position, convertView, parent) View
+  }
+
+  class BaseAdapter {
+    <<abstract>>
+    +notifyDataSetChanged()
+    +notifyDataSetInvalidated()
+    +registerDataSetObserver()
+  }
+
+  class ArrayAdapter_T {
+    +createFromResource()
+    +add(item)
+    +addAll(collection)
+    +remove(item)
+    +clear()
+  }
+
+  Adapter <|-- ListAdapter
+  Adapter <|-- SpinnerAdapter
+  ListAdapter <|.. BaseAdapter
+  SpinnerAdapter <|.. BaseAdapter
+  BaseAdapter <|-- ArrayAdapter_T
+            </div>
+          </div>
+
+          <div class="concept-box">
+            <h4>2. Bốn phương thức sinh tử mà mọi Custom Adapter đều dựa vào</h4>
+            <p>
+              Khi bạn tự viết Custom Adapter kế thừa <code>BaseAdapter</code> hoặc override <code>ArrayAdapter</code>, đây là 4 phương thức nền tảng mà hệ điều hành sẽ liên tục gọi:
+            </p>
+            <ul>
+              <li><strong><code>getCount(): Int</code>:</strong> Cho AdapterView biết có tổng cộng bao nhiêu item trong danh sách để tính toán thanh cuộn.</li>
+              <li><strong><code>getItem(position: Int): Any</code>:</strong> Lấy ra đối tượng dữ liệu tại vị trí chỉ số <code>position</code>.</li>
+              <li><strong><code>getItemId(position: Int): Long</code>:</strong> Trả về ID định danh duy nhất của phần tử (thường là ID database hoặc chính số <code>position.toLong()</code>).</li>
+              <li><strong><code>getView(position: Int, convertView: View?, parent: ViewGroup): View</code>:</strong> <strong>Phương thức quan trọng nhất!</strong> Tạo ra hoặc tái sử dụng View đại diện cho dòng dữ liệu tại <code>position</code> để hiển thị lên màn hình.</li>
+            </ul>
+          </div>
+
+          <div class="task-item">
+            <input type="checkbox" id="task-1-3" class="task-checkbox" data-task-id="w4a-ch1-task-3">
+            <label for="task-1-3">Tôi đã hiểu 4 hàm cốt lõi getCount, getItem, getItemId, getView trong BaseAdapter.</label>
+          </div>
+        </article>
+
+        <!-- Lesson 1.4 -->
+        <article id="lesson-1-4" class="lesson-card">
+          <div class="lesson-header">
+            <span class="lesson-badge">BÀI 1.4</span>
+            <h3 class="lesson-title">ArrayAdapter&lt;T&gt;: "Bộ Làm Đẹp Dữ Liệu" &amp; Hợp Đồng toString()</h3>
+          </div>
+
+          <div class="concept-box">
+            <h4>1. Tại sao slide bài giảng gọi ArrayAdapter là "A Data Beautifier"?</h4>
+            <p>
+              <code>ArrayAdapter&lt;T&gt;</code> là một triển khai có sẵn (concrete implementation) cực kỳ tiện lợi của <code>BaseAdapter</code>. Cơ chế hoạt động của nó được tóm gọn qua sơ đồ sau:
+            </p>
+            <div class="figure-card">
+              <img src="images/p1_array_adapter_flow.png" alt="Cơ chế ArrayAdapter Data Beautifier" class="figure-img">
+              <div class="figure-caption">Hình 1.2: Trích xuất Slide A08 p1 - Cơ chế gọi toString() và gán vào TextView của ArrayAdapter</div>
+            </div>
+            <ol>
+              <li>Nó tiếp nhận một mảng hoặc danh sách các đối tượng tùy ý <code>{ object1, object2, ..., objectN }</code> thuộc kiểu dữ liệu <code>T</code>.</li>
+              <li>Với mỗi đối tượng, nó tự động gọi phương thức <strong><code>object.toString()</code></strong> để sinh ra chuỗi văn bản đại diện.</li>
+              <li>Nó nạp tệp XML layout do bạn chỉ định, tìm đến thẻ <code>TextView</code> bên trong và gán chuỗi text vừa sinh vào đó.</li>
+            </ol>
+          </div>
+
+          <div class="concept-box">
+            <h4>2. Cảnh báo lỗi kinh điển: Hợp đồng toString() trên Custom Object</h4>
+            <div class="alert-box danger">
+              <strong>Lỗi tai hại thường gặp:</strong> Giả sử bạn tạo lớp <code>class Student(val id: String, val name: String, val gpa: Double)</code> rồi truyền trực tiếp danh sách <code>List&lt;Student&gt;</code> vào <code>ArrayAdapter</code> mặc định.
+              <br>Khi chạy app, màn hình ListView sẽ hiển thị các dòng kỳ quặc như: <code>com.example.Student@4f2a1b9</code>!
+              <br><em>Nguyên nhân:</em> Do bạn không ghi đè phương thức <code>toString()</code> của lớp Student, nên Java/Kotlin sẽ sử dụng hàm <code>toString()</code> mặc định của lớp Object in ra mã băm vùng nhớ trong RAM!
+              <br><strong>Giải pháp:</strong> Bắt buộc phải override hàm <code>toString()</code> trong Model class hoặc tự viết Custom Adapter!
+            </div>
+            <div class="code-wrapper">
+              <button class="copy-code-btn" title="Copy code">Copy</button>
+              <pre><code class="language-kotlin">// Khai báo Model Class tuân thủ Hợp đồng toString():
+data class Student(
+    val id: String,
+    val name: String,
+    val className: String
+) {
+    // ArrayAdapter sẽ gọi hàm này để lấy chuỗi hiển thị lên từng dòng!
+    override fun toString(): String {
+        return "$id - $name ($className)"
+    }
+}</code></pre>
+            </div>
+          </div>
+
+          <div class="task-item">
+            <input type="checkbox" id="task-1-4" class="task-checkbox" data-task-id="w4a-ch1-task-4">
+            <label for="task-1-4">Tôi đã hiểu cơ chế tự động gọi toString() của ArrayAdapter và cách override để tránh lỗi in mã băm.</label>
+          </div>
+        </article>
+
+        <!-- Lab 01 -->
+        <div id="lab-01" class="lab-card">
+          <div class="lab-header">
+            <span class="lab-badge">LAB THỰC HÀNH 01</span>
+            <h3 class="lab-title">Ràng Buộc Đối Tượng Tùy Biến Vào ListView Bằng Hợp Đồng toString()</h3>
+          </div>
+
+          <div class="lab-section">
+            <h4>Mục tiêu bài lab:</h4>
+            <p>Tạo một Model class <code>CourseItem</code> gồm Mã môn học, Tên môn học và Số tín chỉ. Hiển thị danh sách 5 môn học lên ListView sử dụng <code>ArrayAdapter</code> chuẩn của Android kết hợp layout có sẵn <code>android.R.layout.simple_list_item_1</code> mà không cần viết Custom Adapter riêng.</p>
+          </div>
+
+          <button class="solution-toggle-btn">
+            <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+            Xem Giải Pháp Chi Tiết &amp; Phân Tích Mã Nguồn
+          </button>
+          
+          <div class="solution-body">
+            <h5>Mã nguồn Kotlin hoàn chỉnh:</h5>
+            <div class="code-wrapper">
+              <button class="copy-code-btn" title="Copy code">Copy</button>
+              <pre><code class="language-kotlin">data class CourseItem(
+    val code: String,
+    val name: String,
+    val credits: Int
+) {
+    override fun toString(): String {
+        return "[$code] $name • $credits Tín chỉ"
+    }
+}
+
+class CourseListActivity : AppCompatActivity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setContentView(R.layout.activity_course_list)
+
+        val listView = findViewById&lt;ListView&gt;(R.id.coursesListView)
+        val tvSelected = findViewById&lt;TextView&gt;(R.id.tvSelectedCourse)
+
+        val courseList = arrayListOf(
+            CourseItem("CSC13002", "Lập trình Thiết bị Di động", 4),
+            CourseItem("CSC10007", "Hệ điều hành", 4),
+            CourseItem("CSC10008", "Mạng máy tính", 4),
+            CourseItem("CSC13005", "Kiến trúc phần mềm", 3),
+            CourseItem("CSC10003", "Cấu trúc dữ liệu & Giải thuật", 4)
+        )
+
+        // Khởi tạo ArrayAdapter với layout built-in simple_list_item_1
+        val adapter = ArrayAdapter(
+            this,
+            android.R.layout.simple_list_item_1,
+            courseList
+        )
+
+        listView.adapter = adapter
+
+        // Bắt sự kiện khi click vào môn học
+        listView.setOnItemClickListener { parent, view, position, id ->
+            val chosenCourse = courseList[position]
+            tvSelected.text = "Bạn đã chọn: ${chosenCourse.name} (${chosenCourse.code})"
+        }
+    }
+}</code></pre>
+            </div>
+            <h5>Phân tích kỹ thuật:</h5>
+            <p>
+              Nhờ hàm <code>toString()</code> được override trả về <code>"[$code] $name • $credits Tín chỉ"</code>, ArrayAdapter tự động định dạng và gán chuỗi đẹp mắt này vào TextView bên trong <code>simple_list_item_1</code> mà bạn không phải tạo tệp layout XML dòng mới.
+            </p>
+          </div>
+        </div>
+
+        <!-- Quiz 01 -->
+        <div id="quiz-01" class="quiz-card" data-correct="2" data-explanation="ArrayAdapter&lt;T&gt; khi làm việc với kiểu đối tượng tùy biến T sẽ tự động gọi phương thức object.toString() của từng đối tượng để lấy chuỗi văn bản hiển thị lên TextView của dòng tương ứng.">
+          <div class="quiz-header">
+            <span class="badge-quiz">KIỂM TRA NHANH 01</span>
+            <h4 class="quiz-question">Khi truyền một danh sách các đối tượng tùy biến (Custom Objects) vào ArrayAdapter&lt;T&gt; mặc định của Android, phương thức nào trên đối tượng sẽ tự động được gọi để lấy nội dung text hiển thị?</h4>
+          </div>
+          <div class="quiz-options">
+            <div class="quiz-option"><span class="opt-letter">A</span> getText()</div>
+            <div class="quiz-option"><span class="opt-letter">B</span> getValue()</div>
+            <div class="quiz-option"><span class="opt-letter">C</span> toString()</div>
+            <div class="quiz-option"><span class="opt-letter">D</span> toFormattedString()</div>
+          </div>
+          <button class="quiz-submit-btn">Kiểm Tra Câu Trả Lời</button>
+          <div class="quiz-feedback" style="display: none;"></div>
+        </div>
+
+      </section>
+      <!-- ===================================================================
+           CHAPTER 2: SIMPLE LISTVIEW (EXAMPLE 08.1)
+           =================================================================== -->
+      <section id="ch2-simple-listview" class="chapter-wrapper">
+        <div class="chapter-header">
+          <div class="chapter-meta">
+            <span class="chapter-tag">CHƯƠNG 02</span>
+            <span class="chapter-reading-time">Thời lượng tự học: ~40 phút</span>
+          </div>
+          <h2 class="chapter-title">Xây Dựng Giao Diện Danh Sách Cơ Bản Với Simple ListView (Demo 8.1)</h2>
+          <p class="chapter-desc">
+            Phân tích chi tiết Demo 8.1 trong slide bài giảng: Cấu trúc tệp bố cục hệ thống simple_list_item_1, các tham số khởi tạo của ArrayAdapter&lt;String&gt;, giải phẫu 4 tham số trong bộ lắng nghe sự kiện setOnItemClickListener, và kỹ thuật hiển thị bộ dữ liệu lớn (200+ phần tử) cuộn mượt mà.
+          </p>
+        </div>
+
+        <!-- Lesson 2.1 -->
+        <article id="lesson-2-1" class="lesson-card">
+          <div class="lesson-header">
+            <span class="lesson-badge">BÀI 2.1</span>
+            <h3 class="lesson-title">Bố Cục Từng Dòng Chuẩn: Giải Phẫu android.R.layout.simple_list_item_1</h3>
+          </div>
+
+          <div class="concept-box">
+            <h4>1. android.R.layout.simple_list_item_1 là gì?</h4>
+            <p>
+              Đây là một tệp layout XML có sẵn nằm bên trong hệ điều hành Android (chú ý tiền tố <code>android.R</code> thay vì <code>R</code> của ứng dụng). Mã nguồn gốc của nó trong Android SDK thực chất chỉ là một thẻ TextView đơn giản:
+            </p>
+            <div class="code-wrapper">
+              <button class="copy-code-btn" title="Copy code">Copy</button>
+              <pre><code class="language-xml">&lt;!-- Mã nguồn gốc của simple_list_item_1 trong Android SDK --&gt;
+&lt;TextView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@android:id/text1"
+    android:layout_width="match_parent"
+    android:layout_height="?android:attr/listPreferredItemHeight"
+    android:textAppearance="?android:attr/textAppearanceListItem"
+    android:gravity="center_vertical"
+    android:paddingStart="?android:attr/listPreferredItemPaddingStart"
+    android:paddingEnd="?android:attr/listPreferredItemPaddingEnd"
+    android:minHeight="?android:attr/listPreferredItemHeightSmall" /&gt;</code></pre>
+            </div>
+            <p>
+              Nhờ vậy, khi dùng layout này, mỗi dòng danh sách sẽ có sẵn chiều cao chuẩn theo hệ thống (khoảng 48dp - kích thước chuẩn cho ngón tay chạm của Google Material Design), căn giữa theo chiều dọc và tự động đổi màu theo Theme sáng/tối.
+            </p>
+          </div>
+
+          <div class="concept-box">
+            <h4>2. Thiết kế Layout màn hình chính trong Demo 8.1 (activity_main.xml)</h4>
+            <p>
+              Gồm một <code>TextView</code> (ID: <code>selectedTV</code>) ghim ở phía trên để hiển thị dòng vừa chọn, và một <code>ListView</code> (ID: <code>simpleListView</code>) chiếm toàn bộ phần diện tích còn lại:
+            </p>
+            <div class="code-wrapper">
+              <button class="copy-code-btn" title="Copy code">Copy</button>
+              <pre><code class="language-xml">&lt;?xml version="1.0" encoding="utf-8"?&gt;
+&lt;androidx.constraintlayout.widget.ConstraintLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"&gt;
+
+    &lt;!-- TextView hiển thị item được chọn --&gt;
+    &lt;TextView
+        android:id="@+id/selectedTV"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:padding="16dp"
+        android:text="Chưa có mục nào được chọn"
+        android:textSize="18sp"
+        android:textStyle="bold"
+        android:textColor="#2563EB"
+        app:layout_constraintLeft_toLeftOf="parent"
+        app:layout_constraintRight_toRightOf="parent"
+        app:layout_constraintTop_toTopOf="parent" /&gt;
+
+    &lt;!-- ListView chiếm toàn bộ phần còn lại (0dp match_constraint) --&gt;
+    &lt;ListView
+        android:id="@+id/simpleListView"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:layout_marginTop="8dp"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/selectedTV"
+        app:layout_constraintBottom_toBottomOf="parent" /&gt;
+
+&lt;/androidx.constraintlayout.widget.ConstraintLayout&gt;</code></pre>
+            </div>
+            <div class="figure-card">
+              <img src="images/p1_demo_simple_listview.png" alt="Demo Simple ListView" class="figure-img">
+              <div class="figure-caption">Hình 2.1: Trích xuất Slide A08 p1 (Trang 10-12) - Thiết kế giao diện Demo 8.1 Simple ListView</div>
+            </div>
+          </div>
+
+          <div class="task-item">
+            <input type="checkbox" id="task-2-1" class="task-checkbox" data-task-id="w4a-ch2-task-1">
+            <label for="task-2-1">Tôi đã hiểu cấu trúc bên trong simple_list_item_1 và cách neo ListView bằng ConstraintLayout.</label>
+          </div>
+        </article>
+
+        <!-- Lesson 2.2 -->
+        <article id="lesson-2-2" class="lesson-card">
+          <div class="lesson-header">
+            <span class="lesson-badge">BÀI 2.2</span>
+            <h3 class="lesson-title">Khởi Tạo ArrayAdapter: Phân Tích 3 Tham Số Cốt Lõi</h3>
+          </div>
+
+          <div class="concept-box">
+            <h4>1. Phân tích hàm dựng ArrayAdapter</h4>
+            <div class="code-wrapper">
+              <button class="copy-code-btn" title="Copy code">Copy</button>
+              <pre><code class="language-kotlin">val adapter = ArrayAdapter&lt;String&gt;(
+    this,                             // Tham số 1: Context của Activity hiện tại
+    android.R.layout.simple_list_item_1, // Tham số 2: ID tệp layout cho từng dòng
+    items                             // Tham số 3: Nguồn dữ liệu (ArrayList hoặc Array)
+)
+simpleListView.adapter = adapter</code></pre>
+            </div>
+            <ul>
+              <li><strong>Tham số 1 (<code>context: Context</code>):</strong> Cho phép Adapter truy cập vào dịch vụ hệ thống như <code>LayoutInflater</code> để bơm layout và lấy tài nguyên màu sắc, phông chữ.</li>
+              <li><strong>Tham số 2 (<code>resource: Int</code>):</strong> Mã định danh layout đại diện cho một dòng. Trong trường hợp của <code>ArrayAdapter&lt;T&gt;</code> cơ bản, layout này bắt buộc phải chứa một <code>TextView</code> (hoặc chính nó là một thẻ TextView).</li>
+              <li><strong>Tham số 3 (<code>objects: List&lt;T&gt;</code>):</strong> Danh sách các đối tượng dữ liệu trong bộ nhớ. Khi danh sách này thay đổi (thêm/xóa phần tử), chỉ cần gọi <code>adapter.notifyDataSetChanged()</code> là ListView tự động cập nhật lại!</li>
+            </ul>
+          </div>
+
+          <div class="task-item">
+            <input type="checkbox" id="task-2-2" class="task-checkbox" data-task-id="w4a-ch2-task-2">
+            <label for="task-2-2">Tôi đã nắm rõ ý nghĩa 3 tham số trong constructor của ArrayAdapter.</label>
+          </div>
+        </article>
+
+        <!-- Lesson 2.3 -->
+        <article id="lesson-2-3" class="lesson-card">
+          <div class="lesson-header">
+            <span class="lesson-badge">BÀI 2.3</span>
+            <h3 class="lesson-title">Xử Lý Sự Kiện Chạm Dòng: Giải Mã 4 Tham Số Trong setOnItemClickListener</h3>
+          </div>
+
+          <div class="concept-box">
+            <h4>1. Tại sao không dùng setOnClickListener cho ListView?</h4>
+            <p>
+              Nếu bạn gọi <code>simpleListView.setOnClickListener { ... }</code>, Android sẽ bỏ qua hoặc ném lỗi cảnh báo! Lý do là ListView chứa hàng trăm dòng con; bạn không click vào toàn bộ cái khung ListView mà là click vào <strong>một dòng cụ thể (an Item)</strong> trong đó. Vì thế, BẮT BUỘC phải dùng <code>setOnItemClickListener</code>!
+            </p>
+          </div>
+
+          <div class="concept-box">
+            <h4>2. Giải mã chi tiết 4 tham số trong Lambda Listener</h4>
+            <div class="code-wrapper">
+              <button class="copy-code-btn" title="Copy code">Copy</button>
+              <pre><code class="language-kotlin">simpleListView.setOnItemClickListener { parent, view, position, id ->
+    val text = "Vị trí index: $position\nDữ liệu: ${items[position]}"
+    selectedTV.text = text
+}</code></pre>
+            </div>
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Tham số</th>
+                    <th>Kiểu dữ liệu</th>
+                    <th>Ý nghĩa và mục đích sử dụng</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><code>parent</code> (hoặc <code>adapterView</code>)</td>
+                    <td><code>AdapterView&lt;*&gt;</code></td>
+                    <td>Đối tượng AdapterView chứa item vừa click (ở đây chính là đối tượng <code>simpleListView</code>). Dùng khi cần gọi hàm của ListView.</td>
+                  </tr>
+                  <tr>
+                    <td><code>view</code></td>
+                    <td><code>View</code></td>
+                    <td>Chính là đối tượng <code>View</code> (dòng) cụ thể đang được người dùng chạm vào. Dùng nếu bạn muốn đổi màu nền dòng đó hoặc tìm View con bên trong.</td>
+                  </tr>
+                  <tr>
+                    <td><strong><code>position</code></strong></td>
+                    <td><strong><code>Int</code></strong></td>
+                    <td><strong>Tham số quan trọng nhất!</strong> Chỉ số index (đếm từ 0) của item trong Adapter. Dùng số này để truy xuất đúng dữ liệu: <code>items[position]</code>!</td>
+                  </tr>
+                  <tr>
+                    <td><code>id</code></td>
+                    <td><code>Long</code></td>
+                    <td>Mã định danh hàng (row id) của item được trả về bởi hàm <code>adapter.getItemId(position)</code>. Thường dùng khi làm việc với Database (khóa chính SQLite).</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="figure-card">
+              <img src="images/p1_simple_listview_phone.png" alt="Kết quả chạy Demo 8.1 trên điện thoại" class="figure-img" style="max-height: 400px;">
+              <div class="figure-caption">Hình 2.2: Trích xuất Slide A08 p1 (Trang 14) - Kết quả chọn dòng hiển thị trên TextView</div>
+            </div>
+          </div>
+
+          <div class="task-item">
+            <input type="checkbox" id="task-2-3" class="task-checkbox" data-task-id="w4a-ch2-task-3">
+            <label for="task-2-3">Tôi đã hiểu rõ vai trò của 4 tham số parent, view, position, id trong setOnItemClickListener.</label>
+          </div>
+        </article>
+
+        <!-- Lesson 2.4 -->
+        <article id="lesson-2-4" class="lesson-card">
+          <div class="lesson-header">
+            <span class="lesson-badge">BÀI 2.4</span>
+            <h3 class="lesson-title">Xử Lý Bộ Dữ Liệu Lớn (200+ Items) &amp; Tối Ưu Hóa Cuộn Mượt</h3>
+          </div>
+
+          <div class="concept-box">
+            <h4>1. Mã nguồn hoàn chỉnh MainActivity.kt (Demo 8.1 trong slide)</h4>
+            <div class="code-wrapper">
+              <button class="copy-code-btn" title="Copy code">Copy</button>
+              <pre><code class="language-kotlin">class MainActivity : AppCompatActivity() {
+    private lateinit var selectedTV: TextView
+    private lateinit var simpleListView: ListView
+    private val items = arrayListOf&lt;String&gt;()
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setContentView(R.layout.activity_main)
+
+        simpleListView = findViewById(R.id.simpleListView)
+        selectedTV = findViewById(R.id.selectedTV)
+
+        // Tạo 201 phần tử dữ liệu: "Data 0", "Data 1", ..., "Data 200"
+        for (i in 0..200) {
+            items.add("Data $i")
+        }
+
+        // Tạo và gắn Adapter
+        val adapter = ArrayAdapter(this, android.R.layout.simple_list_item_1, items)
+        simpleListView.adapter = adapter
+
+        // Bắt sự kiện chọn item
+        simpleListView.setOnItemClickListener { _, _, position, _ ->
+            val text = "Position: $position\nData: ${items[position]}"
+            selectedTV.text = text
+        }
+    }
+}</code></pre>
+            </div>
+          </div>
+
+          <div class="concept-box">
+            <h4>2. Cảnh báo hiệu năng: Đừng bao giờ đặt layout_height="wrap_content" cho ListView!</h4>
+            <div class="alert-box warning">
+              <strong>Nguyên tắc vàng:</strong> Luôn đặt <code>android:layout_height="match_parent"</code> (hoặc <code>0dp</code> trong ConstraintLayout) cho ListView!
+              <br><em>Giải thích:</em> Nếu bạn đặt <code>layout_height="wrap_content"</code>, Android sẽ buộc phải chạy vòng lặp gọi <code>getView()</code> trên TẤT CẢ các item trong danh sách ngay khi khởi động để đo xem tổng chiều cao của danh sách là bao nhiêu. Nếu danh sách có 10,000 phần tử, ứng dụng sẽ bị đơ cứng (freeze) ngay lập tức!
+            </div>
+          </div>
+
+          <div class="task-item">
+            <input type="checkbox" id="task-2-4" class="task-checkbox" data-task-id="w4a-ch2-task-4">
+            <label for="task-2-4">Tôi đã nắm vững cách sinh dữ liệu lớn và nguyên tắc không đặt wrap_content cho chiều cao ListView.</label>
+          </div>
+        </article>
+
+        <!-- Lab 02 -->
+        <div id="lab-02" class="lab-card">
+          <div class="lab-header">
+            <span class="lab-badge">LAB THỰC HÀNH 02</span>
+            <h3 class="lab-title">Xây Dựng Bộ Chọn Tỉnh/Thành Phố (City Selector) Kèm Tìm Kiếm Vị Trí</h3>
+          </div>
+
+          <div class="lab-section">
+            <h4>Mục tiêu bài lab:</h4>
+            <p>Xây dựng một màn hình hiển thị danh sách 10 tỉnh thành phố lớn của Việt Nam bằng Simple ListView. Khi người dùng click vào một thành phố, hiển thị Toast thông báo tên thành phố và cập nhật TextView tiêu đề hiển thị mã bưu chính giả lập.</p>
+          </div>
+
+          <button class="solution-toggle-btn">
+            <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+            Xem Giải Pháp Chi Tiết
+          </button>
+          
+          <div class="solution-body">
+            <h5>Mã nguồn xử lý: <code>CitySelectorActivity.kt</code></h5>
+            <div class="code-wrapper">
+              <button class="copy-code-btn" title="Copy code">Copy</button>
+              <pre><code class="language-kotlin">class CitySelectorActivity : AppCompatActivity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setContentView(R.layout.activity_city_selector)
+
+        val tvSelectedCity = findViewById&lt;TextView&gt;(R.id.tvSelectedCity)
+        val lvCities = findViewById&lt;ListView&gt;(R.id.lvCities)
+
+        val cities = listOf(
+            "Thành phố Hồ Chí Minh (700000)",
+            "Thủ đô Hà Nội (100000)",
+            "Thành phố Đà Nẵng (550000)",
+            "Thành phố Hải Phòng (180000)",
+            "Thành phố Cần Thơ (900000)",
+            "Tỉnh Khánh Hòa - Nha Trang (650000)",
+            "Tỉnh Lâm Đồng - Đà Lạt (670000)",
+            "Tỉnh Thừa Thiên Huế (530000)",
+            "Tỉnh Quảng Ninh - Hạ Long (200000)",
+            "Tỉnh Bà Rịa - Vũng Tàu (790000)"
+        )
+
+        val adapter = ArrayAdapter(this, android.R.layout.simple_list_item_1, cities)
+        lvCities.adapter = adapter
+
+        lvCities.setOnItemClickListener { _, _, position, _ ->
+            val cityInfo = cities[position]
+            tvSelectedCity.text = "Địa điểm đã chọn: $cityInfo"
+            Toast.makeText(this, "Bạn đã chọn: $cityInfo", Toast.LENGTH_SHORT).show()
+        }
+    }
+}</code></pre>
+            </div>
+          </div>
+        </div>
+
+        <!-- Quiz 02 -->
+        <div id="quiz-02" class="quiz-card" data-correct="2" data-explanation="Tham số 'position' trong setOnItemClickListener trả về số nguyên Int chính xác chỉ vị trí index của phần tử trong danh sách dữ liệu của Adapter (bắt đầu từ 0).">
+          <div class="quiz-header">
+            <span class="badge-quiz">KIỂM TRA NHANH 02</span>
+            <h4 class="quiz-question">Trong khối Lambda của setOnItemClickListener { parent, view, position, id -> ... }, tham số nào cung cấp chỉ số index (0-based) để truy xuất dữ liệu trong mảng?</h4>
+          </div>
+          <div class="quiz-options">
+            <div class="quiz-option"><span class="opt-letter">A</span> parent</div>
+            <div class="quiz-option"><span class="opt-letter">B</span> view</div>
+            <div class="quiz-option"><span class="opt-letter">C</span> position</div>
+            <div class="quiz-option"><span class="opt-letter">D</span> id</div>
+          </div>
+          <button class="quiz-submit-btn">Kiểm Tra Câu Trả Lời</button>
+          <div class="quiz-feedback" style="display: none;"></div>
+        </div>
+
+      </section>
+      <!-- ===================================================================
+           CHAPTER 3: CUSTOM LISTVIEW & RECYCLING OPTIMIZATION
+           =================================================================== -->
+      <section id="ch3-custom-listview" class="chapter-wrapper">
+        <div class="chapter-header">
+          <div class="chapter-meta">
+            <span class="chapter-tag">CHƯƠNG 03</span>
+            <span class="chapter-reading-time">Thời lượng tự học: ~55 phút</span>
+          </div>
+          <h2 class="chapter-title">Xây Dựng Custom ListView &amp; Tối Ưu Tái Sử Dụng convertView (Demo 8.2)</h2>
+          <p class="chapter-desc">
+            Phân tích trọn vẹn Demo 8.2 (Pokemon Pokedex): Thiết kế layout dòng phức tạp hd_list_item1.xml, viết lớp Custom Adapter kế thừa ArrayAdapter, quy trình nạp giao diện LayoutInflater, bản chất cơ chế tái sử dụng ô nhớ convertView của Android OS, và kỹ thuật tăng tốc 60fps với mẫu thiết kế ViewHolder kinh điển.
+          </p>
+        </div>
+
+        <!-- Lesson 3.1 -->
+        <article id="lesson-3-1" class="lesson-card">
+          <div class="lesson-header">
+            <span class="lesson-badge">BÀI 3.1</span>
+            <h3 class="lesson-title">Thiết Kế Bố Cục Từng Dòng Tùy Biến: hd_list_item1.xml Bằng ConstraintLayout</h3>
+          </div>
+
+          <div class="concept-box">
+            <h4>1. Phân tích cấu trúc giao diện dòng trong Demo 8.2</h4>
+            <p>
+              Khác với <code>simple_list_item_1</code> chỉ có một dòng chữ đơn điệu, Demo 8.2 thiết kế một dòng gồm 3 thành phần trực quan:
+            </p>
+            <ul>
+              <li>Một <code>ImageView</code> (ID: <code>iconIV</code>, kích thước 60dp x 60dp) hiển thị hình ảnh đại diện Pokemon.</li>
+              <li>Một <code>TextView</code> tiêu đề chính (ID: <code>titleTV</code>) hiển thị tên Pokemon in đậm.</li>
+              <li>Một <code>TextView</code> phụ đề (ID: <code>subtitleTV</code>) hiển thị mô tả khả năng tiến hóa.</li>
+            </ul>
+          </div>
+
+          <div class="concept-box">
+            <h4>2. Toàn bộ mã nguồn XML: res/layout/hd_list_item1.xml</h4>
+            <div class="code-wrapper">
+              <button class="copy-code-btn" title="Copy code">Copy</button>
+              <pre><code class="language-xml">&lt;?xml version="1.0" encoding="utf-8"?&gt;
+&lt;androidx.constraintlayout.widget.ConstraintLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:padding="8dp"&gt;
+
+    &lt;!-- Hình ảnh đại diện bên trái --&gt;
+    &lt;ImageView
+        android:id="@+id/iconIV"
+        android:layout_width="60dp"
+        android:layout_height="60dp"
+        android:layout_marginStart="12dp"
+        android:scaleType="centerCrop"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:srcCompat="@drawable/ic_launcher_background" /&gt;
+
+    &lt;!-- Tên Pokemon (Tiêu đề chính) --&gt;
+    &lt;TextView
+        android:id="@+id/titleTV"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="16dp"
+        android:layout_marginEnd="12dp"
+        android:text="Tên Pokemon"
+        android:textColor="#0F172A"
+        android:textSize="17sp"
+        android:textStyle="bold"
+        app:layout_constraintTop_toTopOf="@+id/iconIV"
+        app:layout_constraintStart_toEndOf="@+id/iconIV"
+        app:layout_constraintEnd_toEndOf="parent" /&gt;
+
+    &lt;!-- Khả năng tiến hóa (Phụ đề) --&gt;
+    &lt;TextView
+        android:id="@+id/subtitleTV"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="16dp"
+        android:layout_marginEnd="12dp"
+        android:text="Mô tả khả năng tiến hóa..."
+        android:textColor="#64748B"
+        android:textSize="14sp"
+        app:layout_constraintBottom_toBottomOf="@+id/iconIV"
+        app:layout_constraintStart_toEndOf="@+id/iconIV"
+        app:layout_constraintEnd_toEndOf="parent" /&gt;
+
+&lt;/androidx.constraintlayout.widget.ConstraintLayout&gt;</code></pre>
+            </div>
+            <div class="figure-card">
+              <img src="images/p1_demo_custom_listview.png" alt="Demo Custom ListView" class="figure-img">
+              <div class="figure-caption">Hình 3.1: Trích xuất Slide A08 p1 (Trang 15-19) - Thiết kế giao diện Custom ListView Pokemon</div>
+            </div>
+          </div>
+
+          <div class="task-item">
+            <input type="checkbox" id="task-3-1" class="task-checkbox" data-task-id="w4a-ch3-task-1">
+            <label for="task-3-1">Tôi đã hiểu cách bố trí iconIV, titleTV và subtitleTV bằng ConstraintLayout trong hd_list_item1.xml.</label>
+          </div>
+        </article>
+
+        <!-- Lesson 3.2 -->
+        <article id="lesson-3-2" class="lesson-card">
+          <div class="lesson-header">
+            <span class="lesson-badge">BÀI 3.2</span>
+            <h3 class="lesson-title">Xây Dựng Custom Adapter Kế Thừa ArrayAdapter&lt;String&gt;</h3>
+          </div>
+
+          <div class="concept-box">
+            <h4>1. Khai báo lớp MyListAdapter trong slide bài giảng</h4>
+            <div class="code-wrapper">
+              <button class="copy-code-btn" title="Copy code">Copy</button>
+              <pre><code class="language-kotlin">class MyListAdapter(
+    private val context: Activity,
+    private val maintitles: List&lt;String&gt;,
+    private val subtitles: List&lt;String&gt;,
+    private val icons: List&lt;Int&gt;
+) : ArrayAdapter&lt;String&gt;(context, R.layout.hd_list_item1, maintitles) {
+    // Override getView(...) ở Bài 3.3
+}</code></pre>
+            </div>
+            <p>
+              <strong>Giải thích kiến trúc:</strong> Lớp <code>MyListAdapter</code> nhận 4 tham số trong constructor:
+              <br>1. <code>context: Activity</code> để lấy bộ nạp <code>layoutInflater</code>.
+              <br>2. <code>maintitles</code> danh sách tên Pokemon.
+              <br>3. <code>subtitles</code> danh sách câu mô tả tiến hóa.
+              <br>4. <code>icons</code> danh sách mã số Resource ID hình ảnh (<code>R.drawable.pokemon1</code>...).
+              <br>Sau đó gọi hàm dựng cha <code>super(context, R.layout.hd_list_item1, maintitles)</code> để đăng ký layout và danh sách quản lý.
+            </p>
+          </div>
+
+          <div class="task-item">
+            <input type="checkbox" id="task-3-2" class="task-checkbox" data-task-id="w4a-ch3-task-2">
+            <label for="task-3-2">Tôi đã hiểu cách định nghĩa Custom Adapter kế thừa ArrayAdapter và truyền tham số lên lớp cha.</label>
+          </div>
+        </article>
+
+        <!-- Lesson 3.3 -->
+        <article id="lesson-3-3" class="lesson-card">
+          <div class="lesson-header">
+            <span class="lesson-badge">BÀI 3.3</span>
+            <h3 class="lesson-title">Ghi Đè Phương Thức getView() &amp; Cơ Chế LayoutInflater</h3>
+          </div>
+
+          <div class="concept-box">
+            <h4>1. Mã nguồn hàm getView() cơ bản trong slide (Trang 21)</h4>
+            <div class="code-wrapper">
+              <button class="copy-code-btn" title="Copy code">Copy</button>
+              <pre><code class="language-kotlin">override fun getView(position: Int, convertView: View?, parent: ViewGroup): View {
+    // 1. Lấy dịch vụ bơm giao diện LayoutInflater từ Activity
+    val inflater = context.layoutInflater
+
+    // 2. Nạp file XML hd_list_item1 thành đối tượng View trên RAM
+    val rowView: View = inflater.inflate(R.layout.hd_list_item1, null, true)
+
+    // 3. Tìm các View con bên trong dòng vừa nạp
+    val titleText = rowView.findViewById&lt;TextView&gt;(R.id.titleTV)
+    val imageView = rowView.findViewById&lt;ImageView&gt;(R.id.iconIV)
+    val subtitleText = rowView.findViewById&lt;TextView&gt;(R.id.subtitleTV)
+
+    // 4. Gán dữ liệu tại vị trí position tương ứng
+    titleText.text = maintitles[position]
+    imageView.setImageResource(icons[position])
+    subtitleText.text = subtitles[position]
+
+    // 5. Trả về View hoàn chỉnh cho ListView vẽ lên màn hình
+    return rowView
+}</code></pre>
+            </div>
+            <div class="figure-card">
+              <img src="images/p1_custom_listview_phone.png" alt="Kết quả Custom ListView Pokemon" class="figure-img" style="max-height: 420px;">
+              <div class="figure-caption">Hình 3.2: Trích xuất Slide A08 p1 (Trang 20-22) - Giao diện danh sách Pokemon hoàn chỉnh</div>
+            </div>
+          </div>
+
+          <div class="task-item">
+            <input type="checkbox" id="task-3-3" class="task-checkbox" data-task-id="w4a-ch3-task-3">
+            <label for="task-3-3">Tôi đã nắm rõ 5 bước cơ bản bên trong phương thức getView() của Custom Adapter.</label>
+          </div>
+        </article>
+
+        <!-- Lesson 3.4 -->
+        <article id="lesson-3-4" class="lesson-card">
+          <div class="lesson-header">
+            <span class="lesson-badge">BÀI 3.4</span>
+            <h3 class="lesson-title">Cơ Chế Tái Sử Dụng convertView Của Android: Giải Pháp Chống Tràn Bộ Nhớ</h3>
+          </div>
+
+          <div class="concept-box">
+            <h4>1. Lỗ hổng hiệu năng nghiêm trọng của đoạn code trên</h4>
+            <p>
+              Hãy quan sát kỹ dòng code: <code>val rowView = inflater.inflate(R.layout.hd_list_item1, null, true)</code>.
+              <br>Mỗi khi người dùng vuốt ngón tay cuộn danh sách, hàm <code>getView()</code> được gọi liên tục. Nếu danh sách có 1,000 dòng, mỗi lần lướt qua một dòng bạn lại gọi <code>inflate()</code> tạo ra một đối tượng View mới hoàn toàn vào bộ nhớ RAM!
+              <br>Hậu quả: Bộ thu gom rác <strong>Garbage Collector (GC)</strong> của Android phải chạy liên tục để dọn dẹp các View cũ bị vứt bỏ, gây ra hiện tượng <em>giật lag khung hình (Jank / Frame Drops)</em> cực kỳ khó chịu!
+            </p>
+          </div>
+
+          <div class="concept-box">
+            <h4>2. Bí mật của Android: Cơ chế Tái chế Ô nhớ (Scrap Heap &amp; convertView)</h4>
+            <p>
+              Trên màn hình điện thoại, tại một thời điểm chỉ có khoảng <strong>6 đến 8 dòng</strong> là thực sự hiển thị được trước mắt người dùng:
+            </p>
+            <div class="mermaid">
+flowchart TD
+  A["Dòng 0 bị cuộn trôi lên phía trên (Ra khỏi màn hình)"] --> B["Hệ điều hành KHÔNG XÓA Dòng 0! Đưa vào Bể Tái Chế (Scrap Heap)"]
+  B --> C["Dòng mới (Dòng 8) chuẩn bị xuất hiện ở đáy màn hình"]
+  C --> D["Android lấy lại chiếc vỏ của Dòng 0 và truyền vào tham số convertView trong getView()!"]
+  D --> E{"convertView == null?"}
+  E -- "Đúng (Lần đầu cuộn)" --> F["Phải gọi inflater.inflate()"]
+  E -- "Sai (Đã có sẵn ô nhớ)" --> G["TÁI SỬ DỤNG convertView CÓ SẴN!\nChỉ cần thay lại chữ và ảnh mới, không tốn 1 byte RAM!"]
+  style A fill:#fee2e2,stroke:#ef4444,stroke-width:2px
+  style B fill:#fef3c7,stroke:#f59e0b,stroke-width:2px
+  style G fill:#dcfce7,stroke:#22c55e,stroke-width:2px
+            </div>
+            <div class="code-wrapper">
+              <button class="copy-code-btn" title="Copy code">Copy</button>
+              <pre><code class="language-kotlin">// Tối ưu hóa Cấp độ 1: Kiểm tra convertView != null
+override fun getView(position: Int, convertView: View?, parent: ViewGroup): View {
+    val rowView: View
+    if (convertView == null) {
+        // Chỉ nạp XML lần đầu tiên khi chưa có ô nhớ tái chế
+        rowView = context.layoutInflater.inflate(R.layout.hd_list_item1, parent, false)
+    } else {
+        // Tái sử dụng ô nhớ có sẵn!
+        rowView = convertView
+    }
+
+    val titleText = rowView.findViewById&lt;TextView&gt;(R.id.titleTV)
+    val imageView = rowView.findViewById&lt;ImageView&gt;(R.id.iconIV)
+    val subtitleText = rowView.findViewById&lt;TextView&gt;(R.id.subtitleTV)
+
+    titleText.text = maintitles[position]
+    imageView.setImageResource(icons[position])
+    subtitleText.text = subtitles[position]
+
+    return rowView
+}</code></pre>
+            </div>
+          </div>
+
+          <div class="task-item">
+            <input type="checkbox" id="task-3-4" class="task-checkbox" data-task-id="w4a-ch3-task-4">
+            <label for="task-3-4">Tôi đã hiểu cơ chế Scrap Heap và cách kiểm tra convertView != null để tái sử dụng ô nhớ.</label>
+          </div>
+        </article>
+
+        <!-- Lesson 3.5 -->
+        <article id="lesson-3-5" class="lesson-card">
+          <div class="lesson-header">
+            <span class="lesson-badge">BÀI 3.5</span>
+            <h3 class="lesson-title">Chuẩn Mực Công Nghiệp: Mẫu Thiết Kế ViewHolder Pattern Tối Ưu 60fps</h3>
+          </div>
+
+          <div class="concept-box">
+            <h4>1. Vấn đề của hàm findViewById()</h4>
+            <p>
+              Mặc dù đã tái sử dụng <code>convertView</code>, nhưng việc gọi <code>rowView.findViewById()</code> vẫn ngốn rất nhiều CPU. <code>findViewById()</code> phải duyệt đệ quy toàn bộ cây phân cấp View theo chiều sâu để tìm ID khớp. Khi người dùng cuộn nhanh danh sách, hàng nghìn lần tìm kiếm cây diễn ra gây sụt giảm khung hình!
+            </p>
+          </div>
+
+          <div class="concept-box">
+            <h4>2. Giải pháp ViewHolder Pattern (Lưu sẵn tham chiếu vào thẻ Tag)</h4>
+            <p>
+              Tạo một lớp tĩnh nhỏ tên là <code>ViewHolder</code> để lưu giữ sẵn các con trỏ trỏ tới <code>titleTV</code>, <code>iconIV</code>, <code>subtitleTV</code>. Sau đó lưu ViewHolder này vào chính <code>rowView.tag</code>:
+            </p>
+            <div class="code-wrapper">
+              <button class="copy-code-btn" title="Copy code">Copy</button>
+              <pre><code class="language-kotlin">class OptimizedPokemonAdapter(
+    private val context: Activity,
+    private val maintitles: List&lt;String&gt;,
+    private val subtitles: List&lt;String&gt;,
+    private val icons: List&lt;Int&gt;
+) : ArrayAdapter&lt;String&gt;(context, R.layout.hd_list_item1, maintitles) {
+
+    // 1. Lớp ViewHolder lưu sẵn tham chiếu, không bao giờ phải gọi findViewById lần 2!
+    private class ViewHolder(view: View) {
+        val titleTV: TextView = view.findViewById(R.id.titleTV)
+        val subtitleTV: TextView = view.findViewById(R.id.subtitleTV)
+        val iconIV: ImageView = view.findViewById(R.id.iconIV)
+    }
+
+    override fun getView(position: Int, convertView: View?, parent: ViewGroup): View {
+        val holder: ViewHolder
+        val rowView: View
+
+        if (convertView == null) {
+            // Lần đầu tạo dòng: Bơm XML và khởi tạo ViewHolder
+            rowView = context.layoutInflater.inflate(R.layout.hd_list_item1, parent, false)
+            holder = ViewHolder(rowView)
+            rowView.tag = holder // Gắn ViewHolder vào thẻ tag của View
+        } else {
+            // Khi tái chế: Lấy ngay ViewHolder đã lưu sẵn từ tag ra dùng!
+            rowView = convertView
+            holder = rowView.tag as ViewHolder
+        }
+
+        // Gán dữ liệu với độ trễ 0ms vì truy cập trực tiếp biến đã lưu!
+        holder.titleTV.text = maintitles[position]
+        holder.subtitleTV.text = subtitles[position]
+        holder.iconIV.setImageResource(icons[position])
+
+        return rowView
+    }
+}</code></pre>
+            </div>
+            <div class="alert-box info">
+              <strong>Ý nghĩa phỏng vấn tuyển dụng:</strong> Khi đi phỏng vấn Android, câu hỏi <em>"Hãy giải thích cơ chế hoạt động của convertView và viết code ViewHolder pattern trong ListView"</em> là câu hỏi kinh điển bậc nhất! Hiểu sâu cơ chế này sẽ giúp bạn dễ dàng chuyển tiếp sang <code>RecyclerView.ViewHolder</code> trong các tuần kế tiếp!
+            </div>
+          </div>
+
+          <div class="task-item">
+            <input type="checkbox" id="task-3-5" class="task-checkbox" data-task-id="w4a-ch3-task-5">
+            <label for="task-3-5">Tôi đã nắm vững mẫu thiết kế ViewHolder và cách lưu đối tượng vào view.tag.</label>
+          </div>
+        </article>
+
+        <!-- Interactive Simulator 1: ListView Playground -->
+        <div id="lv-simulator" class="simulator-card">
+          <div class="simulator-header">
+            <span class="badge-sim">CÔNG CỤ MÔ PHỎNG 01</span>
+            <h3 class="simulator-title">Sandbox Trực Quan: Thử Nghiệm ListView &amp; Cơ Chế Tái Sử Dụng convertView</h3>
+          </div>
+          <p class="simulator-desc">
+            Trải nghiệm thêm bớt item theo thời gian thực, chuyển đổi qua lại giữa <strong>Simple ListView</strong> (chỉ có chữ) và <strong>Custom ListView</strong> (Pokemon cards có icon, tiêu đề và phụ đề), click chạm dòng và quan sát đồng hồ đo tỷ lệ tái chế ô nhớ (Recycled Views) bên dưới!
+          </p>
+
+          <div class="simulator-body">
+            <!-- Controls Panel -->
+            <div class="sim-controls">
+              <h5 class="sim-panel-title">Bảng Điều Khiển Adapter:</h5>
+
+              <div class="sim-group">
+                <label class="sim-label">1. Chế Độ Hiển Thị (View Mode):</label>
+                <select id="lvSimMode" class="sim-select">
+                  <option value="custom">Custom ListView (Demo 8.2 - Pokemon Cards)</option>
+                  <option value="simple">Simple ListView (Demo 8.1 - simple_list_item_1)</option>
+                </select>
+              </div>
+
+              <div class="sim-group">
+                <label class="sim-label">2. Thêm Phần Tử Dữ Liệu Mới:</label>
+                <input type="text" id="lvSimAddInput" class="sim-input" placeholder="ví dụ: Mewtwo, Dragonite, Gengar..." value="Mewtwo">
+                <div class="sim-btn-row">
+                  <button id="lvSimBtnAdd" class="btn btn-primary">➕ Thêm Vào Danh Sách</button>
+                  <button id="lvSimBtnReset" class="btn btn-secondary">🔄 Đặt Lại Gốc</button>
+                </div>
+              </div>
+
+              <div class="sim-group">
+                <label class="sim-label">3. Thông Tin Mục Đang Được Chọn (Selected Item):</label>
+                <div id="lvSimSelected" class="alert-box info" style="margin: 0; font-size: 0.85rem;">
+                  Chưa có mục nào được chọn. Nhấp vào một dòng trên màn hình điện thoại bên phải để xem!
+                </div>
+              </div>
+            </div>
+
+            <!-- Phone Screen Mockup -->
+            <div class="sim-canvas-panel">
+              <h5 class="sim-panel-title">Mô Phỏng Màn Hình Điện Thoại:</h5>
+              <div class="sim-phone-screen">
+                <div class="sim-phone-header">Danh Sách Pokemon Pokedex</div>
+                <div id="lvSimContainer"></div>
+              </div>
+
+              <div class="sim-stats-bar">
+                <span>Tổng số phần tử: <strong id="lvSimStatCount">8</strong></span>
+                <span>Ô nhớ nạp mới: <strong id="lvSimStatInflated">6</strong></span>
+                <span style="color: var(--success);">Tái sử dụng convertView: <strong id="lvSimStatRecycled">2</strong></span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Lab 03 -->
+        <div id="lab-03" class="lab-card">
+          <div class="lab-header">
+            <span class="lab-badge">LAB THỰC HÀNH 03</span>
+            <h3 class="lab-title">Hoàn Thiện Demo Pokemon Pokedex Áp Dụng Chuẩn Mực ViewHolder Pattern</h3>
+          </div>
+
+          <div class="lab-section">
+            <h4>Mục tiêu bài lab:</h4>
+            <p>Triển khai hoàn chỉnh ứng dụng Demo 8.2 gồm 4 Pokemon (Charmander, Togepi, Squirtle, Bulbasaur). Áp dụng kỹ thuật tối ưu hóa ViewHolder Pattern, xử lý sự kiện click hiển thị Toast thông báo cấp độ tiến hóa tiếp theo.</p>
+          </div>
+
+          <button class="solution-toggle-btn">
+            <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+            Xem Giải Pháp Chi Tiết
+          </button>
+          
+          <div class="solution-body">
+            <h5>Mã nguồn tệp MainActivity.kt:</h5>
+            <div class="code-wrapper">
+              <button class="copy-code-btn" title="Copy code">Copy</button>
+              <pre><code class="language-kotlin">class MainActivity : AppCompatActivity() {
+    private lateinit var selectedTV: TextView
+    private lateinit var customListView: ListView
+
+    private val titles = listOf("Charmander", "Togepi", "Squirtle", "Bulbasaur")
+    private val subtitles = listOf(
+        "Có thể tiến hóa thành Charmeleon",
+        "Có thể tiến hóa thành Togetic / Lugia",
+        "Có thể tiến hóa thành Wartortle",
+        "Có thể tiến hóa thành Venusaur"
+    )
+    private val icons = listOf(
+        R.drawable.pokemon1,
+        R.drawable.pokemon2,
+        R.drawable.pokemon3,
+        R.drawable.pokemon4
+    )
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setContentView(R.layout.activity_main)
+
+        selectedTV = findViewById(R.id.selectedTV)
+        customListView = findViewById(R.id.customListView)
+
+        // Sử dụng Adapter tối ưu ViewHolder
+        val adapter = OptimizedPokemonAdapter(this, titles, subtitles, icons)
+        customListView.adapter = adapter
+
+        customListView.setOnItemClickListener { _, _, position, _ ->
+            val text = "Vị trí: $position\nTên: ${titles[position]}\n${subtitles[position]}"
+            selectedTV.text = text
+            Toast.makeText(this, "Đã chọn: ${titles[position]}", Toast.LENGTH_SHORT).show()
+        }
+    }
+}</code></pre>
+            </div>
+          </div>
+        </div>
+
+        <!-- Quiz 03 -->
+        <div id="quiz-03" class="quiz-card" data-correct="1" data-explanation="Mẫu thiết kế ViewHolder lưu trữ sẵn các con trỏ View con vào một đối tượng gắn vào view.tag, giúp loại bỏ hoàn toàn các lần gọi hàm findViewById() đắt đỏ khi cuộn danh sách, giữ cho UI đạt tốc độ mượt mà 60fps.">
+          <div class="quiz-header">
+            <span class="badge-quiz">KIỂM TRA NHANH 03</span>
+            <h4 class="quiz-question">Mục đích chính của mẫu thiết kế ViewHolder Pattern khi kết hợp với convertView trong ListView là gì?</h4>
+          </div>
+          <div class="quiz-options">
+            <div class="quiz-option"><span class="opt-letter">A</span> Tự động đồng bộ dữ liệu của ListView lên cơ sở dữ liệu đám mây Firebase.</div>
+            <div class="quiz-option"><span class="opt-letter">B</span> Tránh việc phải gọi hàm findViewById() lặp đi lặp lại nhiều lần khi cuộn danh sách bằng cách lưu sẵn tham chiếu View vào thuộc tính Tag.</div>
+            <div class="quiz-option"><span class="opt-letter">C</span> Cho phép ListView cuộn được theo chiều ngang thay vì chỉ cuộn dọc.</div>
+            <div class="quiz-option"><span class="opt-letter">D</span> Tự động chuyển đổi ngôn ngữ của ứng dụng sang tiếng Anh.</div>
+          </div>
+          <button class="quiz-submit-btn">Kiểm Tra Câu Trả Lời</button>
+          <div class="quiz-feedback" style="display: none;"></div>
+        </div>
+
+      </section>
+      <!-- ===================================================================
+           CHAPTER 4: HORIZONTALSCROLLVIEW & DYNAMIC CONSTRAINTSET
+           =================================================================== -->
+      <section id="ch4-horizontal-scroll" class="chapter-wrapper">
+        <div class="chapter-header">
+          <div class="chapter-meta">
+            <span class="chapter-tag">CHƯƠNG 04</span>
+            <span class="chapter-reading-time">Thời lượng tự học: ~45 phút</span>
+          </div>
+          <h2 class="chapter-title">HorizontalScrollView &amp; Lập Trình Giao Diện Động Bằng ConstraintSet (Demo 8.7)</h2>
+          <p class="chapter-desc">
+            Phân tích bài toán Bộ chọn màu (Color Picker) trong Demo 8.7: Cơ chế cuộn ngang và quy tắc một con trực tiếp, kỹ thuật nạp View động bằng mã Kotlin, tạo hình tròn bằng Shape Drawable, cơ chế cô lập trạng thái đồ họa mutate(), và xâu chuỗi liên kết các View lúc runtime bằng ConstraintSet.
+          </p>
+        </div>
+
+        <!-- Lesson 4.1 -->
+        <article id="lesson-4-1" class="lesson-card">
+          <div class="lesson-header">
+            <span class="lesson-badge">BÀI 4.1</span>
+            <h3 class="lesson-title">HorizontalScrollView: Cơ Chế Cuộn Ngang &amp; Quy Tắc Single Direct Child</h3>
+          </div>
+
+          <div class="concept-box">
+            <h4>1. What is HorizontalScrollView?</h4>
+            <p>
+              <code>HorizontalScrollView</code> là một <code>FrameLayout</code> đặc biệt cho phép các phần tử bên trong nó được cuộn theo trục hoành (từ trái sang phải và ngược lại). Nó thường được dùng khi bạn có một tập hợp các nút chọn nhỏ (như dải chọn màu sắc, dải chọn kích cỡ giày S/M/L/XL, hoặc thanh chọn bộ lọc filter ảnh).
+            </p>
+          </div>
+
+          <div class="concept-box">
+            <h4>2. Bố cục màn hình chính trong Demo 8.7 (activity_main.xml)</h4>
+            <p>
+              Tương tự như ScrollView dọc, <strong>HorizontalScrollView chỉ cho phép chứa DUY NHẤT 1 ViewGroup con trực tiếp</strong>:
+            </p>
+            <div class="code-wrapper">
+              <button class="copy-code-btn" title="Copy code">Copy</button>
+              <pre><code class="language-xml">&lt;?xml version="1.0" encoding="utf-8"?&gt;
+&lt;androidx.constraintlayout.widget.ConstraintLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/rootLayout"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"&gt;
+
+    &lt;!-- Thanh cuộn ngang ghim ở đầu màn hình --&gt;
+    &lt;HorizontalScrollView
+        android:id="@+id/colorsHScollView"
+        android:layout_width="0dp"
+        android:layout_height="100dp"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toTopOf="parent"&gt;
+
+        &lt;!-- Duy nhất 1 ViewGroup con trực tiếp để chứa các nút màu --&gt;
+        &lt;androidx.constraintlayout.widget.ConstraintLayout
+            android:id="@+id/contents"
+            android:layout_width="wrap_content"
+            android:layout_height="100dp"&gt;
+        &lt;/androidx.constraintlayout.widget.ConstraintLayout&gt;
+    &lt;/HorizontalScrollView&gt;
+
+    &lt;!-- TextView chịu tác động đổi màu chữ khi click nút phía trên --&gt;
+    &lt;TextView
+        android:id="@+id/helloWorldTV"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="32dp"
+        android:text="Hello World"
+        android:textAlignment="center"
+        android:textSize="26sp"
+        android:textStyle="bold"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/colorsHScollView" /&gt;
+
+&lt;/androidx.constraintlayout.widget.ConstraintLayout&gt;</code></pre>
+            </div>
+            <div class="figure-card">
+              <img src="images/p2_demo_horizontal_scroll.png" alt="Demo HorizontalScrollView" class="figure-img">
+              <div class="figure-caption">Hình 4.1: Trích xuất Slide A08 p2 (Trang 74-78) - Thiết kế màn hình Demo 8.7 Color Picker</div>
+            </div>
+          </div>
+
+          <div class="task-item">
+            <input type="checkbox" id="task-4-1" class="task-checkbox" data-task-id="w4a-ch4-task-1">
+            <label for="task-4-1">Tôi đã hiểu cấu trúc bọc duy nhất 1 ConstraintLayout con bên trong HorizontalScrollView.</label>
+          </div>
+        </article>
+
+        <!-- Lesson 4.2 -->
+        <article id="lesson-4-2" class="lesson-card">
+          <div class="lesson-header">
+            <span class="lesson-badge">BÀI 4.2</span>
+            <h3 class="lesson-title">Bơm Giao Diện Động (Dynamic View Inflation) Trong Vòng Lặp</h3>
+          </div>
+
+          <div class="concept-box">
+            <h4>1. Layout cho từng ô nút màu: hd_list_item2.xml</h4>
+            <div class="code-wrapper">
+              <button class="copy-code-btn" title="Copy code">Copy</button>
+              <pre><code class="language-xml">&lt;?xml version="1.0" encoding="utf-8"?&gt;
+&lt;androidx.constraintlayout.widget.ConstraintLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="100dp"
+    android:layout_height="100dp"&gt;
+
+    &lt;Button
+        android:id="@+id/colorBtn"
+        android:layout_width="80dp"
+        android:layout_height="80dp"
+        android:background="@drawable/btn_background"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintBottom_toBottomOf="parent" /&gt;
+
+&lt;/androidx.constraintlayout.widget.ConstraintLayout&gt;</code></pre>
+            </div>
+          </div>
+
+          <div class="concept-box">
+            <h4>2. Kỹ thuật sinh View động bằng Kotlin</h4>
+            <p>
+              Thay vì dùng Adapter như ListView, với HorizontalScrollView ta dùng vòng lặp duyệt qua danh sách các mã màu <code>colors</code> để tự tay bơm từng layout và gán ID động:
+            </p>
+            <div class="code-wrapper">
+              <button class="copy-code-btn" title="Copy code">Copy</button>
+              <pre><code class="language-kotlin">for (color in colors) {
+    // 1. Nạp file XML hd_list_item2 thành một View
+    val singleFrame: View = layoutInflater.inflate(R.layout.hd_list_item2, null)
+
+    // 2. Gán ID định danh duy nhất (Bắt buộc để ConstraintSet neo được điểm!)
+    singleFrame.id = View.generateViewId()
+
+    // 3. Xử lý sự kiện click đổi màu chữ
+    val btn = singleFrame.findViewById&lt;Button&gt;(R.id.colorBtn)
+    btn.setOnClickListener {
+        helloWorldTV.setTextColor(color)
+    }
+
+    // 4. Đổi màu nút (Xem chi tiết ở Bài 4.4)
+    // ...
+
+    // 5. Thêm View vào danh sách quản lý và thêm vào ViewGroup cha
+    colorViews.add(singleFrame)
+    content.addView(singleFrame)
+}</code></pre>
+            </div>
+          </div>
+
+          <div class="task-item">
+            <input type="checkbox" id="task-4-2" class="task-checkbox" data-task-id="w4a-ch4-task-2">
+            <label for="task-4-2">Tôi đã nắm rõ kỹ thuật dùng LayoutInflater để bơm View động và gán View ID trong vòng lặp.</label>
+          </div>
+        </article>
+
+        <!-- Lesson 4.3 -->
+        <article id="lesson-4-3" class="lesson-card">
+          <div class="lesson-header">
+            <span class="lesson-badge">BÀI 4.3</span>
+            <h3 class="lesson-title">Shape Drawables: Tạo Nút Tròn Bằng XML res/drawable/btn_background.xml</h3>
+          </div>
+
+          <div class="concept-box">
+            <h4>1. Công thức biến hình chữ nhật thành hình tròn</h4>
+            <p>
+              Trong Android, bạn không cần phải nhờ Designer cắt từng ảnh tròn PNG. Chỉ cần một tệp XML định nghĩa hình khối vector trong <code>res/drawable/</code>:
+            </p>
+            <div class="code-wrapper">
+              <button class="copy-code-btn" title="Copy code">Copy</button>
+              <pre><code class="language-xml">&lt;!-- res/drawable/btn_background.xml --&gt;
+&lt;shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle"&gt;
+    &lt;!-- Bo góc 40dp: Đúng bằng một nửa chiều rộng/chiều cao 80dp của Button! --&gt;
+    &lt;corners android:radius="40dp"/&gt;
+    &lt;solid android:color="#6E6E6E"/&gt;
+&lt;/shape&gt;</code></pre>
+            </div>
+            <div class="formula-box">
+              $$\text{Bán kính bo tròn (Radius)} = \frac{\text{Chiều rộng của nút bấm}}{2} = \frac{80\text{dp}}{2} = 40\text{dp} \implies \text{Hình Tròn Hoàn Hảo!}$$
+            </div>
+          </div>
+
+          <div class="task-item">
+            <input type="checkbox" id="task-4-3" class="task-checkbox" data-task-id="w4a-ch4-task-3">
+            <label for="task-4-3">Tôi đã hiểu công thức đặt radius = 1/2 chiều rộng để tạo nút tròn bằng Shape Drawable XML.</label>
+          </div>
+        </article>
+
+        <!-- Lesson 4.4 -->
+        <article id="lesson-4-4" class="lesson-card">
+          <div class="lesson-header">
+            <span class="lesson-badge">BÀI 4.4</span>
+            <h3 class="lesson-title">Đổi Màu Nền Động: Tại Sao BẮT BUỘC Phải Dùng Drawable.mutate()?</h3>
+          </div>
+
+          <div class="concept-box">
+            <h4>1. Lỗi chia sẻ trạng thái đồ họa (Shared ConstantState)</h4>
+            <p>
+              Để tiết kiệm RAM, Android mặc định thiết lập rằng: Mọi View sử dụng cùng một tệp drawable (<code>@drawable/btn_background</code>) sẽ <strong>chia sẻ chung một vùng nhớ trạng thái (ConstantState)</strong>.
+            </p>
+            <div class="alert-box danger">
+              <strong>Hậu quả tai hại nếu không dùng mutate():</strong> Nếu bạn viết:
+              <br><code>val bg = btn.background as GradientDrawable; bg.setColor(color)</code>
+              <br>Vì tất cả 9 chiếc nút màu đều chia sẻ chung một drawable <code>btn_background</code>, nên khi bạn vừa đổi màu nút thứ 9 thành màu Vàng, <strong>TẤT CẢ 8 CHIẾC NÚT CÒN LẠI SẼ BỊ BIẾN THÀNH MÀU VÀNG THEO!</strong>
+            </div>
+          </div>
+
+          <div class="concept-box">
+            <h4>2. Giải pháp: Cô lập trạng thái độc lập bằng mutate()</h4>
+            <p>
+              Phương thức <code>drawable.mutate()</code> ra lệnh cho hệ thống: <em>"Hãy tách riêng trạng thái của drawable trên nút này ra, biến nó thành bản sao độc lập để tôi chỉnh màu mà không ảnh hưởng tới bất kỳ nút nào khác!"</em>:
+            </p>
+            <div class="code-wrapper">
+              <button class="copy-code-btn" title="Copy code">Copy</button>
+              <pre><code class="language-kotlin">// Lấy background, cô lập trạng thái bằng mutate(), ép kiểu sang GradientDrawable
+val background: GradientDrawable = btn.background.mutate() as GradientDrawable
+
+// Đổi màu sắc riêng biệt cho nút này
+background.setColor(color)
+
+// Yêu cầu vẽ lại ngay lập tức
+background.invalidateSelf()</code></pre>
+            </div>
+          </div>
+
+          <div class="task-item">
+            <input type="checkbox" id="task-4-4" class="task-checkbox" data-task-id="w4a-ch4-task-4">
+            <label for="task-4-4">Tôi đã hiểu cơ chế chia sẻ bộ đệm Drawable và bắt buộc phải gọi mutate() khi đổi màu động.</label>
+          </div>
+        </article>
+
+        <!-- Lesson 4.5 -->
+        <article id="lesson-4-5" class="lesson-card">
+          <div class="lesson-header">
+            <span class="lesson-badge">BÀI 4.5</span>
+            <h3 class="lesson-title">Xâu Chuỗi Ràng Buộc Bằng Code: Thuật Toán ConstraintSet Trong Demo 8.7</h3>
+          </div>
+
+          <div class="concept-box">
+            <h4>1. Thách thức: Làm sao để các View tự động xếp hàng ngang khi sinh bằng code?</h4>
+            <p>
+              Vì các ô nút màu được sinh ra bằng vòng lặp trong file Kotlin chứ không viết sẵn trong XML, nên chúng chưa hề có các ràng buộc Constraint nào cả. Nếu bạn không thiết lập ràng buộc, toàn bộ 9 chiếc nút sẽ nằm chồng đè lên nhau ở tọa độ [0,0]!
+            </p>
+          </div>
+
+          <div class="concept-box">
+            <h4>2. Giải thuật kết nối chuỗi xích (Horizontal Chain) bằng ConstraintSet</h4>
+            <div class="mermaid">
+flowchart LR
+  P1["Parent START"] -->|"connect margin 10dp"| V0["Nút 0"]
+  V0 -->|"connect END to START"| V1["Nút 1"]
+  V1 -->|"connect END to START"| V2["Nút 2 ..."]
+  V2 -->|"connect END to START"| VN["Nút Cuối N-1"]
+  VN -->|"connect margin 10dp"| P2["Parent END"]
+
+  style P1 fill:#e0e7ff,stroke:#6366f1,stroke-width:2px
+  style P2 fill:#e0e7ff,stroke:#6366f1,stroke-width:2px
+  style V0 fill:#fef3c7,stroke:#f59e0b,stroke-width:2px
+  style VN fill:#ecfdf5,stroke:#10b981,stroke-width:2px
+            </div>
+            <div class="code-wrapper">
+              <button class="copy-code-btn" title="Copy code">Copy</button>
+              <pre><code class="language-kotlin">private fun makeConstraintForContentView(content: ConstraintLayout?) {
+    val constraintSet = ConstraintSet()
+    constraintSet.clone(content)
+
+    // 1. Nút đầu tiên (index 0): Neo mép Start vào Start của Parent
+    constraintSet.connect(
+        colorViews[0].id, ConstraintSet.START,
+        ConstraintSet.PARENT_ID, ConstraintSet.START, 10
+    )
+
+    // 2. Các nút ở giữa: Căn giữa dọc và nối đuôi End-to-Start liên tiếp nhau
+    for (i in 0..(colorViews.size - 2)) {
+        constraintSet.centerVertically(colorViews[i].id, ConstraintSet.PARENT_ID)
+        constraintSet.connect(
+            colorViews[i].id, ConstraintSet.END,
+            colorViews[i + 1].id, ConstraintSet.START, 10
+        )
+    }
+
+    // 3. Nút cuối cùng: Neo mép End vào End của Parent
+    val lastIndex = colorViews.size - 1
+    constraintSet.centerVertically(colorViews[lastIndex].id, ConstraintSet.PARENT_ID)
+    constraintSet.connect(
+        colorViews[lastIndex].id, ConstraintSet.END,
+        ConstraintSet.PARENT_ID, ConstraintSet.END, 10
+    )
+
+    // 4. Áp dụng toàn bộ hệ ràng buộc vừa tạo vào layout thật
+    constraintSet.applyTo(content)
+}</code></pre>
+            </div>
+            <div class="figure-card">
+              <img src="images/p2_demo_result.png" alt="Kết quả chạy Demo 8.7" class="figure-img" style="max-height: 420px;">
+              <div class="figure-caption">Hình 4.2: Trích xuất Slide A08 p2 (Trang 84) - Kết quả chọn màu và chữ Hello World đổi màu thành công</div>
+            </div>
+          </div>
+
+          <div class="task-item">
+            <input type="checkbox" id="task-4-5" class="task-checkbox" data-task-id="w4a-ch4-task-5">
+            <label for="task-4-5">Tôi đã nắm vững thuật toán dùng ConstraintSet xâu chuỗi các View động thành hàng ngang.</label>
+          </div>
+        </article>
+
+        <!-- Interactive Simulator 2: HorizontalScrollView Playground -->
+        <div id="hscroll-simulator" class="simulator-card">
+          <div class="simulator-header">
+            <span class="badge-sim">CÔNG CỤ MÔ PHỎNG 02</span>
+            <h3 class="simulator-title">Sandbox Trực Quan: Dải Cuộn Ngang HorizontalScrollView &amp; Đổi Màu Tức Thì</h3>
+          </div>
+          <p class="simulator-desc">
+            Trải nghiệm cuộn ngang các nút tròn màu sắc, click vào bất kỳ nút màu nào để đổi màu cho dòng chữ <code>Hello World</code> bên dưới, thêm các màu mới ngẫu nhiên và theo dõi đoạn mã <code>ConstraintSet</code> được sinh tự động theo thời gian thực!
+          </p>
+
+          <div class="simulator-body">
+            <!-- Palette Viewport Panel -->
+            <div class="sim-canvas-panel">
+              <h5 class="sim-panel-title">1. Dải Cuộn Ngang (HorizontalScrollView):</h5>
+              <div id="hscrollSimViewport" class="sim-hscroll-viewport"></div>
+
+              <div style="margin-top: 1rem; display: flex; gap: 0.5rem;">
+                <button id="hscrollSimAddColor" class="btn btn-primary">🎨 Thêm Màu Mới Ngẫu Nhiên</button>
+              </div>
+
+              <!-- Target Text Preview -->
+              <div class="sim-target-text-preview">
+                <span class="output-label">ĐỐI TƯỢNG CHỊU TÁC ĐỘNG (helloWorldTV):</span>
+                <div id="hscrollSimTargetText" class="sim-target-text" style="color: #EF4444;">
+                  Hello World (RED)!
+                </div>
+              </div>
+            </div>
+
+            <!-- Code Output Panel -->
+            <div class="sim-output-box">
+              <span class="output-label">MÃ NGUỒN KOTLIN CONSTRAINTSET TƯƠNG ỨNG ĐƯỢC CẬP NHẬT:</span>
+              <pre><code id="hscrollSimCodeDisplay" class="language-kotlin">// Đang tải mã nguồn ràng buộc...</code></pre>
+            </div>
+          </div>
+        </div>
+
+        <!-- Lab 04 -->
+        <div id="lab-04" class="lab-card">
+          <div class="lab-header">
+            <span class="lab-badge">LAB THỰC HÀNH 04</span>
+            <h3 class="lab-title">Xây Dựng Bộ Chọn Cỡ Chữ (Font Size Picker) Dạng Cuộn Ngang Bằng ConstraintSet</h3>
+          </div>
+
+          <div class="lab-section">
+            <h4>Mục tiêu bài lab:</h4>
+            <p>Vận dụng kỹ thuật của Demo 8.7 để tạo một thanh chọn cỡ chữ (14sp, 18sp, 22sp, 26sp, 30sp, 36sp) nằm trong HorizontalScrollView. Khi người dùng click vào nút kích cỡ nào, một đoạn văn mẫu bên dưới sẽ thay đổi kích thước chữ (<code>setTextSize</code>) tương ứng.</p>
+          </div>
+
+          <button class="solution-toggle-btn">
+            <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+            Xem Giải Pháp Chi Tiết
+          </button>
+          
+          <div class="solution-body">
+            <h5>Mã nguồn xử lý: <code>FontSizePickerActivity.kt</code></h5>
+            <div class="code-wrapper">
+              <button class="copy-code-btn" title="Copy code">Copy</button>
+              <pre><code class="language-kotlin">class FontSizePickerActivity : AppCompatActivity() {
+    private val fontSizes = listOf(14f, 18f, 22f, 26f, 30f, 36f, 42f)
+    private val buttonViews = arrayListOf&lt;View&gt;()
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setContentView(R.layout.activity_font_picker)
+
+        val tvSample = findViewById&lt;TextView&gt;(R.id.tvSampleText)
+        val contentsLayout = findViewById&lt;ConstraintLayout&gt;(R.id.contentsLayout)
+
+        // Bơm động các nút kích cỡ
+        for (size in fontSizes) {
+            val itemView = layoutInflater.inflate(R.layout.item_font_size_btn, contentsLayout, false)
+            itemView.id = View.generateViewId()
+
+            val btn = itemView.findViewById&lt;Button&gt;(R.id.btnSize)
+            btn.text = "${size.toInt()}"
+
+            btn.setOnClickListener {
+                tvSample.textSize = size
+                Toast.makeText(this, "Đã chọn cỡ: ${size.toInt()}sp", Toast.LENGTH_SHORT).show()
+            }
+
+            buttonViews.add(itemView)
+            contentsLayout.addView(itemView)
+        }
+
+        // Tạo chuỗi liên kết ngang bằng ConstraintSet
+        val set = ConstraintSet()
+        set.clone(contentsLayout)
+
+        set.connect(buttonViews[0].id, ConstraintSet.START, ConstraintSet.PARENT_ID, ConstraintSet.START, 16)
+        for (i in 0..(buttonViews.size - 2)) {
+            set.centerVertically(buttonViews[i].id, ConstraintSet.PARENT_ID)
+            set.connect(buttonViews[i].id, ConstraintSet.END, buttonViews[i + 1].id, ConstraintSet.START, 16)
+        }
+        val last = buttonViews.size - 1
+        set.centerVertically(buttonViews[last].id, ConstraintSet.PARENT_ID)
+        set.connect(buttonViews[last].id, ConstraintSet.END, ConstraintSet.PARENT_ID, ConstraintSet.END, 16)
+
+        set.applyTo(contentsLayout)
+    }
+}</code></pre>
+            </div>
+          </div>
+        </div>
+
+        <!-- Quiz 04 -->
+        <div id="quiz-04" class="quiz-card" data-correct="1" data-explanation="Phương thức drawable.mutate() giúp tạo ra một trạng thái độc lập (state isolation) cho đối tượng Drawable cụ thể đó, ngăn chặn việc đổi màu một nút làm thay đổi màu của tất cả các nút khác đang chia sẻ cùng một tài nguyên XML nền.">
+          <div class="quiz-header">
+            <span class="badge-quiz">KIỂM TRA NHANH 04</span>
+            <h4 class="quiz-question">Tại sao khi đổi màu nền động cho các nút Button sử dụng chung drawable background trong Demo 8.7, ta bắt buộc phải gọi hàm mutate() trên đối tượng Drawable?</h4>
+          </div>
+          <div class="quiz-options">
+            <div class="quiz-option"><span class="opt-letter">A</span> Để chuyển đổi nút bấm sang định dạng ảnh PNG.</div>
+            <div class="quiz-option"><span class="opt-letter">B</span> Để cô lập trạng thái đồ họa độc lập, ngăn việc đổi màu một nút làm ảnh hưởng đến toàn bộ các nút khác đang chia sẻ chung tệp drawable đó.</div>
+            <div class="quiz-option"><span class="opt-letter">C</span> Để kích hoạt chế độ cuộn ngang của HorizontalScrollView.</div>
+            <div class="quiz-option"><span class="opt-letter">D</span> Để tự động xóa bộ nhớ đệm cache của điện thoại.</div>
+          </div>
+          <button class="quiz-submit-btn">Kiểm Tra Câu Trả Lời</button>
+          <div class="quiz-feedback" style="display: none;"></div>
+        </div>
+
+      </section>
+      <!-- ===================================================================
+           CHAPTER 5: DATA PERSISTENCE FOR LIST WIDGETS (FILE IO)
+           =================================================================== -->
+      <section id="ch5-file-storage" class="chapter-wrapper">
+        <div class="chapter-header">
+          <div class="chapter-meta">
+            <span class="chapter-tag">CHƯƠNG 05</span>
+            <span class="chapter-reading-time">Thời lượng tự học: ~50 phút</span>
+          </div>
+          <h2 class="chapter-title">Lưu Trữ Dữ Liệu Tệp Tin (File IO) &amp; Quản Lý Quyền Người Dùng</h2>
+          <p class="chapter-desc">
+            Phân tích 3 ví dụ thực hành trong tài liệu Practice 01: Đọc tệp văn bản đóng gói trong res/raw/, quy trình đọc/ghi tệp tin bộ nhớ trong (Internal Storage) gắn liền với vòng đời Activity (onPause &amp; onStart), và kỹ thuật đọc/ghi thẻ nhớ ngoài (SD Card) kèm quy trình xin quyền lúc chạy (Runtime Permissions).
+          </p>
+        </div>
+
+        <!-- Lesson 5.1 -->
+        <article id="lesson-5-1" class="lesson-card">
+          <div class="lesson-header">
+            <span class="lesson-badge">BÀI 5.1</span>
+            <h3 class="lesson-title">Đọc Tệp Tài Nguyên Đóng Gói: res/raw/my_text_file.txt (Ví Dụ 1)</h3>
+          </div>
+
+          <div class="concept-box">
+            <h4>1. Thư mục res/raw/ là gì?</h4>
+            <p>
+              Khi bạn cần nhúng sẵn một tệp văn bản (như điều khoản dịch vụ, danh sách câu hỏi trắc nghiệm mặc định, hoặc tệp cấu hình JSON), bạn tạo thư mục <code>res/raw/</code> và đặt tệp vào đó.
+              <br>Hệ thống Android sẽ cấp cho tệp này một ID trong <code>R.java</code>: <code>R.raw.my_text_file</code>.
+            </p>
+            <div class="alert-box info">
+              <strong>Đặc tính cốt tử:</strong> Tệp trong <code>res/raw/</code> là <strong>CHỈ ĐỌC (Read-Only)</strong>! Ứng dụng không thể gọi OutputStream để ghi đè hay sửa đổi nội dung tệp này lúc đang chạy.
+            </div>
+          </div>
+
+          <div class="concept-box">
+            <h4>2. Đường ống luồng đọc tệp văn bản trong slide (Trang 26)</h4>
+            <div class="mermaid">
+flowchart LR
+  R["R.raw.my_text_file"] --> OS["resources.openRawResource()\nTrả về InputStream byte thô"]
+  OS --> ISR["InputStreamReader\nChuyển byte sang ký tự Unicode"]
+  ISR --> BR["BufferedReader\nĐệm đọc từng dòng (readLine)"]
+  BR --> SB["StringBuffer / StringBuilder\nGộp chuỗi hoàn chỉnh"]
+  style R fill:#e0e7ff,stroke:#6366f1,stroke-width:2px
+  style OS fill:#fef3c7,stroke:#f59e0b,stroke-width:2px
+  style BR fill:#ecfdf5,stroke:#10b981,stroke-width:2px
+  style SB fill:#fdf2f8,stroke:#ec4899,stroke-width:2px
+            </div>
+            <div class="code-wrapper">
+              <button class="copy-code-btn" title="Copy code">Copy</button>
+              <pre><code class="language-kotlin">@Throws(IOException::class)
+fun playWithRawFiles(): String {
+    val buf = StringBuffer()
+    val iStream: InputStream = resources.openRawResource(R.raw.my_text_file)
+    val reader = BufferedReader(InputStreamReader(iStream))
+
+    var line: String? = reader.readLine()
+    while (line != null) {
+        buf.append(line).append("\n")
+        line = reader.readLine()
+    }
+
+    iStream.close()
+    reader.close()
+    return buf.toString()
+}</code></pre>
+            </div>
+          </div>
+
+          <div class="task-item">
+            <input type="checkbox" id="task-5-1" class="task-checkbox" data-task-id="w4a-ch5-task-1">
+            <label for="task-5-1">Tôi đã hiểu cách đọc tệp tĩnh từ res/raw/ thông qua openRawResource và BufferedReader.</label>
+          </div>
+        </article>
+
+        <!-- Lesson 5.2 -->
+        <article id="lesson-5-2" class="lesson-card">
+          <div class="lesson-header">
+            <span class="lesson-badge">BÀI 5.2</span>
+            <h3 class="lesson-title">Bộ Nhớ Trong (Internal Storage): openFileOutput &amp; openFileInput (Ví Dụ 2)</h3>
+          </div>
+
+          <div class="concept-box">
+            <h4>1. Cơ chế hoạt động của Internal Storage</h4>
+            <p>
+              Để lưu dữ liệu lâu dài mà người dùng nhập vào (như danh sách sinh viên hay ghi chú), ta ghi tệp vào thư mục riêng tư của ứng dụng:
+              <br><code>/data/data/&lt;package_name&gt;/files/&lt;fileName&gt;</code>
+            </p>
+            <ul>
+              <li><strong>Không cần xin quyền:</strong> Ứng dụng toàn quyền đọc ghi trong thư mục riêng của mình.</li>
+              <li><strong>Riêng tư tuyệt đối:</strong> Ứng dụng khác không thể đọc trộm.</li>
+              <li><strong>Xóa khi gỡ cài đặt:</strong> Tự động mất khi người dùng xóa app.</li>
+            </ul>
+          </div>
+
+          <div class="concept-box">
+            <h4>2. Cú pháp Đọc và Ghi tệp</h4>
+            <div class="code-wrapper">
+              <button class="copy-code-btn" title="Copy code">Copy</button>
+              <pre><code class="language-kotlin">// 1. Ghi tệp văn bản
+val out = OutputStreamWriter(openFileOutput("test01.txt", Context.MODE_PRIVATE))
+out.write("Nội dung cần lưu...")
+out.close()
+
+// 2. Đọc tệp văn bản
+val inputStream = openFileInput("test01.txt")
+val reader = BufferedReader(InputStreamReader(inputStream))
+val content = reader.readText()
+inputStream.close()</code></pre>
+            </div>
+          </div>
+
+          <div class="task-item">
+            <input type="checkbox" id="task-5-2" class="task-checkbox" data-task-id="w4a-ch5-task-2">
+            <label for="task-5-2">Tôi đã nắm vững cách dùng openFileOutput và openFileInput để thao tác tệp tin nội bộ.</label>
+          </div>
+        </article>
+
+        <!-- Lesson 5.3 -->
+        <article id="lesson-5-3" class="lesson-card">
+          <div class="lesson-header">
+            <span class="lesson-badge">BÀI 5.3</span>
+            <h3 class="lesson-title">Lưu Trữ Tự Động Gắn Liền Vòng Đời: onPause() &amp; onStart()</h3>
+          </div>
+
+          <div class="concept-box">
+            <h4>1. Tại sao lại chọn onPause() để Lưu và onStart() để Đọc?</h4>
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Giai đoạn vòng đời</th>
+                    <th>Nhiệm vụ thực thi</th>
+                    <th>Lý do kỹ thuật (Architectural Reason)</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong><code>onPause()</code></strong></td>
+                    <td>Tự động ghi toàn bộ dữ liệu từ giao diện xuống tệp tin đĩa cứng.</td>
+                    <td><code>onPause()</code> là hàm <strong>luôn được đảm bảo gọi</strong> trước khi Activity bị đưa vào nền, bị che khuất hoặc trước khi hệ điều hành có thể tiêu diệt tiến trình. Nếu lưu ở <code>onDestroy()</code>, ứng dụng có thể bị tắt đột ngột mà không kịp lưu!</td>
+                  </tr>
+                  <tr>
+                    <td><strong><code>onStart()</code></strong></td>
+                    <td>Mở tệp tin đọc dữ liệu và nạp ngược lại vào EditText/ListView.</td>
+                    <td>Đảm bảo mỗi khi màn hình quay trở lại trạng thái hiển thị cho người dùng xem, dữ liệu mới nhất luôn được hiển thị trọn vẹn.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="code-wrapper">
+              <button class="copy-code-btn" title="Copy code">Copy</button>
+              <pre><code class="language-kotlin">override fun onPause() {
+    super.onPause()
+    try {
+        // Tự động lưu nội dung đang nhập dở vào tệp
+        val out = OutputStreamWriter(openFileOutput(fileName, Context.MODE_PRIVATE))
+        out.write(editText.text.toString())
+        out.close()
+    } catch (t: Throwable) {
+        Toast.makeText(this, "Lỗi khi lưu: ${t.message}", Toast.LENGTH_SHORT).show()
+    }
+}
+
+override fun onStart() {
+    super.onStart()
+    try {
+        val inputStream = openFileInput(fileName)
+        val reader = BufferedReader(InputStreamReader(inputStream))
+        editText.setText(reader.readText())
+        inputStream.close()
+    } catch (e: FileNotFoundException) {
+        // Lần đầu mở app chưa có tệp, bỏ qua
+    }
+}</code></pre>
+            </div>
+          </div>
+
+          <div class="task-item">
+            <input type="checkbox" id="task-5-3" class="task-checkbox" data-task-id="w4a-ch5-task-3">
+            <label for="task-5-3">Tôi đã hiểu lý do lựa chọn onPause để auto-save và onStart để khôi phục dữ liệu.</label>
+          </div>
+        </article>
+
+        <!-- Lesson 5.4 -->
+        <article id="lesson-5-4" class="lesson-card">
+          <div class="lesson-header">
+            <span class="lesson-badge">BÀI 5.4</span>
+            <h3 class="lesson-title">Lưu Trữ Thẻ Nhớ Ngoài (SD Card) &amp; Quy Trình Xin Quyền Runtime (Ví Dụ 3)</h3>
+          </div>
+
+          <div class="concept-box">
+            <h4>1. Phân quyền trong AndroidManifest.xml</h4>
+            <p>
+              Để ghi tệp ra thẻ nhớ ngoài (đường dẫn <code>/mnt/sdcard/</code> hoặc <code>/storage/emulated/0/</code>), ứng dụng bắt buộc phải khai báo 2 quyền nguy hiểm (Dangerous Permissions):
+            </p>
+            <div class="code-wrapper">
+              <button class="copy-code-btn" title="Copy code">Copy</button>
+              <pre><code class="language-xml">&lt;uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE"/&gt;
+&lt;uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE"/&gt;</code></pre>
+            </div>
+          </div>
+
+          <div class="concept-box">
+            <h4>2. Luồng xin quyền lúc chạy (Runtime Permissions) theo slide bài giảng</h4>
+            <div class="mermaid">
+flowchart TD
+  A["Người dùng bấm nút Lưu ra Thẻ nhớ"] --> B{"ContextCompat.checkSelfPermission()\n== PERMISSION_GRANTED?"}
+  B -- "ĐÃ CÓ QUYỀN" --> C["Gọi createandWriteFile()\nGhi dữ liệu ra /mnt/sdcard/test01.txt"]
+  B -- "CHƯA CÓ QUYỀN" --> D["ActivityCompat.requestPermissions(this, permissions, 11111)\nHiển thị hộp thoại hệ thống xin quyền"]
+  D --> E["Hệ thống gọi lại: onRequestPermissionsResult(requestCode, permissions, grantResults)"]
+  E --> F{"grantResults[0] == PERMISSION_GRANTED?"}
+  F -- "Cho phép" --> C
+  F -- "Từ chối" --> G["Toast: 'permission denied'"]
+  style A fill:#e0e7ff,stroke:#6366f1,stroke-width:2px
+  style C fill:#dcfce7,stroke:#22c55e,stroke-width:2px
+  style G fill:#fee2e2,stroke:#ef4444,stroke-width:2px
+            </div>
+            <div class="code-wrapper">
+              <button class="copy-code-btn" title="Copy code">Copy</button>
+              <pre><code class="language-kotlin">// Kiểm tra và xin quyền
+btnFinish.setOnClickListener {
+    if (ContextCompat.checkSelfPermission(
+            applicationContext, Manifest.permission.WRITE_EXTERNAL_STORAGE
+        ) != PackageManager.PERMISSION_GRANTED
+    ) {
+        val permissions = arrayOf(
+            Manifest.permission.READ_EXTERNAL_STORAGE,
+            Manifest.permission.WRITE_EXTERNAL_STORAGE
+        )
+        ActivityCompat.requestPermissions(this, permissions, 11111)
+    } else {
+        createandWriteFile()
+        finish()
+    }
+}
+
+// Bắt kết quả trả về từ hộp thoại xin quyền
+override fun onRequestPermissionsResult(
+    requestCode: Int,
+    permissions: Array&lt;out String&gt;,
+    grantResults: IntArray
+) {
+    super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+    if (requestCode == 11111) {
+        if (grantResults.isNotEmpty() && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
+            createandWriteFile()
+            finish()
+        } else {
+            Toast.makeText(this, "Permission denied!", Toast.LENGTH_SHORT).show()
+        }
+    }
+}</code></pre>
+            </div>
+          </div>
+
+          <div class="task-item">
+            <input type="checkbox" id="task-5-4" class="task-checkbox" data-task-id="w4a-ch5-task-4">
+            <label for="task-5-4">Tôi đã nắm vững quy trình kiểm tra, xin quyền và bắt kết quả onRequestPermissionsResult.</label>
+          </div>
+        </article>
+
+        <!-- Lesson 5.5 -->
+        <article id="lesson-5-5" class="lesson-card">
+          <div class="lesson-header">
+            <span class="lesson-badge">BÀI 5.5</span>
+            <h3 class="lesson-title">Xóa Tệp Tin &amp; Điều Hướng Thư Mục Ứng Dụng</h3>
+          </div>
+
+          <div class="concept-box">
+            <h4>1. Thao tác xóa tệp tin trong slide (Trang 31)</h4>
+            <div class="code-wrapper">
+              <button class="copy-code-btn" title="Copy code">Copy</button>
+              <pre><code class="language-kotlin">private fun deleteFile() {
+    val packageName = applicationContext.packageName
+    val path = "/data/data/$packageName/files/$fileName"
+    val f1 = File(path)
+
+    Toast.makeText(applicationContext, "Tệp tồn tại: ${f1.exists()}", Toast.LENGTH_SHORT).show()
+
+    val success: Boolean = f1.delete()
+    if (!success) {
+        Toast.makeText(applicationContext, "Xóa tệp thất bại!", Toast.LENGTH_SHORT).show()
+    } else {
+        Toast.makeText(applicationContext, "Đã xóa tệp thành công.", Toast.LENGTH_SHORT).show()
+    }
+}</code></pre>
+            </div>
+            <p>
+              Cách viết ngắn gọn hơn trong Android Context: <code>context.deleteFile(fileName)</code>! Hàm này nhận trực tiếp tên tệp và tự động tìm xóa trong thư mục <code>files/</code> nội bộ.
+            </p>
+          </div>
+
+          <div class="task-item">
+            <input type="checkbox" id="task-5-5" class="task-checkbox" data-task-id="w4a-ch5-task-5">
+            <label for="task-5-5">Tôi đã hiểu cách kiểm tra tồn tại file.exists() và xóa tệp tin file.delete().</label>
+          </div>
+        </article>
+
+        <!-- Lab 05 -->
+        <div id="lab-05" class="lab-card">
+          <div class="lab-header">
+            <span class="lab-badge">LAB THỰC HÀNH 05</span>
+            <h3 class="lab-title">Xây Dựng Ứng Dụng Danh Sách Công Việc (To-Do List) Lưu Trữ Tệp Tin Văn Bản</h3>
+          </div>
+
+          <div class="lab-section">
+            <h4>Mục tiêu bài lab:</h4>
+            <p>Xây dựng màn hình gồm ô nhập công việc, nút "Thêm", một ListView hiển thị các công việc đã thêm. Khi thêm mới, ghi nối tiếp vào tệp tin <code>todos.txt</code> trong Internal Storage bằng <code>MODE_APPEND</code>. Khi khởi động lại ứng dụng, tự động đọc tệp tin nạp lại toàn bộ công việc vào ListView.</p>
+          </div>
+
+          <button class="solution-toggle-btn">
+            <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+            Xem Giải Pháp Chi Tiết
+          </button>
+          
+          <div class="solution-body">
+            <h5>Mã nguồn xử lý: <code>TodoActivity.kt</code></h5>
+            <div class="code-wrapper">
+              <button class="copy-code-btn" title="Copy code">Copy</button>
+              <pre><code class="language-kotlin">class TodoActivity : AppCompatActivity() {
+    private val todoFileName = "todos.txt"
+    private val todoList = arrayListOf&lt;String&gt;()
+    private lateinit var adapter: ArrayAdapter&lt;String&gt;
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setContentView(R.layout.activity_todo)
+
+        val edtTodo = findViewById&lt;EditText&gt;(R.id.edtTodoInput)
+        val btnAdd = findViewById&lt;Button&gt;(R.id.btnAddTodo)
+        val lvTodos = findViewById&lt;ListView&gt;(R.id.lvTodos)
+
+        // 1. Đọc danh sách cũ từ tệp tin khi khởi động
+        loadTodosFromFile()
+
+        adapter = ArrayAdapter(this, android.R.layout.simple_list_item_1, todoList)
+        lvTodos.adapter = adapter
+
+        // 2. Thêm việc mới: Cập nhật RAM và nối tệp đĩa
+        btnAdd.setOnClickListener {
+            val task = edtTodo.text.toString().trim()
+            if (task.isNotEmpty()) {
+                todoList.add(task)
+                adapter.notifyDataSetChanged()
+                edtTodo.setText("")
+
+                // Ghi nối tiếp vào tệp tin
+                openFileOutput(todoFileName, Context.MODE_APPEND).use { fos ->
+                    val line = task + "\n"
+                    fos.write(line.toByteArray(Charsets.UTF_8))
+                }
+                Toast.makeText(this, "Đã lưu công việc vào tệp!", Toast.LENGTH_SHORT).show()
+            }
+        }
+    }
+
+    private fun loadTodosFromFile() {
+        todoList.clear()
+        try {
+            openFileInput(todoFileName).bufferedReader().useLines { lines ->
+                lines.forEach { line ->
+                    if (line.isNotBlank()) todoList.add(line.trim())
+                }
+            }
+        } catch (e: FileNotFoundException) {
+            // Tệp chưa tồn tại trong lần chạy đầu tiên
+        }
+    }
+}</code></pre>
+            </div>
+          </div>
+        </div>
+
+        <!-- Quiz 05 -->
+        <div id="quiz-05" class="quiz-card" data-correct="2" data-explanation="Phương thức onPause() là hàm trong vòng đời Activity luôn được hệ thống đảm bảo gọi trước khi Activity bị che khuất hoặc trước khi OS có thể hủy tiến trình; do đó đây là nơi an toàn nhất để tự động lưu trạng thái dữ liệu.">
+          <div class="quiz-header">
+            <span class="badge-quiz">KIỂM TRA NHANH 05</span>
+            <h4 class="quiz-question">Tại sao trong Ví dụ 2 của Slide Practice 01, phương thức onPause() lại được lựa chọn để tự động lưu nội dung tệp tin thay vì onDestroy()?</h4>
+          </div>
+          <div class="quiz-options">
+            <div class="quiz-option"><span class="opt-letter">A</span> Vì onDestroy() không được phép gọi lệnh OutputStreamWriter.</div>
+            <div class="quiz-option"><span class="opt-letter">B</span> Vì onPause() chạy trên một Background Thread riêng biệt.</div>
+            <div class="quiz-option"><span class="opt-letter">C</span> Vì onPause() luôn được đảm bảo thực thi trước khi màn hình bị đưa vào nền, trong khi onDestroy() có thể không bao giờ được gọi nếu hệ thống cạn kiệt RAM và tiêu diệt tiến trình app ngay lập tức.</div>
+            <div class="quiz-option"><span class="opt-letter">D</span> Vì onDestroy() chỉ dùng cho các ứng dụng có kết nối Internet.</div>
+          </div>
+          <button class="quiz-submit-btn">Kiểm Tra Câu Trả Lời</button>
+          <div class="quiz-feedback" style="display: none;"></div>
+        </div>
+
+      </section>
+      <!-- ===================================================================
+           CHAPTER 6: COMPREHENSIVE CASE STUDY: STUDENT MANAGEMENT APP
+           =================================================================== -->
+      <section id="ch6-case-study" class="chapter-wrapper">
+        <div class="chapter-header">
+          <div class="chapter-meta">
+            <span class="chapter-tag">CHƯƠNG 06</span>
+            <span class="chapter-reading-time">Thời lượng tự học: ~60 phút</span>
+          </div>
+          <h2 class="chapter-title">Nghiên Cứu Điển Hình: Ứng Dụng Quản Lý Sinh Viên (Homework 01)</h2>
+          <p class="chapter-desc">
+            Phân tích toàn diện và giải quyết bài tập lớn W4-Homework 01: Kiến trúc 3 tầng (3-Tier Architecture), thiết kế Model Class Student, định dạng tuần tự hóa tệp tin văn bản riêng biệt, màn hình nhập liệu tích hợp DatePicker &amp; Spinner, Custom StudentAdapter tối ưu ViewHolder, và quy trình Chỉnh sửa - Xóa sinh viên cập nhật tệp tin thời gian thực.
+          </p>
+        </div>
+
+        <!-- Lesson 6.1 -->
+        <article id="lesson-6-1" class="lesson-card">
+          <div class="lesson-header">
+            <span class="lesson-badge">BÀI 6.1</span>
+            <h3 class="lesson-title">Phân Tích Đề Bài W4-Homework 01 &amp; Thiết Kế Kiến Trúc 3 Tầng</h3>
+          </div>
+
+          <div class="concept-box">
+            <h4>1. Đề bài Homework 01 (Trích xuất từ slide):</h4>
+            <div class="figure-card">
+              <img src="images/hw1_requirements.png" alt="Yêu cầu bài tập Homework 1" class="figure-img">
+              <div class="figure-caption">Hình 6.1: Trích xuất Slide W4-Homework01.key.pdf - Yêu cầu nghiệp vụ cốt lõi</div>
+            </div>
+            <ul>
+              <li><strong>Chức năng 1:</strong> Nhập thông tin sinh viên gồm: Họ và tên, Ngày sinh (Birthday), Lớp học (Class), và Giới tính (Gender).</li>
+              <li><strong>Chức năng 2:</strong> Lưu thông tin sinh viên vào một tệp tin văn bản (Text File) với định dạng tự định nghĩa.</li>
+              <li><strong>Chức năng 3:</strong> Hiển thị danh sách toàn bộ sinh viên lên giao diện (List of students).</li>
+              <li><strong>Chức năng 4:</strong> Chọn một sinh viên bất kỳ từ danh sách để:
+                <ul>
+                  <li>Chỉnh sửa thông tin sinh viên đó (Edit).</li>
+                  <li>Xóa sinh viên đó và tự động tải lại danh sách (Delete &amp; Reload).</li>
+                </ul>
+              </li>
+            </ul>
+          </div>
+
+          <div class="concept-box">
+            <h4>2. Kiến trúc chuẩn công nghiệp: Mô hình 3 Tầng (3-Tier Clean Architecture)</h4>
+            <div class="mermaid">
+flowchart TD
+  subgraph Presentation_Tier ["Tầng Hiển Thị (UI Layer)"]
+    UI1["InputActivity\nNhập liệu & Chọn lớp"]
+    UI2["ListActivity\nCustom ListView & Menu"]
+    UI3["EditDialog / Activity\nSửa & Xác nhận xóa"]
+    AD["StudentAdapter\nViewHolder tối ưu"]
+  end
+
+  subgraph Domain_Tier ["Tầng Nghiệp Vụ (Business Logic)"]
+    SM["StudentManager (Singleton / Controller)\nCRUD trên bộ nhớ RAM: add, edit, delete, find"]
+    M["Student Model\nid, name, dob, className, gender"]
+  end
+
+  subgraph Data_Tier ["Tầng Lưu Trữ (Data Persistence)"]
+    FM["StudentFileManager\nopenFileOutput, openFileInput\nTuần tự hóa & Giải tuần tự hóa chuỗi"]
+    DISK[("Tệp Tin Văn Bản Trên Đĩa\n/data/data/.../files/students.txt")]
+  end
+
+  UI1 --> SM
+  UI2 --> AD
+  AD --> SM
+  UI3 --> SM
+  SM --> M
+  SM <--> FM
+  FM <--> DISK
+
+  style Presentation_Tier fill:#eef2ff,stroke:#6366f1,stroke-width:2px
+  style Domain_Tier fill:#ecfdf5,stroke:#10b981,stroke-width:2px
+  style Data_Tier fill:#fef3c7,stroke:#f59e0b,stroke-width:2px
+            </div>
+          </div>
+
+          <div class="task-item">
+            <input type="checkbox" id="task-6-1" class="task-checkbox" data-task-id="w4a-ch6-task-1">
+            <label for="task-6-1">Tôi đã hiểu 4 yêu cầu của Homework 01 và kiến trúc 3 tầng phân tách độc lập.</label>
+          </div>
+        </article>
+
+        <!-- Lesson 6.2 -->
+        <article id="lesson-6-2" class="lesson-card">
+          <div class="lesson-header">
+            <span class="lesson-badge">BÀI 6.2</span>
+            <h3 class="lesson-title">Thiết Kế Model Class: Lớp Dữ Liệu Student Hoàn Chỉnh</h3>
+          </div>
+
+          <div class="concept-box">
+            <h4>1. Khai báo Student Model trong Kotlin</h4>
+            <p>
+              Đối tượng <code>Student</code> cần đóng gói đủ 5 thuộc tính và hỗ trợ <code>Serializable</code> (hoặc <code>Parcelable</code>) để có thể truyền qua lại giữa các Activity qua <code>Intent.putExtra()</code>:
+            </p>
+            <div class="code-wrapper">
+              <button class="copy-code-btn" title="Copy code">Copy</button>
+              <pre><code class="language-kotlin">import java.io.Serializable
+
+data class Student(
+    var id: String,          // Mã số sinh viên duy nhất: SV001, SV002...
+    var fullName: String,    // Họ và tên: Nguyễn Văn An
+    var birthday: String,    // Ngày sinh định dạng: dd/MM/yyyy
+    var className: String,   // Tên lớp: 21KTPM1, 21KTPM2...
+    var gender: String       // Giới tính: Nam / Nữ / Khác
+) : Serializable {
+
+    // Phương thức tự kiểm tra tính hợp lệ của dữ liệu (Validation)
+    fun isValid(): Boolean {
+        return id.isNotBlank() &amp;&amp; fullName.isNotBlank() &amp;&amp; 
+               birthday.isNotBlank() &amp;&amp; className.isNotBlank()
+    }
+}</code></pre>
+            </div>
+          </div>
+
+          <div class="task-item">
+            <input type="checkbox" id="task-6-2" class="task-checkbox" data-task-id="w4a-ch6-task-2">
+            <label for="task-6-2">Tôi đã nắm rõ cấu trúc Model Student kế thừa Serializable để truyền qua Intent.</label>
+          </div>
+        </article>
+
+        <!-- Lesson 6.3 -->
+        <article id="lesson-6-3" class="lesson-card">
+          <div class="lesson-header">
+            <span class="lesson-badge">BÀI 6.3</span>
+            <h3 class="lesson-title">Định Dạng Tệp Tin: Kỹ Thuật Serialize &amp; Deserialize Bằng Ký Tự Phân Cách</h3>
+          </div>
+
+          <div class="concept-box">
+            <h4>1. Thiết kế định dạng dòng dữ liệu (Self-defined Format)</h4>
+            <p>
+              Đề bài yêu cầu: <em>"Save student's information using text file (with your own format)"</em>.
+              <br>Ta sử dụng định dạng <strong>Phân tách bằng dấu gạch đứng (Pipe-delimited format <code>|</code>)</strong>, trong đó mỗi dòng trong tệp đại diện cho đúng 1 sinh viên:
+            </p>
+            <div class="formula-box">
+              <code>ID|Họ và Tên|Ngày Sinh|Lớp Học|Giới Tính\n</code>
+            </div>
+            <p>Ví dụ một tệp <code>students.txt</code> thực tế trên đĩa cứng:</p>
+            <div class="code-wrapper">
+              <pre><code>SV001|Nguyễn Văn An|15/08/2003|21KTPM1|Nam
+SV002|Trần Thị Mai|22/11/2003|21KTPM2|Nữ
+SV003|Lê Hoàng Phúc|05/03/2002|20KHMT1|Nam</code></pre>
+            </div>
+          </div>
+
+          <div class="concept-box">
+            <h4>2. Lớp quản lý tệp: StudentFileManager.kt</h4>
+            <div class="code-wrapper">
+              <button class="copy-code-btn" title="Copy code">Copy</button>
+              <pre><code class="language-kotlin">class StudentFileManager(private val context: Context) {
+    private val fileName = "students.txt"
+
+    // 1. SERIALIZE: Chuyển toàn bộ danh sách thành chuỗi và ghi đè xuống tệp
+    fun saveAllStudents(students: List&lt;Student&gt;) {
+        context.openFileOutput(fileName, Context.MODE_PRIVATE).use { fos ->
+            val sb = StringBuilder()
+            for (s in students) {
+                // Loại bỏ ký tự | nếu người dùng cố ý nhập vào tên
+                val cleanName = s.fullName.replace("|", "")
+                sb.append("${s.id}|$cleanName|${s.birthday}|${s.className}|${s.gender}\n")
+            }
+            fos.write(sb.toString().toByteArray(Charsets.UTF_8))
+        }
+    }
+
+    // 2. DESERIALIZE: Đọc tệp tin, tách từng dòng bằng hàm split("|") thành Student Object
+    fun loadAllStudents(): ArrayList&lt;Student&gt; {
+        val list = arrayListOf&lt;Student&gt;()
+        try {
+            context.openFileInput(fileName).bufferedReader(Charsets.UTF_8).useLines { lines ->
+                lines.forEach { line ->
+                    if (line.isNotBlank()) {
+                        val parts = line.split("|")
+                        if (parts.size >= 5) {
+                            list.add(
+                                Student(
+                                    id = parts[0],
+                                    fullName = parts[1],
+                                    birthday = parts[2],
+                                    className = parts[3],
+                                    gender = parts[4]
+                                )
+                            )
+                        }
+                    }
+                }
+            }
+        } catch (e: FileNotFoundException) {
+            // Tệp chưa tồn tại trong lần mở đầu tiên
+        }
+        return list
+    }
+}</code></pre>
+            </div>
+          </div>
+
+          <div class="task-item">
+            <input type="checkbox" id="task-6-3" class="task-checkbox" data-task-id="w4a-ch6-task-3">
+            <label for="task-6-3">Tôi đã hiểu cách thiết kế định dạng tệp tin phân cách bằng dấu gạch đứng pipe và xử lý ngoại lệ.</label>
+          </div>
+        </article>
+
+        <!-- Lesson 6.4 -->
+        <article id="lesson-6-4" class="lesson-card">
+          <div class="lesson-header">
+            <span class="lesson-badge">BÀI 6.4</span>
+            <h3 class="lesson-title">Màn Hình 1: Mẫu Nhập Liệu Tích Hợp DatePickerDialog &amp; Class Picker</h3>
+          </div>
+
+          <div class="concept-box">
+            <h4>1. Giao diện và các thành phần nhập liệu theo yêu cầu slide</h4>
+            <div class="phone-gallery-grid">
+              <div class="phone-card">
+                <img src="images/hw1_input_screen.png" alt="Màn hình nhập liệu sinh viên">
+                <div class="phone-title">Màn hình Nhập Sinh Viên</div>
+                <div class="phone-sub">Họ tên, Ngày sinh, Giới tính, Lớp</div>
+              </div>
+              <div class="phone-card">
+                <img src="images/hw1_class_picker.png" alt="Bộ chọn lớp học">
+                <div class="phone-title">Bộ Chọn Lớp Học (Class Picker)</div>
+                <div class="phone-sub">Chọn hoặc Thêm mới lớp học</div>
+              </div>
+            </div>
+            <ul>
+              <li><strong>Họ và tên:</strong> <code>EditText</code> với <code>android:inputType="textPersonName"</code>.</li>
+              <li><strong>Ngày sinh:</strong> <code>EditText</code> không cho gõ bàn phím (<code>android:focusable="false"</code>) mà chạm vào sẽ mở <code>DatePickerDialog</code> chọn lịch trực quan.</li>
+              <li><strong>Lớp học:</strong> <code>Spinner</code> (hộp xổ xuống) hoặc màn hình chọn lớp.</li>
+              <li><strong>Giới tính:</strong> <code>RadioGroup</code> gồm 2 nút: Nam (<code>rbMale</code>) và Nữ (<code>rbFemale</code>).</li>
+            </ul>
+          </div>
+
+          <div class="concept-box">
+            <h4>2. Xử lý mở DatePickerDialog trong Kotlin</h4>
+            <div class="code-wrapper">
+              <button class="copy-code-btn" title="Copy code">Copy</button>
+              <pre><code class="language-kotlin">edtBirthday.setOnClickListener {
+    val calendar = Calendar.getInstance()
+    val year = calendar.get(Calendar.YEAR)
+    val month = calendar.get(Calendar.MONTH)
+    val day = calendar.get(Calendar.DAY_OF_MONTH)
+
+    DatePickerDialog(this, { _, selectedYear, selectedMonth, selectedDay ->
+        val formattedDate = String.format("%02d/%02d/%04d", selectedDay, selectedMonth + 1, selectedYear)
+        edtBirthday.setText(formattedDate)
+    }, year, month, day).show()
+}</code></pre>
+            </div>
+          </div>
+
+          <div class="task-item">
+            <input type="checkbox" id="task-6-4" class="task-checkbox" data-task-id="w4a-ch6-task-4">
+            <label for="task-6-4">Tôi đã biết cách mở DatePickerDialog để người dùng chọn ngày tháng năm sinh chuẩn xác.</label>
+          </div>
+        </article>
+
+        <!-- Lesson 6.5 -->
+        <article id="lesson-6-5" class="lesson-card">
+          <div class="lesson-header">
+            <span class="lesson-badge">BÀI 6.5</span>
+            <h3 class="lesson-title">Màn Hình 2: Hiển Thị Danh Sách Sinh Viên Với Custom StudentAdapter</h3>
+          </div>
+
+          <div class="concept-box">
+            <h4>1. Giao diện dòng danh sách sinh viên: item_student.xml</h4>
+            <div class="figure-card">
+              <img src="images/hw1_student_list.png" alt="Màn hình danh sách sinh viên" class="figure-img" style="max-height: 440px;">
+              <div class="figure-caption">Hình 6.2: Trích xuất Slide W4-Homework01.key.pdf (Trang 25) - Danh sách sinh viên hoàn chỉnh</div>
+            </div>
+          </div>
+
+          <div class="concept-box">
+            <h4>2. Mã nguồn lớp StudentAdapter áp dụng ViewHolder Pattern</h4>
+            <div class="code-wrapper">
+              <button class="copy-code-btn" title="Copy code">Copy</button>
+              <pre><code class="language-kotlin">class StudentAdapter(
+    private val context: Activity,
+    private val students: List&lt;Student&gt;
+) : ArrayAdapter&lt;Student&gt;(context, R.layout.item_student, students) {
+
+    private class ViewHolder(view: View) {
+        val ivGender: ImageView = view.findViewById(R.id.ivGenderIcon)
+        val tvName: TextView = view.findViewById(R.id.tvStudentName)
+        val tvClass: TextView = view.findViewById(R.id.tvStudentClass)
+        val tvDob: TextView = view.findViewById(R.id.tvStudentDob)
+    }
+
+    override fun getView(position: Int, convertView: View?, parent: ViewGroup): View {
+        val holder: ViewHolder
+        val rowView: View
+
+        if (convertView == null) {
+            rowView = context.layoutInflater.inflate(R.layout.item_student, parent, false)
+            holder = ViewHolder(rowView)
+            rowView.tag = holder
+        } else {
+            rowView = convertView
+            holder = rowView.tag as ViewHolder
+        }
+
+        val s = students[position]
+        holder.tvName.text = s.fullName
+        holder.tvClass.text = "Lớp: ${s.className}"
+        holder.tvDob.text = "Ngày sinh: ${s.birthday}"
+
+        // Đổi icon đại diện theo giới tính
+        if (s.gender.equals("Nam", ignoreCase = true)) {
+            holder.ivGender.setImageResource(R.drawable.ic_male)
+        } else {
+            holder.ivGender.setImageResource(R.drawable.ic_female)
+        }
+
+        return rowView
+    }
+}</code></pre>
+            </div>
+          </div>
+
+          <div class="task-item">
+            <input type="checkbox" id="task-6-5" class="task-checkbox" data-task-id="w4a-ch6-task-5">
+            <label for="task-6-5">Tôi đã nắm rõ cấu trúc StudentAdapter hiển thị icon theo giới tính và thông tin sinh viên.</label>
+          </div>
+        </article>
+
+        <!-- Lesson 6.6 -->
+        <article id="lesson-6-6" class="lesson-card">
+          <div class="lesson-header">
+            <span class="lesson-badge">BÀI 6.6</span>
+            <h3 class="lesson-title">Màn Hình 3: Quy Trình Nghiệp Vụ Sửa (Edit) &amp; Xóa (Delete) Sinh Viên</h3>
+          </div>
+
+          <div class="concept-box">
+            <h4>1. Luồng xử lý Chỉnh Sửa &amp; Xóa theo slide bài giảng</h4>
+            <div class="figure-card">
+              <img src="images/hw1_student_edit_delete.png" alt="Màn hình chỉnh sửa và xóa sinh viên" class="figure-img" style="max-height: 440px;">
+              <div class="figure-caption">Hình 6.3: Trích xuất Slide W4-Homework01.key.pdf (Trang 26) - Hộp thoại/Màn hình Sửa &amp; Xóa</div>
+            </div>
+            <div class="mermaid">
+flowchart TD
+  A["Người dùng chạm vào một sinh viên trên ListView"] --> B["Mở hộp thoại hoặc EditStudentActivity\nTruyền đối tượng sinh viên qua Intent.putExtra()"]
+  B --> C{"Người dùng chọn hành động nào?"}
+  C -- "Bấm NÚT SỬA" --> D["Cập nhật thuộc tính của đối tượng trong RAM"]
+  D --> E["Gọi fileManager.saveAllStudents(students)\nGhi đè tệp students.txt"]
+  E --> F["adapter.notifyDataSetChanged()\nToast: 'Cập nhật thành công!'"]
+  C -- "Bấm NÚT XÓA" --> G["Hiển thị AlertDialog xác nhận xóa?"]
+  G -- "Xác nhận Đồng ý" --> H["students.removeAt(position) khỏi RAM"]
+  H --> E
+  style A fill:#e0e7ff,stroke:#6366f1,stroke-width:2px
+  style D fill:#fef3c7,stroke:#f59e0b,stroke-width:2px
+  style H fill:#fee2e2,stroke:#ef4444,stroke-width:2px
+  style F fill:#dcfce7,stroke:#22c55e,stroke-width:2px
+            </div>
+          </div>
+
+          <div class="task-item">
+            <input type="checkbox" id="task-6-6" class="task-checkbox" data-task-id="w4a-ch6-task-6">
+            <label for="task-6-6">Tôi đã hiểu quy trình Sửa/Xóa: Cập nhật RAM ➔ Ghi đè tệp đĩa ➔ Gọi notifyDataSetChanged().</label>
+          </div>
+        </article>
+
+        <!-- Interactive Simulator 3: Student Management Database Sandbox -->
+        <div id="student-sandbox" class="simulator-card">
+          <div class="simulator-header">
+            <span class="badge-sim">CÔNG CỤ MÔ PHỎNG 03</span>
+            <h3 class="simulator-title">Sandbox Trực Quan: Cơ Sở Dữ Liệu Tệp Tin Quản Lý Sinh Viên</h3>
+          </div>
+          <p class="simulator-desc">
+            Thực hành thêm mới sinh viên, sửa tên hoặc xóa sinh viên trong bảng danh sách. Quan sát trực tiếp <strong>tệp tin văn bản thuần <code>students.txt</code></strong> được lưu trữ và cập nhật trên đĩa theo định dạng Pipe <code>ID|Name|DOB|Class|Gender</code> theo thời gian thực!
+          </p>
+
+          <div class="simulator-body">
+            <!-- Form Input Panel -->
+            <div class="sim-controls">
+              <h5 class="sim-panel-title">Biểu Mẫu Nhập Liệu Sinh Viên:</h5>
+
+              <div class="sim-group">
+                <label class="sim-label">Họ và Tên:</label>
+                <input type="text" id="stdNameInput" class="sim-input" placeholder="ví dụ: Nguyễn Hoàng Long" value="Hoàng Minh Đức">
+              </div>
+
+              <div class="sim-group">
+                <label class="sim-label">Ngày Sinh (dd/MM/yyyy):</label>
+                <input type="text" id="stdDobInput" class="sim-input" placeholder="ví dụ: 10/10/2003" value="12/04/2003">
+              </div>
+
+              <div class="sim-group">
+                <label class="sim-label">Lớp Học:</label>
+                <input type="text" id="stdClassInput" class="sim-input" placeholder="ví dụ: 21KTPM1" value="21KTPM1">
+              </div>
+
+              <div class="sim-group">
+                <label class="sim-label">Giới Tính:</label>
+                <select id="stdGenderSelect" class="sim-select">
+                  <option value="Nam">Nam</option>
+                  <option value="Nữ">Nữ</option>
+                  <option value="Khác">Khác</option>
+                </select>
+              </div>
+
+              <div class="sim-btn-row">
+                <button id="stdBtnAdd" class="btn btn-primary">➕ Thêm Sinh Viên</button>
+                <button id="stdBtnClear" class="btn btn-danger">🗑️ Xóa Sạch File</button>
+              </div>
+            </div>
+
+            <!-- Table & File Output Panel -->
+            <div class="sim-canvas-panel">
+              <h5 class="sim-panel-title">Danh Sách Sinh Viên (Giao Diện UI):</h5>
+              <div style="max-height: 220px; overflow-y: auto; margin-bottom: 1rem;">
+                <table class="sim-student-table">
+                  <thead>
+                    <tr>
+                      <th>MSSV</th>
+                      <th>Họ Tên</th>
+                      <th>Ngày Sinh</th>
+                      <th>Lớp</th>
+                      <th>Giới Tính</th>
+                      <th>Hành Động</th>
+                    </tr>
+                  </thead>
+                  <tbody id="stdTableBody"></tbody>
+                </table>
+              </div>
+
+              <span class="output-label">TỆP TIN VĂN BẢN VẬT LÝ (/data/data/.../files/students.txt):</span>
+              <pre style="max-height: 140px; font-size: 0.8rem;"><code id="stdFileDisplay" class="language-text">// Đang tải tệp tin...</code></pre>
+            </div>
+          </div>
+
+          <!-- Execution Log Console -->
+          <div class="sim-output-box">
+            <span class="output-label">NHẬT KÝ THAO TÁC FILE IO (EXECUTION LOG):</span>
+            <div id="stdLogDisplay" style="font-family: var(--font-mono); font-size: 0.8rem; max-height: 80px; overflow-y: auto;"></div>
+          </div>
+        </div>
+
+        <!-- Lab 06 -->
+        <div id="lab-06" class="lab-card">
+          <div class="lab-header">
+            <span class="lab-badge">LAB THỰC HÀNH 06</span>
+            <h3 class="lab-title">Hoàn Thiện Ứng Dụng Quản Lý Sinh Viên Homework 01 Chuẩn 10 Điểm</h3>
+          </div>
+
+          <div class="lab-section">
+            <h4>Mục tiêu bài lab:</h4>
+            <p>Lắp ghép toàn bộ 3 tầng: InputActivity, ListActivity, Custom StudentAdapter và StudentFileManager thành một ứng dụng Android hoàn chỉnh đáp ứng 100% tiêu chí chấm điểm của W4-Homework 01.</p>
+          </div>
+
+          <button class="solution-toggle-btn">
+            <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+            Xem Toàn Bộ Mã Nguồn Mẫu Homework 01
+          </button>
+          
+          <div class="solution-body">
+            <h5>Mã nguồn tệp StudentListActivity.kt:</h5>
+            <div class="code-wrapper">
+              <button class="copy-code-btn" title="Copy code">Copy</button>
+              <pre><code class="language-kotlin">class StudentListActivity : AppCompatActivity() {
+    private lateinit var lvStudents: ListView
+    private lateinit var fileManager: StudentFileManager
+    private lateinit var adapter: StudentAdapter
+    private var studentList = arrayListOf&lt;Student&gt;()
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setContentView(R.layout.activity_student_list)
+
+        lvStudents = findViewById(R.id.lvStudents)
+        fileManager = StudentFileManager(this)
+
+        // 1. Tải dữ liệu từ tệp tin students.txt
+        studentList = fileManager.loadAllStudents()
+
+        // 2. Gắn Adapter tối ưu ViewHolder
+        adapter = StudentAdapter(this, studentList)
+        lvStudents.adapter = adapter
+
+        // 3. Chạm vào một sinh viên: Mở hộp thoại Sửa hoặc Xóa
+        lvStudents.setOnItemClickListener { _, _, position, _ ->
+            val selectedStudent = studentList[position]
+            showActionDialog(selectedStudent, position)
+        }
+    }
+
+    private fun showActionDialog(student: Student, position: Int) {
+        val options = arrayOf("Chỉnh sửa thông tin", "Xóa sinh viên này")
+        AlertDialog.Builder(this)
+            .setTitle("${student.fullName} (${student.id})")
+            .setItems(options) { _, which ->
+                when (which) {
+                    0 -> openEditActivity(student, position)
+                    1 -> confirmDelete(position)
+                }
+            }
+            .show()
+    }
+
+    private fun confirmDelete(position: Int) {
+        AlertDialog.Builder(this)
+            .setTitle("Xác nhận xóa")
+            .setMessage("Bạn có chắc chắn muốn xóa sinh viên ${studentList[position].fullName}?")
+            .setPositiveButton("Xóa") { _, _ ->
+                studentList.removeAt(position)
+                fileManager.saveAllStudents(studentList) // Ghi lại file
+                adapter.notifyDataSetChanged()          // Cập nhật UI
+                Toast.makeText(this, "Đã xóa sinh viên thành công!", Toast.LENGTH_SHORT).show()
+            }
+            .setNegativeButton("Hủy", null)
+            .show()
+    }
+
+    private fun openEditActivity(student: Student, position: Int) {
+        // Mở màn hình sửa và chờ nhận kết quả trả về
+        val intent = Intent(this, EditStudentActivity::class.java).apply {
+            putExtra("STUDENT_DATA", student)
+            putExtra("STUDENT_POS", position)
+        }
+        startActivity(intent)
+    }
+}</code></pre>
+            </div>
+          </div>
+        </div>
+
+        <!-- Quiz 06 -->
+        <div id="quiz-06" class="quiz-card" data-correct="2" data-explanation="Sau khi thay đổi danh sách sinh viên trong RAM (thêm/sửa/xóa), ta bắt buộc phải gọi adapter.notifyDataSetChanged() để báo cho AdapterView biết dữ liệu đã thay đổi và vẽ lại giao diện tương ứng.">
+          <div class="quiz-header">
+            <span class="badge-quiz">KIỂM TRA NHANH 06</span>
+            <h4 class="quiz-question">Sau khi xóa một phần tử sinh viên khỏi danh sách trong bộ nhớ (studentList.removeAt(position)), phương thức nào của Adapter bắt buộc phải được gọi để ListView tự động vẽ lại giao diện mới nhất?</h4>
+          </div>
+          <div class="quiz-options">
+            <div class="quiz-option"><span class="opt-letter">A</span> adapter.reload()</div>
+            <div class="quiz-option"><span class="opt-letter">B</span> adapter.refreshUI()</div>
+            <div class="quiz-option"><span class="opt-letter">C</span> adapter.notifyDataSetChanged()</div>
+            <div class="quiz-option"><span class="opt-letter">D</span> adapter.updateListView()</div>
+          </div>
+          <button class="quiz-submit-btn">Kiểm Tra Câu Trả Lời</button>
+          <div class="quiz-feedback" style="display: none;"></div>
+        </div>
+
+      </section>
+      <!-- ===================================================================
+           CHAPTER 7: CHEAT SHEETS & QUICK REFERENCES
+           =================================================================== -->
+      <section id="ch7-cheatsheets" class="chapter-wrapper">
+        <div class="chapter-header">
+          <div class="chapter-meta">
+            <span class="chapter-tag">CHƯƠNG 07</span>
+            <span class="chapter-reading-time">Bảng tra cứu nhanh &amp; Cẩm nang thi cử</span>
+          </div>
+          <h2 class="chapter-title">Cheat Sheets &amp; Ma Trận So Sánh Nhanh</h2>
+          <p class="chapter-desc">
+            Tổng hợp 4 bảng tra cứu cô đọng giúp bạn tra cứu siêu tốc khi thực hiện đồ án môn học hoặc chuẩn bị bước vào phòng thi trắc nghiệm và phỏng vấn kỹ thuật Mobile Developer về AdapterView, Adapter Pattern, File IO và ConstraintSet.
+          </p>
+        </div>
+
+        <!-- Cheat Sheet 1 -->
+        <article id="cs-adapter-methods" class="cheatsheet-card">
+          <div class="cheatsheet-header">
+            <span class="badge-cs">CHEAT SHEET 01</span>
+            <h3 class="cheatsheet-title">Bảng Tra Cứu Các Phương Thức Cốt Lõi Của Adapter</h3>
+          </div>
+          <div class="table-responsive">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Tên phương thức</th>
+                  <th>Kiểu trả về</th>
+                  <th>Khi nào được gọi?</th>
+                  <th>Nhiệm vụ &amp; Quy tắc triển khai</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><code>getCount()</code></td>
+                  <td><code>Int</code></td>
+                  <td>Hệ thống gọi đầu tiên khi gắn Adapter.</td>
+                  <td>Trả về tổng số phần tử (thường là <code>items.size</code>). Quyết định phạm vi cuộn của danh sách.</td>
+                </tr>
+                <tr>
+                  <td><code>getItem(position)</code></td>
+                  <td><code>Any / T</code></td>
+                  <td>Khi cần lấy dữ liệu tại chỉ số position.</td>
+                  <td>Trả về đối tượng dữ liệu tương ứng: <code>return items[position]</code>.</td>
+                </tr>
+                <tr>
+                  <td><code>getItemId(position)</code></td>
+                  <td><code>Long</code></td>
+                  <td>Khi hệ thống cần định danh dòng duy nhất.</td>
+                  <td>Thường trả về <code>position.toLong()</code> hoặc ID khóa chính trong Database.</td>
+                </tr>
+                <tr>
+                  <td><code>getView(...)</code></td>
+                  <td><code>View</code></td>
+                  <td>Mỗi khi một dòng chuẩn bị lọt vào khung nhìn màn hình.</td>
+                  <td>Bơm XML hoặc tái sử dụng <code>convertView</code>, áp dụng <code>ViewHolder</code> để bind dữ liệu và trả về View.</td>
+                </tr>
+                <tr>
+                  <td><code>notifyDataSetChanged()</code></td>
+                  <td><code>Unit</code></td>
+                  <td>Lập trình viên gọi chủ động sau khi sửa đổi dữ liệu.</td>
+                  <td>Thông báo cho AdapterView biết mảng dữ liệu đã bị thay đổi để nó tự động đo và vẽ lại toàn bộ giao diện!</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </article>
+
+        <!-- Cheat Sheet 2 -->
+        <article id="cs-adapterview-matrix" class="cheatsheet-card">
+          <div class="cheatsheet-header">
+            <span class="badge-cs">CHEAT SHEET 02</span>
+            <h3 class="cheatsheet-title">Ma Trận So Sánh Các Điều Khiển Thuộc Họ AdapterView</h3>
+          </div>
+          <div class="table-responsive">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Điều khiển (Widget)</th>
+                  <th>Hướng cuộn / Hiển thị</th>
+                  <th>Số cột</th>
+                  <th>Kế thừa AdapterView?</th>
+                  <th>Bắt buộc dùng ViewHolder?</th>
+                  <th>Trường hợp sử dụng tối ưu</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>ListView</strong></td>
+                  <td>Cuộn dọc (Vertical)</td>
+                  <td>1 cột duy nhất</td>
+                  <td><strong>CÓ</strong></td>
+                  <td>Khuyến khích (Không bắt buộc)</td>
+                  <td>Danh sách đơn giản, danh bạ, danh sách sinh viên.</td>
+                </tr>
+                <tr>
+                  <td><strong>GridView</strong></td>
+                  <td>Cuộn dọc dạng ô lưới</td>
+                  <td>Nhiều cột (numColumns)</td>
+                  <td><strong>CÓ</strong></td>
+                  <td>Khuyến khích (Không bắt buộc)</td>
+                  <td>Bộ sưu tập ảnh, danh mục sản phẩm thương mại điện tử.</td>
+                </tr>
+                <tr>
+                  <td><strong>Spinner</strong></td>
+                  <td>Hộp thả chọn (Dropdown)</td>
+                  <td>1 cột trong popup</td>
+                  <td><strong>CÓ</strong></td>
+                  <td>Không cần</td>
+                  <td>Chọn Tỉnh/Thành phố, chọn giới tính, chọn năm học.</td>
+                </tr>
+                <tr>
+                  <td><strong>AutoCompleteTextView</strong></td>
+                  <td>Gợi ý xổ xuống khi gõ</td>
+                  <td>1 cột gợi ý</td>
+                  <td><strong>KHÔNG</strong> (Kế thừa EditText)</td>
+                  <td>Không cần</td>
+                  <td>Tìm kiếm địa điểm, từ khóa, email.</td>
+                </tr>
+                <tr>
+                  <td><strong>HorizontalScrollView</strong></td>
+                  <td>Cuộn ngang (Horizontal)</td>
+                  <td>Tự do theo layout</td>
+                  <td><strong>KHÔNG</strong> (Kế thừa FrameLayout)</td>
+                  <td>Không cần</td>
+                  <td>Dải chọn màu sắc, chọn size giày, dải filter ảnh.</td>
+                </tr>
+                <tr>
+                  <td><strong>RecyclerView (Hiện đại)</strong></td>
+                  <td>Dọc, Ngang, Lưới, Thác nước</td>
+                  <td>Tự do qua LayoutManager</td>
+                  <td><strong>KHÔNG</strong> (AndroidX ViewGroup riêng)</td>
+                  <td><strong>BẮT BUỘC 100%</strong></td>
+                  <td>Tiêu chuẩn công nghiệp hiện đại cho mọi danh sách lớn.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </article>
+
+        <!-- Cheat Sheet 3 -->
+        <article id="cs-storage-options" class="cheatsheet-card">
+          <div class="cheatsheet-header">
+            <span class="badge-cs">CHEAT SHEET 03</span>
+            <h3 class="cheatsheet-title">So Sánh Các Phương Pháp Lưu Trữ Dữ Liệu Danh Sách</h3>
+          </div>
+          <div class="table-responsive">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Vị trí lưu trữ</th>
+                  <th>Đường dẫn vật lý</th>
+                  <th>Quyền hạn đọc/ghi</th>
+                  <th>Cần xin quyền lúc chạy?</th>
+                  <th>Ứng dụng phù hợp cho danh sách</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>res/raw/</strong></td>
+                  <td>Đóng gói bên trong file APK</td>
+                  <td><strong>Chỉ đọc (Read-Only)</strong></td>
+                  <td><strong>KHÔNG</strong></td>
+                  <td>Dữ liệu danh sách mặc định khởi tạo sẵn (Default Seeding Data).</td>
+                </tr>
+                <tr>
+                  <td><strong>Internal Storage (files/)</strong></td>
+                  <td><code>/data/data/&lt;pkg&gt;/files/</code></td>
+                  <td><strong>Đọc và Ghi (Read/Write)</strong></td>
+                  <td><strong>KHÔNG</strong></td>
+                  <td>Lưu danh sách sinh viên cá nhân, ghi chú, lịch sử giao dịch (Homework 01).</td>
+                </tr>
+                <tr>
+                  <td><strong>External Storage (SD Card)</strong></td>
+                  <td><code>/mnt/sdcard/</code></td>
+                  <td><strong>Đọc và Ghi (Read/Write)</strong></td>
+                  <td><strong style="color:var(--danger)">CÓ</strong> (READ/WRITE_EXTERNAL_STORAGE)</td>
+                  <td>Xuất báo cáo danh sách sinh viên ra tệp Excel/CSV cho người dùng chia sẻ.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </article>
+
+        <!-- Cheat Sheet 4 -->
+        <article id="cs-constraintset-api" class="cheatsheet-card">
+          <div class="cheatsheet-header">
+            <span class="badge-cs">CHEAT SHEET 04</span>
+            <h3 class="cheatsheet-title">Bảng Tra Cứu Các Phương Thức ConstraintSet Bằng Code</h3>
+          </div>
+          <div class="code-wrapper">
+            <button class="copy-code-btn" title="Copy code">Copy</button>
+            <pre><code class="language-kotlin">val set = ConstraintSet()
+
+// 1. Sao chép toàn bộ ràng buộc hiện có của ConstraintLayout
+set.clone(myConstraintLayout)
+
+// 2. Tạo neo Start của view1 nối vào Start của Parent với lề margin 16dp
+set.connect(view1.id, ConstraintSet.START, ConstraintSet.PARENT_ID, ConstraintSet.START, 16)
+
+// 3. Tạo chuỗi xích: End của view1 nối vào Start của view2
+set.connect(view1.id, ConstraintSet.END, view2.id, ConstraintSet.START, 8)
+
+// 4. Căn giữa theo chiều dọc trong Parent
+set.centerVertically(view1.id, ConstraintSet.PARENT_ID)
+
+// 5. Căn giữa theo chiều ngang trong Parent
+set.centerHorizontally(view1.id, ConstraintSet.PARENT_ID)
+
+// 6. Xóa bỏ một ràng buộc cụ thể
+set.clear(view1.id, ConstraintSet.TOP)
+
+// 7. Áp dụng toàn bộ hệ ràng buộc vừa tạo vào Layout
+set.applyTo(myConstraintLayout)</code></pre>
+          </div>
+        </article>
+
+      </section>
+      <!-- ===================================================================
+           CHAPTER 8: FINAL REVIEW & CAPSTONE CHALLENGE
+           =================================================================== -->
+      <section id="ch8-review" class="chapter-wrapper">
+        <div class="chapter-header">
+          <div class="chapter-meta">
+            <span class="chapter-tag">CHƯƠNG 08</span>
+            <span class="chapter-reading-time">Ôn tập tổng thể • 15 Câu hỏi phỏng vấn • Đồ án Capstone</span>
+          </div>
+          <h2 class="chapter-title">Tổng Ôn Tập Kiến Thức, 15 Câu Hỏi Phỏng Vấn &amp; Đồ Án Capstone</h2>
+          <p class="chapter-desc">
+            Sơ đồ tư duy toàn bộ hệ thống kiến thức Tuần 04-A, bộ 15 câu hỏi ôn thi và phỏng vấn tuyển dụng Android Developer kèm đáp án phân tích chi tiết, bài kiểm tra tổng hợp cuối khóa và thử thách nâng cao Capstone Project.
+          </p>
+        </div>
+
+        <!-- Master Knowledge Graph -->
+        <article id="review-mindmap" class="lesson-card">
+          <div class="lesson-header">
+            <span class="lesson-badge">SƠ ĐỒ TỔNG THỂ</span>
+            <h3 class="lesson-title">Bản Đồ Mối Quan Hệ Giữa Các Thành Phần Trong Tuần 04-A</h3>
+          </div>
+          <div class="mermaid">
+graph TD
+  Source["Dữ Liệu Thô (Data Source)\nArrayList / SQLite / File"] --> Adapter["Adapter Pattern\nBaseAdapter / ArrayAdapter"]
+  Adapter --> AdapterView["Họ AdapterView\nListView / GridView / Spinner"]
+
+  Adapter --> Recycling["Tối Ưu Hóa Giao Diện\nconvertView != null"]
+  Recycling --> ViewHolder["Mẫu Thiết Kế ViewHolder\nLưu view.tag, triệt tiêu findViewById"]
+
+  DynamicUI["Dynamic UI Layout\nHorizontalScrollView"] --> Inflation["LayoutInflater.inflate()\nSinh View động trong vòng lặp"]
+  Inflation --> Mutate["Drawable.mutate()\nCô lập trạng thái màu sắc"]
+  Mutate --> CSet["ConstraintSet Engine\nconnect(), centerVertically()"]
+
+  Storage["Lưu Trữ Bền Vững (Storage)"] --> Raw["res/raw/\nopenRawResource() (Chỉ đọc)"]
+  Storage --> Internal["Internal Storage\nopenFileOutput / openFileInput"]
+  Storage --> SD["SD Card\nRuntime Permissions"]
+
+  Internal --> AppCase["Đồ Án Homework 01\nStudent Management App CRUD"]
+  ViewHolder --> AppCase
+  CSet --> AppCase
+
+  style Source fill:#e0e7ff,stroke:#6366f1,stroke-width:2px
+  style Adapter fill:#ecfdf5,stroke:#10b981,stroke-width:2px
+  style ViewHolder fill:#fef3c7,stroke:#f59e0b,stroke-width:2px
+  style AppCase fill:#ede9fe,stroke:#8b5cf6,stroke-width:3px
+          </div>
+        </article>
+
+        <!-- 15 Comprehensive Exam & Interview Questions -->
+        <article id="review-qa" class="lesson-card">
+          <div class="lesson-header">
+            <span class="lesson-badge">BỘ CÂU HỎI PHỎNG VẤN</span>
+            <h3 class="lesson-title">15 Câu Hỏi Ôn Thi &amp; Phỏng Vấn Kỹ Thuật Android Chuyên Sâu</h3>
+          </div>
+          <p class="section-intro">
+            Nhấn vào từng câu hỏi để xem phần phân tích kỹ thuật chuẩn kiến trúc do các kỹ sư kỳ cựu biên soạn:
+          </p>
+
+          <div class="qa-accordion">
+
+            <!-- Q1 -->
+            <div class="qa-item">
+              <button class="qa-question-btn reveal-btn" data-target="w4a-qa-ans-1">
+                <span class="qa-num">Q01</span>
+                <span class="qa-text">Trình bày kiến trúc mẫu thiết kế Adapter Pattern trong Android và vai trò của 3 trụ cột?</span>
+                <span class="qa-toggle-icon">Xem đáp án</span>
+              </button>
+              <div id="w4a-qa-ans-1" class="reveal-content qa-answer">
+                <p>
+                  <strong>Đáp án chi tiết:</strong> Adapter Pattern trong Android giải quyết bài toán phân tách độc lập giữa <strong>Nguồn Dữ Liệu (Data)</strong> và <strong>Giao Diện Hiển Thị (View)</strong>:
+                </p>
+                <ol>
+                  <li><strong>Data Source:</strong> Chứa dữ liệu nghiệp vụ (Mảng, List, Con trỏ Cursor cơ sở dữ liệu).</li>
+                  <li><strong>Adapter:</strong> Đóng vai trò là cây cầu nối (Bridge/Translator). Nhiệm vụ của nó là nạp layout dòng từ XML, chuyển đổi đối tượng dữ liệu thành View trực quan, và xử lý cơ chế tái sử dụng ô nhớ.</li>
+                  <li><strong>AdapterView:</strong> Là một ViewGroup (ListView, GridView, Spinner) quản lý hiển thị cuộn và nhận sự kiện tương tác của người dùng.</li>
+                </ol>
+              </div>
+            </div>
+
+            <!-- Q2 -->
+            <div class="qa-item">
+              <button class="qa-question-btn reveal-btn" data-target="w4a-qa-ans-2">
+                <span class="qa-num">Q02</span>
+                <span class="qa-text">Tại sao ArrayAdapter&lt;T&gt; mặc định lại tự động gọi hàm toString() và điều gì xảy ra nếu quên override trên Custom Model?</span>
+                <span class="qa-toggle-icon">Xem đáp án</span>
+              </button>
+              <div id="w4a-qa-ans-2" class="reveal-content qa-answer">
+                <p>
+                  <code>ArrayAdapter&lt;T&gt;</code> được thiết kế theo tiêu chí <em>"A Data Beautifier"</em>. Trong mã nguồn của Android SDK, khi nhận một đối tượng kiểu <code>T</code>, nó tự động gọi <code>item.toString()</code> để gán vào TextView bên trong layout dòng.
+                </p>
+                <p>
+                  Nếu bạn truyền một đối tượng tùy biến (như <code>Student</code>) mà không override <code>toString()</code>, hàm <code>toString()</code> mặc định của lớp <code>java.lang.Object</code> sẽ được thực thi và trả về chuỗi dạng: <code>ClassName@HashCode</code> (ví dụ: <code>com.example.Student@3a5f82</code>), làm giao diện hiển thị các chuỗi mã băm vô nghĩa!
+                </p>
+              </div>
+            </div>
+
+            <!-- Q3 -->
+            <div class="qa-item">
+              <button class="qa-question-btn reveal-btn" data-target="w4a-qa-ans-3">
+                <span class="qa-num">Q03</span>
+                <span class="qa-text">Giải thích ý nghĩa và sự khác biệt giữa 4 tham số trong setOnItemClickListener { parent, view, position, id -> }?</span>
+                <span class="qa-toggle-icon">Xem đáp án</span>
+              </button>
+              <div id="w4a-qa-ans-3" class="reveal-content qa-answer">
+                <ul>
+                  <li><code>parent</code> (AdapterView&lt;*&gt;): Bản thân đối tượng ListView/GridView chứa item vừa chạm vào.</li>
+                  <li><code>view</code> (View): Chính là View cụ thể đại diện cho dòng vừa được bấm.</li>
+                  <li><code>position</code> (Int): <strong>Chỉ số vị trí (0-based)</strong> của item trong danh sách dữ liệu của Adapter. Đây là biến quan trọng nhất để lấy dữ liệu <code>list[position]</code>.</li>
+                  <li><code>id</code> (Long): Hàng số định danh dòng được trả về từ <code>adapter.getItemId(position)</code> (thường là khóa chính trong cơ sở dữ liệu).</li>
+                </ul>
+              </div>
+            </div>
+
+            <!-- Q4 -->
+            <div class="qa-item">
+              <button class="qa-question-btn reveal-btn" data-target="w4a-qa-ans-4">
+                <span class="qa-num">Q04</span>
+                <span class="qa-text">Tại sao việc đặt android:layout_height="wrap_content" cho ListView bị coi là một lỗi hiệu năng nghiêm trọng?</span>
+                <span class="qa-toggle-icon">Xem đáp án</span>
+              </button>
+              <div id="w4a-qa-ans-4" class="reveal-content qa-answer">
+                <p>
+                  Khi đặt <code>wrap_content</code>, ListView không thể biết trước chiều cao của nó là bao nhiêu. Do đó, hệ thống Android buộc phải duyệt qua và gọi <code>getView()</code> trên <strong>TOÀN BỘ các item</strong> trong Adapter ngay khi vừa khởi tạo để đo tổng chiều cao.
+                </p>
+                <p>
+                  Nếu danh sách có 1,000 hoặc 10,000 item, hàng nghìn View sẽ bị nạp và đo đạc cùng lúc, làm đóng băng UI Thread và dẫn tới lỗi <em>Application Not Responding (ANR)</em>. Luôn luôn đặt <code>match_parent</code> hoặc <code>0dp</code> cho chiều cao ListView.
+                </p>
+              </div>
+            </div>
+
+            <!-- Q5 -->
+            <div class="qa-item">
+              <button class="qa-question-btn reveal-btn" data-target="w4a-qa-ans-5">
+                <span class="qa-num">Q05</span>
+                <span class="qa-text">Tham số convertView trong getView() hoạt động như thế nào? Giải thích cơ chế Scrap Heap của Android?</span>
+                <span class="qa-toggle-icon">Xem đáp án</span>
+              </button>
+              <div id="w4a-qa-ans-5" class="reveal-content qa-answer">
+                <p>
+                  Trên màn hình điện thoại chỉ đủ chỗ hiển thị khoảng 6-8 dòng. Khi người dùng cuộn danh sách lên trên, dòng số 0 trôi ra khỏi màn hình. Thay vì tiêu hủy dòng 0 (làm tốn công Garbage Collector dọn RAM), Android đưa nó vào một ngăn chứa gọi là <strong>Scrap Heap (Bể phế liệu tái chế)</strong>.
+                </p>
+                <p>
+                  Khi dòng số 9 chuẩn bị xuất hiện ở đáy màn hình, Android lấy chính chiếc vỏ của dòng số 0 đưa lại vào tham số <code>convertView</code>. Lập trình viên kiểm tra <code>if (convertView != null)</code> để tái sử dụng ngay đối tượng View có sẵn này, chỉ cần gán lại chữ và ảnh mới mà không phải nạp tệp XML lại từ đầu!
+                </p>
+              </div>
+            </div>
+
+            <!-- Q6 -->
+            <div class="qa-item">
+              <button class="qa-question-btn reveal-btn" data-target="w4a-qa-ans-6">
+                <span class="qa-num">Q06</span>
+                <span class="qa-text">Trình bày cấu trúc mẫu thiết kế ViewHolder Pattern và lý do nó giúp ứng dụng đạt mượt mà 60fps?</span>
+                <span class="qa-toggle-icon">Xem đáp án</span>
+              </button>
+              <div id="w4a-qa-ans-6" class="reveal-content qa-answer">
+                <p>
+                  Mặc dù <code>convertView</code> giúp tái sử dụng ô nhớ của dòng, nhưng bên trong dòng đó vẫn chứa nhiều View con (TextView, ImageView). Lệnh <code>findViewById()</code> phải duyệt đệ quy cây phân cấp View theo chiều sâu, vốn rất đắt đỏ về chu kỳ CPU.
+                </p>
+                <p>
+                  <strong>ViewHolder Pattern:</strong> Định nghĩa một lớp tĩnh giữ sẵn các con trỏ trực tiếp đến <code>TextView</code>, <code>ImageView</code>. Khi tạo dòng lần đầu, ta lưu ViewHolder này vào <code>view.tag = holder</code>. Ở các lần tái sử dụng sau, chỉ cần gọi <code>val holder = view.tag as ViewHolder</code> để truy xuất ngay lập tức mà không tốn một lần gọi <code>findViewById()</code> nào, giảm thời gian render mỗi frame xuống dưới 16ms!
+                </p>
+              </div>
+            </div>
+
+            <!-- Q7 -->
+            <div class="qa-item">
+              <button class="qa-question-btn reveal-btn" data-target="w4a-qa-ans-7">
+                <span class="qa-num">Q07</span>
+                <span class="qa-text">Khi gọi LayoutInflater.inflate(resource, parent, false), tại sao tham số attachToRoot phải là false trong getView()?</span>
+                <span class="qa-toggle-icon">Xem đáp án</span>
+              </button>
+              <div id="w4a-qa-ans-7" class="reveal-content qa-answer">
+                <p>
+                  Nếu bạn truyền <code>attachToRoot = true</code>, View vừa nạp sẽ ngay lập tức bị ép gắn trực tiếp vào <code>parent</code> (tức là ViewGroup AdapterView).
+                </p>
+                <p>
+                  Tuy nhiên, AdapterView đã có cơ chế quản lý vòng đời và tự tay gắn View con theo thuật toán riêng của nó. Nếu bạn tự ý gắn vào trước, hệ thống sẽ ném ra ngoại lệ:
+                  <br><code>IllegalStateException: The specified child already has a parent. You must call removeView() on the child's parent first</code>.
+                  <br>Do đó, luôn truyền <code>false</code> để nạp View kèm theo LayoutParams của parent nhưng chưa gắn vào cây.
+                </p>
+              </div>
+            </div>
+
+            <!-- Q8 -->
+            <div class="qa-item">
+              <button class="qa-question-btn reveal-btn" data-target="w4a-qa-ans-8">
+                <span class="qa-num">Q08</span>
+                <span class="qa-text">Tại sao HorizontalScrollView chỉ cho phép chứa duy nhất 1 ViewGroup con trực tiếp?</span>
+                <span class="qa-toggle-icon">Xem đáp án</span>
+              </button>
+              <div id="w4a-qa-ans-8" class="reveal-content qa-answer">
+                <p>
+                  <code>HorizontalScrollView</code> kế thừa từ <code>FrameLayout</code> và thuật toán đo đạc cuộn ngang của nó được thiết kế dựa trên giả định rằng nó chỉ quản lý dịch chuyển một phần tử con độc nhất.
+                </p>
+                <p>
+                  Nếu bạn đặt 2 View con trực tiếp trở lên bên trong HorizontalScrollView, ứng dụng sẽ báo lỗi lúc biên dịch hoặc ném ngoại lệ <code>IllegalStateException: HorizontalScrollView can host only one direct child</code> khi khởi chạy. Để chứa nhiều View, bắt buộc phải bọc chúng trong một <code>ConstraintLayout</code> hoặc <code>LinearLayout</code> trước.
+                </p>
+              </div>
+            </div>
+
+            <!-- Q9 -->
+            <div class="qa-item">
+              <button class="qa-question-btn reveal-btn" data-target="w4a-qa-ans-9">
+                <span class="qa-num">Q09</span>
+                <span class="qa-text">Trong Demo 8.7 (Bộ chọn màu), tại sao bắt buộc phải gọi btn.background.mutate() trước khi đổi màu nền?</span>
+                <span class="qa-toggle-icon">Xem đáp án</span>
+              </button>
+              <div id="w4a-qa-ans-9" class="reveal-content qa-answer">
+                <p>
+                  Để tối ưu dung lượng RAM, hệ điều hành Android tự động cho phép mọi View nạp từ cùng một tài nguyên XML (<code>@drawable/btn_background</code>) chia sẻ chung một vùng nhớ trạng thái (<code>ConstantState</code>).
+                </p>
+                <p>
+                  Nếu không gọi <code>.mutate()</code>, khi bạn gọi <code>setColor()</code> để đổi màu cho nút bấm thứ nhất, trạng thái dùng chung bị thay đổi khiến <strong>toàn bộ tất cả các nút bấm còn lại trên màn hình cũng bị đổi màu theo</strong>! Lệnh <code>mutate()</code> cô lập trạng thái đồ họa của riêng View đó, đảm bảo tính độc lập.
+                </p>
+              </div>
+            </div>
+
+            <!-- Q10 -->
+            <div class="qa-item">
+              <button class="qa-question-btn reveal-btn" data-target="w4a-qa-ans-10">
+                <span class="qa-num">Q10</span>
+                <span class="qa-text">ConstraintSet giải quyết bài toán liên kết các View được sinh động lúc runtime như thế nào?</span>
+                <span class="qa-toggle-icon">Xem đáp án</span>
+              </button>
+              <div id="w4a-qa-ans-10" class="reveal-content qa-answer">
+                <p>
+                  Khi các View được tạo động bằng code (như vòng lặp nạp 9 nút màu), chúng chưa hề có các ràng buộc vị trí trong XML. Nếu không xử lý, chúng sẽ nằm đè lên nhau ở tọa độ (0, 0).
+                </p>
+                <p>
+                  <code>ConstraintSet</code> cho phép sao chép cấu trúc layout hiện tại bằng <code>clone(content)</code>, sau đó dùng các lệnh <code>connect()</code> và <code>centerVertically()</code> để móc xích mép End của nút trước vào mép Start của nút sau với khoảng cách lề định sẵn, rồi áp dụng bằng <code>applyTo(content)</code>.
+                </p>
+              </div>
+            </div>
+
+            <!-- Q11 -->
+            <div class="qa-item">
+              <button class="qa-question-btn reveal-btn" data-target="w4a-qa-ans-11">
+                <span class="qa-num">Q11</span>
+                <span class="qa-text">So sánh việc đọc tệp từ res/raw/ với việc đọc tệp từ thư mục Internal Storage (/data/data/.../files/)?</span>
+                <span class="qa-toggle-icon">Xem đáp án</span>
+              </button>
+              <div id="w4a-qa-ans-11" class="reveal-content qa-answer">
+                <ul>
+                  <li><strong><code>res/raw/</code>:</strong> Tệp được đóng gói cố định trong gói APK, được cấp mã Hex trong <code>R.java</code>, và là <strong>CHỈ ĐỌC (Read-Only)</strong>. Ứng dụng không thể ghi đè hay sửa đổi nội dung tệp này. Thích hợp cho dữ liệu mẫu ban đầu.</li>
+                  <li><strong>Internal Storage (files/):</strong> Tệp nằm trong bộ nhớ riêng của thiết bị, truy xuất qua <code>openFileOutput</code> / <code>openFileInput</code>, và hỗ trợ <strong>CẢ ĐỌC VÀ GHI (Read/Write)</strong>. Thích hợp cho việc lưu trữ dữ liệu cá nhân hóa (danh sách sinh viên).</li>
+                </ul>
+              </div>
+            </div>
+
+            <!-- Q12 -->
+            <div class="qa-item">
+              <button class="qa-question-btn reveal-btn" data-target="w4a-qa-ans-12">
+                <span class="qa-num">Q12</span>
+                <span class="qa-text">Tại sao onPause() và onStart() lại là hai vị trí lý tưởng nhất để tự động lưu và khôi phục dữ liệu tệp tin?</span>
+                <span class="qa-toggle-icon">Xem đáp án</span>
+              </button>
+              <div id="w4a-qa-ans-12" class="reveal-content qa-answer">
+                <p>
+                  <code>onPause()</code> là phương thức luôn được hệ thống đảm bảo thực thi ngay trước khi Activity bị mất tiêu điểm (người dùng chuyển sang app khác, có cuộc gọi đến, hoặc bấm nút Home). Nếu lưu ở <code>onDestroy()</code>, hệ thống có thể tiêu diệt tiến trình ngay khi thiếu RAM mà không gọi onDestroy, dẫn tới mất trắng dữ liệu!
+                </p>
+                <p>
+                  <code>onStart()</code> là thời điểm Activity vừa quay trở lại trạng thái nhìn thấy được trước mắt người dùng, rất thích hợp để mở tệp đọc và nạp lại dữ liệu mới nhất lên giao diện.
+                </p>
+              </div>
+            </div>
+
+            <!-- Q13 -->
+            <div class="qa-item">
+              <button class="qa-question-btn reveal-btn" data-target="w4a-qa-ans-13">
+                <span class="qa-num">Q13</span>
+                <span class="qa-text">Trình bày quy trình xin quyền Runtime Permission khi truy xuất thẻ nhớ ngoài (SD Card) theo Slide Practice 01?</span>
+                <span class="qa-toggle-icon">Xem đáp án</span>
+              </button>
+              <div id="w4a-qa-ans-13" class="reveal-content qa-answer">
+                <ol>
+                  <li>Khai báo <code>&lt;uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE"/&gt;</code> trong <code>AndroidManifest.xml</code>.</li>
+                  <li>Kiểm tra quyền trước khi ghi: <code>ContextCompat.checkSelfPermission(...) == PERMISSION_GRANTED</code>.</li>
+                  <li>Nếu chưa có quyền, gọi <code>ActivityCompat.requestPermissions(this, permissions, requestCode)</code> để hệ thống hiển thị popup cho người dùng chọn Cho phép / Từ chối.</li>
+                  <li>Ghi đè hàm <code>onRequestPermissionsResult()</code> để bắt kết quả: Nếu người dùng cấp quyền thì tiến hành ghi tệp; nếu từ chối thì thông báo lỗi.</li>
+                </ol>
+              </div>
+            </div>
+
+            <!-- Q14 -->
+            <div class="qa-item">
+              <button class="qa-question-btn reveal-btn" data-target="w4a-qa-ans-14">
+                <span class="qa-num">Q14</span>
+                <span class="qa-text">Trong Homework 01, tại sao định dạng phân tách bằng dấu gạch đứng (Pipe |) lại được ưu tiên khi lưu tệp văn bản?</span>
+                <span class="qa-toggle-icon">Xem đáp án</span>
+              </button>
+              <div id="w4a-qa-ans-14" class="reveal-content qa-answer">
+                <p>
+                  Dấu phẩy <code>,</code> hoặc dấu cách thường xuất hiện trong tên người dùng (Nguyễn Văn An) hoặc ngày sinh (15, Tháng 8). Dấu gạch đứng <code>|</code> rất hiếm khi xuất hiện trong ngôn ngữ tự nhiên.
+                </p>
+                <p>
+                  Sử dụng cấu trúc <code>ID|Name|DOB|Class|Gender\n</code> giúp việc giải mã bằng <code>line.split("|")</code> đạt tốc độ cực nhanh, không phụ thuộc vào thư viện ngoài, tệp tin dung lượng nhẹ, dễ dàng xem trực tiếp bằng Device File Explorer để chấm điểm.
+                </p>
+              </div>
+            </div>
+
+            <!-- Q15 -->
+            <div class="qa-item">
+              <button class="qa-question-btn reveal-btn" data-target="w4a-qa-ans-15">
+                <span class="qa-num">Q15</span>
+                <span class="qa-text">Phân biệt sự khác nhau giữa notifyDataSetChanged() và notifyDataSetInvalidated() trong Adapter?</span>
+                <span class="qa-toggle-icon">Xem đáp án</span>
+              </button>
+              <div id="w4a-qa-ans-15" class="reveal-content qa-answer">
+                <ul>
+                  <li><strong><code>notifyDataSetChanged()</code>:</strong> Báo cho AdapterView biết dữ liệu bên dưới vẫn còn giá trị sử dụng nhưng các phần tử bên trong đã bị thêm, sửa hoặc xóa. AdapterView sẽ giữ nguyên vị trí cuộn hiện tại và chỉ đo vẽ lại các item hiển thị.</li>
+                  <li><strong><code>notifyDataSetInvalidated()</code>:</strong> Báo cho AdapterView biết toàn bộ tập dữ liệu đã bị hủy bỏ hoặc không còn hợp lệ (ví dụ: con trỏ Cursor của Database đã bị đóng). AdapterView sẽ xóa sạch toàn bộ các View và đưa trạng thái về rỗng.</li>
+                </ul>
+              </div>
+            </div>
+
+          </div>
+        </article>
+
+        <!-- Week 04-a Comprehensive Final Quiz -->
+        <div id="review-final-quiz" class="quiz-card" data-correct="1" data-explanation="Chính xác! Kiểm tra convertView != null giúp tái sử dụng ô nhớ cũ từ Scrap Heap; ViewHolder pattern lưu sẵn tham chiếu View trong thẻ tag giúp triệt tiêu hoàn toàn các lệnh findViewById() đắt đỏ khi cuộn danh sách.">
+          <div class="quiz-header">
+            <span class="badge-quiz">FINAL COMPREHENSIVE QUIZ</span>
+            <h4 class="quiz-question">Phát biểu nào dưới đây tóm tắt ĐẦY ĐỦ VÀ CHÍNH XÁC NHẤT cặp đôi kỹ thuật giúp ListView đạt tốc độ cuộn mượt mà 60fps?</h4>
+          </div>
+          <div class="quiz-options">
+            <div class="quiz-option"><span class="opt-letter">A</span> Luôn đặt layout_height='wrap_content' cho ListView và gọi notifyDataSetChanged() trong vòng lặp for.</div>
+            <div class="quiz-option"><span class="opt-letter">B</span> Tái sử dụng ô nhớ có sẵn thông qua kiểm tra convertView != null và áp dụng ViewHolder Pattern để lưu trữ sẵn các con trỏ View trong thuộc tính Tag nhằm loại bỏ các lần gọi findViewById() đắt đỏ.</div>
+            <div class="quiz-option"><span class="opt-letter">C</span> Lưu toàn bộ dữ liệu vào thẻ nhớ SD Card và sử dụng SharedPreferences.commit() để đọc đồng bộ.</div>
+            <div class="quiz-option"><span class="opt-letter">D</span> Bọc ListView bên trong HorizontalScrollView để hỗ trợ cuộn đa chiều.</div>
+          </div>
+          <button class="quiz-submit-btn">Kiểm Tra Câu Trả Lời Toàn Khóa</button>
+          <div class="quiz-feedback" style="display: none;"></div>
+        </div>
+
+        <!-- Capstone Project Challenge -->
+        <div id="review-capstone" class="lab-card capstone-highlight">
+          <div class="lab-header">
+            <span class="lab-badge-capstone">ĐỒ ÁN CAPSTONE TUẦN 04-A</span>
+            <h3 class="lab-title">Hệ Thống Quản Lý Đào Tạo &amp; Môn Học Trường Đại Học (School &amp; Course Management)</h3>
+          </div>
+
+          <div class="lab-section">
+            <h4>Mục tiêu dự án tổng hợp:</h4>
+            <p>
+              Mở rộng bài tập Homework 01 thành một hệ sinh thái quản lý đào tạo đa thực thể kết nối toàn bộ kiến thức của tuần 04-A:
+            </p>
+            <ul>
+              <li><strong>Màn hình 1 (Dashboard):</strong> Dùng <code>HorizontalScrollView</code> kết hợp <code>ConstraintSet</code> để tạo dải chọn Khoa/Ngành (CNTT, Điện Tử, Hóa Học, Sinh Học) bằng các nút tròn đổi màu động với <code>mutate()</code>.</li>
+              <li><strong>Màn hình 2 (Danh sách Sinh viên):</strong> <code>Custom ListView</code> áp dụng <code>ViewHolder Pattern</code> hoàn chỉnh, hiển thị ảnh đại diện theo giới tính, tên, lớp và điểm trung bình tích lũy GPA.</li>
+              <li><strong>Màn hình 3 (Nhập &amp; Sửa):</strong> <code>DatePickerDialog</code> chọn ngày sinh, <code>Spinner</code> chọn khoa, kiểm tra dữ liệu đầu vào.</li>
+              <li><strong>Tầng Lưu Trữ (Persistence):</strong> Quản lý đọc/ghi 2 tệp văn bản độc lập trong <code>Internal Storage</code> (<code>students.txt</code> và <code>courses.txt</code>) theo định dạng Pipe <code>|</code>, tự động lưu khi <code>onPause()</code> và khôi phục khi <code>onStart()</code>.</li>
+            </ul>
+          </div>
+
+          <button class="solution-toggle-btn">
+            <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+            Xem Kiến Trúc Mã Nguồn &amp; Hướng Dẫn Mở Rộng
+          </button>
+          
+          <div class="solution-body">
+            <h5>Phân tích kiến trúc điều hướng liên màn hình:</h5>
+            <p>
+              1. <strong>DashboardActivity:</strong> Nạp danh sách Khoa vào HorizontalScrollView. Khi người dùng click chọn một Khoa (ví dụ: "CNTT"), bộ lọc lọc danh sách sinh viên tương ứng và hiển thị lên ListView bên dưới.<br>
+              2. <strong>StudentDetailActivity:</strong> Khi chạm vào sinh viên, truyền đối tượng <code>Student</code> qua Intent mở màn hình chi tiết, cho phép xem danh sách các môn học mà sinh viên đó đã đăng ký.<br>
+              3. <strong>File Storage Engine:</strong> Tách riêng lớp <code>DataManager</code> singleton quản lý danh sách sinh viên trong RAM, tự động đồng bộ xuống <code>students.txt</code> mỗi khi có thao tác Thêm, Sửa hoặc Xóa.
+            </p>
+          </div>
+        </div>
+
+      </section>
+      <!-- Footer Section -->
+      <footer class="course-footer">
+        <div class="footer-content">
+          <div class="footer-left">
+            <div class="footer-brand">MAD Course • Week 04-A Architecture Hub</div>
+            <p class="footer-text">
+              Giáo trình số hóa tự học môn Lập trình Thiết bị Di động (Mobile Application Development). Thiết kế theo chuẩn Senior Instructional Design &amp; Clean Architecture.
+            </p>
+          </div>
+          <div class="footer-right">
+            <a href="#overview" class="btn btn-secondary back-to-top-btn">
+              <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M5 10l7-7m0 0l7 7m-7-7v18"/></svg>
+              Lên Đầu Trang
+            </a>
+          </div>
+        </div>
+        <div class="footer-bottom">
+          <span>&copy; 2026 Mobile Application Development Course. All Rights Reserved.</span>
+          <span>Phát triển cho sinh viên FIT - HCMUS &amp; Kỹ sư Mobile.</span>
+        </div>
+      </footer>
+
+    </main>
+  </div>
+
+  <!-- Global Instant Search Modal (Ctrl+K) -->
+  <div id="searchModalOverlay" class="search-modal-overlay">
+    <div class="search-modal-box">
+      <div class="search-modal-header">
+        <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+        <input type="text" id="searchModalInput" class="search-modal-input" placeholder="Tìm kiếm bài học, ListView, Adapter, HorizontalScrollView, File IO..." autocomplete="off">
+        <kbd class="esc-kbd">ESC</kbd>
+      </div>
+      <div id="searchResults" class="search-modal-results">
+        <div style="padding: 1.5rem; text-align: center; color: var(--text-dim); font-size: 0.9rem;">
+          Nhập từ khóa để tìm kiếm nhanh bài học, mã nguồn, kiến trúc hoặc bài lab...
+        </div>
+      </div>
+      <div class="search-modal-footer">
+        <span>Điều hướng: <kbd>↑</kbd> <kbd>↓</kbd></span>
+        <span>Chọn: <kbd>Enter</kbd></span>
+        <span>Đóng: <kbd>Esc</kbd></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Core Interactive Script -->
+  <script src="script.js"></script>
+</body>
+</html>

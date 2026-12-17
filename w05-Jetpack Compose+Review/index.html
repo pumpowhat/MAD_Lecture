@@ -1,0 +1,2751 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Jetpack Compose W05</title>
+<meta name="description" content="Học Jetpack Compose bám sát slide A18 – có so sánh với Java/C++, demo tương tác và lời giải 2 bài tập.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="progress" id="progress"></div>
+
+<header class="topbar">
+  <button class="icon-btn" id="menuBtn" aria-label="Mở mục lục">☰</button>
+  <div class="brand"><span class="badge">W05</span> Jetpack Compose — học sâu &amp; làm bài tập</div>
+  <div class="spacer"></div>
+  <button class="icon-btn" id="themeBtn" aria-label="Đổi giao diện sáng/tối">◐ <span id="themeLabel">Tự động</span></button>
+</header>
+
+<div class="layout">
+<nav class="sidebar" id="sidebar">
+  <h4>Nền tảng</h4>
+  <a href="#c0"><span class="n">0</span>Lộ trình &amp; mục tiêu</a>
+  <a href="#c1"><span class="n">1</span>Kotlin cần biết (so với Java/C++)</a>
+  <a href="#c2"><span class="n">2</span>Compose là gì? Declarative UI</a>
+  <a href="#c3"><span class="n">3</span>3 pha: Composition → Layout → Drawing</a>
+  <a href="#c4"><span class="n">4</span>State &amp; Recomposition</a>
+  <a href="#c5"><span class="n">5</span>State hoisting</a>
+  <h4>Giao diện</h4>
+  <a href="#c6"><span class="n">6</span>Basic Components</a>
+  <a href="#c7"><span class="n">7</span>Modifier</a>
+  <a href="#c8"><span class="n">8</span>Layout: Row, Column, Box, Constraint</a>
+  <a href="#c9"><span class="n">9</span>Scaffold, TopBar, BottomBar, Drawer</a>
+  <a href="#c10"><span class="n">10</span>List &amp; Grid (Lazy)</a>
+  <a href="#c11"><span class="n">11</span>Compose vs XML, Preview</a>
+  <a href="#c12"><span class="n">12</span>Điều hướng: Multi / Single Activity</a>
+  <a href="#c13"><span class="n">13</span>Side-effect &amp; Coroutine (bổ sung)</a>
+  <h4>Thực hành</h4>
+  <a href="#c14"><span class="n">14</span>Bài tập 1: Photo Gallery</a>
+  <a href="#c15"><span class="n">15</span>Bài tập 2: Student Management v2</a>
+  <a href="#c16"><span class="n">16</span>Cheat sheet &amp; Quiz</a>
+</nav>
+
+<main>
+<div class="content">
+
+<!-- ================================================================ 0 -->
+<section class="chapter" id="c0">
+  <div class="hero">
+    <h1>Jetpack Compose</h1>
+    <p>Trang học bám sát slide <b>A18 – Jetpack Compose</b> (89 slide). Mỗi khái niệm đều có: diễn giải, code Kotlin, minh hoạ trực quan / demo bấm được, và khung <b>⇄ So sánh Java / C++</b> để bạn quy đổi về thứ đã biết.</p>
+    <div class="chips">
+      <span class="chip">UI = f(state)</span><span class="chip">remember · mutableStateOf</span><span class="chip">Modifier</span><span class="chip">Row · Column · Box</span><span class="chip">Scaffold</span><span class="chip">LazyColumn · LazyGrid</span><span class="chip">Navigation</span>
+    </div>
+    <div class="roadmap">
+      <div><b>Bước 1 · Tư duy</b>Kotlin tối thiểu, declarative, 3 pha, state, recomposition, hoisting (mục 1–5)</div>
+      <div><b>Bước 2 · Gạch xây</b>Text, TextField, Button, Checkbox, Radio, Image, Modifier (mục 6–7)</div>
+      <div><b>Bước 3 · Bố cục</b>Row/Column/Box, ConstraintLayout, Scaffold, Lazy list/grid (mục 8–10)</div>
+      <div><b>Bước 4 · Ghép app</b>Navigation, side-effect, rồi làm 2 bài tập từng bước (mục 12–15)</div>
+    </div>
+  </div>
+
+  <div class="callout info">
+    <span class="t">🎯 Sau khi học xong trang này, bạn sẽ:</span>
+    <ul>
+      <li>Giải thích được vì sao <code>var count = 0</code> trong một composable <b>không</b> làm UI đổi, còn <code>var count by remember { mutableStateOf(0) }</code> thì có.</li>
+      <li>Tự dựng màn hình bằng <code>Column/Row/Box</code> + <code>Modifier</code> mà không cần XML.</li>
+      <li>Thay <b>RecyclerView + Adapter + ViewHolder</b> bằng <code>LazyColumn</code>/<code>LazyVerticalGrid</code> chỉ với vài dòng.</li>
+      <li>Làm được <b>Bài tập 1</b> (Gallery ảnh trong máy → bấm xem ảnh ở Activity mới) và <b>Bài tập 2</b> (Student Management v2: list/grid, dropdown lớp, tìm kiếm gợi ý, lưu JSON, thêm/sửa/xoá).</li>
+    </ul>
+  </div>
+  <div class="callout tip">
+    <span class="t">Cách học hiệu quả</span>
+    Đọc theo thứ tự. Ở mỗi khung <b>▶ Demo</b>, hãy bấm thử <i>trước</i> khi đọc giải thích bên dưới. Tạo một project Android Studio <b>“Empty Activity”</b> (template mặc định đã là Compose) để gõ lại các ví dụ — <kbd>Alt</kbd>+<kbd>Enter</kbd> để tự import.
+  </div>
+</section>
+
+<!-- ================================================================ 1 -->
+<section class="chapter" id="c1">
+  <div class="chapter-head"><div class="chapter-num">1</div><h2>Kotlin cần biết để đọc được code Compose</h2></div>
+  <p class="lead">Slide không dạy Kotlin, nhưng code Compose dùng rất nhiều cú pháp “lạ” với người từ Java/C++. Nắm 8 thứ dưới đây là đọc được 95% code trong slide.</p>
+
+  <h3>1.1 Tham số có tên &amp; giá trị mặc định</h3>
+  <p>Một composable như <code>Text</code> có <b>hơn 15 tham số</b>, hầu hết có giá trị mặc định. Bạn chỉ truyền cái mình cần, và gọi theo <b>tên</b>:</p>
+  <div class="code" data-file="Kotlin"><pre><code class="kt">Text(
+    text = "Hello",
+    fontSize = 18.sp,      // bỏ qua color, fontWeight, maxLines... → dùng mặc định
+    maxLines = 1
+)</code></pre></div>
+  <div class="compare"><div class="compare-title">So sánh</div><div class="compare-grid">
+    <div><span class="lang java">Java</span><p>Không có named/default args → phải viết <b>nhiều overload</b> hoặc dùng <b>Builder pattern</b>:</p><div class="code"><pre><code class="java">new TextBuilder("Hello").fontSize(18).maxLines(1).build();</code></pre></div></div>
+    <div><span class="lang cpp">C++</span><p>Có default args nhưng chỉ ở cuối, không gọi theo tên. Gần nhất là C++20 designated initializers:</p><div class="code"><pre><code class="cpp">Text({ .text = "Hello", .fontSize = 18, .maxLines = 1 });</code></pre></div></div>
+  </div></div>
+
+  <h3>1.2 Lambda &amp; “trailing lambda” — chìa khoá của cú pháp Compose</h3>
+  <p>Nếu <b>tham số cuối cùng</b> của hàm là một hàm (lambda), Kotlin cho phép đặt lambda đó <b>ra ngoài cặp ngoặc tròn</b>. Đây là lý do code Compose trông như “khối lồng nhau”:</p>
+  <div class="code" data-file="Kotlin"><pre><code class="kt">// Chữ ký (rút gọn):  fun Button(onClick: () -> Unit, ..., content: @Composable RowScope.() -> Unit)
+
+Button(onClick = { count++ }) {     // ← { ... } này chính là tham số content
+    Text("Clicked $count times")
+}
+// tương đương hoàn toàn với:
+Button(onClick = { count++ }, content = { Text("Clicked $count times") })</code></pre></div>
+  <p>Kiểu hàm viết là <code>(ThamSố) -> KiểuTrảVề</code>. <code>Unit</code> = <code>void</code>. Lambda một tham số có thể dùng tên ngầm <code>it</code>: <code>onValueChange = { text = it }</code>.</p>
+  <div class="compare"><div class="compare-title">So sánh kiểu hàm</div><div class="compare-grid">
+    <div><span class="lang kt">Kotlin</span><p><code>() -> Unit</code><br><code>(String) -> Unit</code><br><code>(Int, Int) -> Boolean</code></p></div>
+    <div><span class="lang java">Java</span><p><code>Runnable</code><br><code>Consumer&lt;String&gt;</code><br><code>BiPredicate&lt;Integer,Integer&gt;</code><br>Lambda: <code>s -> text = s</code></p></div>
+    <div><span class="lang cpp">C++</span><p><code>std::function&lt;void()&gt;</code><br><code>std::function&lt;void(std::string)&gt;</code><br><code>std::function&lt;bool(int,int)&gt;</code><br>Lambda: <code>[&amp;](auto s){ text = s; }</code></p></div>
+  </div></div>
+
+  <h3>1.3 Lambda có receiver (scope) — vì sao gọi được <code>items()</code>, <code>weight()</code>?</h3>
+  <p><code>LazyColumn { items(list) { ... } }</code> — hàm <code>items</code> từ đâu ra? Lambda của <code>LazyColumn</code> có kiểu <code>LazyListScope.() -> Unit</code>: bên trong lambda, <code>this</code> là một <code>LazyListScope</code>, nên gọi <code>items(...)</code> chính là <code>this.items(...)</code>. Tương tự, <code>Modifier.weight()</code> chỉ dùng được bên trong <code>Row</code>/<code>Column</code> vì nó thuộc <code>RowScope</code>/<code>ColumnScope</code>.</p>
+  <div class="analogy"><b>Java:</b> giống truyền vào một lambda nhận tham số scope: <code>lazyColumn(scope -> scope.items(list, ...))</code> — Kotlin chỉ giấu chữ <code>scope.</code> đi.</div>
+  <div class="analogy cpp"><b>C++:</b> giống một lambda <code>[](LazyListScope&amp; self){ self.items(...); }</code> — bên trong được “ngầm” gọi member của <code>self</code>.</div>
+
+  <h3>1.4 <code>val</code> / <code>var</code>, string template, <code>when</code>, null-safety</h3>
+  <div class="table-wrap"><table>
+    <tr><th>Kotlin</th><th>Java</th><th>C++</th></tr>
+    <tr><td><code>val x = 5</code> (không gán lại)</td><td><code>final int x = 5;</code></td><td><code>const auto x = 5;</code></td></tr>
+    <tr><td><code>var x = 5</code></td><td><code>int x = 5;</code></td><td><code>auto x = 5;</code></td></tr>
+    <tr><td><code>"Clicked $count times"</code>, <code>"${s.name}"</code></td><td><code>"Clicked " + count + " times"</code></td><td><code>std::format("Clicked {} times", count)</code></td></tr>
+    <tr><td><code>when (x) { 1 -> "a"; else -> "b" }</code> (là biểu thức)</td><td>switch expression (Java 14+)</td><td><code>switch</code> (không trả giá trị)</td></tr>
+    <tr><td><code>String?</code>, <code>a?.b</code>, <code>a ?: "mặc định"</code></td><td><code>Optional&lt;String&gt;</code>, <code>map</code>, <code>orElse</code></td><td><code>std::optional</code>, <code>value_or</code></td></tr>
+    <tr><td><code>class A : B()</code></td><td><code>class A extends B</code></td><td><code>class A : public B</code></td></tr>
+    <tr><td><code>companion object { val X = 1 }</code></td><td><code>static final int X = 1;</code></td><td><code>static constexpr int X = 1;</code></td></tr>
+    <tr><td><code>listOf(1,2)</code> / <code>mutableListOf()</code></td><td><code>List.of(1,2)</code> / <code>new ArrayList&lt;&gt;()</code></td><td><code>const std::vector</code> / <code>std::vector</code></td></tr>
+  </table></div>
+
+  <h3>1.5 <code>data class</code></h3>
+  <div class="code" data-file="Kotlin"><pre><code class="kt">data class FruitModel(val name: String, val image: Int)
+// Tự sinh: constructor, getter, equals(), hashCode(), toString(), copy()
+val apple = FruitModel("Apple", R.drawable.apple)
+val red = apple.copy(name = "Red apple")   // tạo bản sao, đổi 1 trường</code></pre></div>
+  <div class="analogy"><b>Java:</b> = <code>record FruitModel(String name, int image) {}</code> (Java 16+) hoặc POJO + equals/hashCode/toString tự viết.</div>
+  <div class="analogy cpp"><b>C++:</b> = <code>struct FruitModel { std::string name; int image; bool operator==(const FruitModel&amp;) const = default; };</code></div>
+
+  <h3>1.6 Extension: <code>16.dp</code>, <code>18.sp</code> là gì?</h3>
+  <p>Kotlin cho phép “gắn thêm” property/hàm vào class có sẵn mà không kế thừa. Compose định nghĩa sẵn <code>val Int.dp: Dp</code> nên <code>16.dp</code> là một giá trị kiểu <code>Dp</code> (density-independent pixel). <code>sp</code> dùng cho cỡ chữ (co giãn theo cài đặt cỡ chữ của người dùng).</p>
+  <div class="analogy cpp"><b>C++:</b> chính là <b>user-defined literal</b>: <code>constexpr Dp operator""_dp(unsigned long long v)</code> → viết <code>16_dp</code>.</div>
+  <div class="analogy"><b>Java:</b> không có; phải viết hàm static <code>Dp.of(16)</code> hoặc <code>Utils.dp(16)</code>.</div>
+  <div class="callout warn"><span class="t">Slide 73 có dòng <code>.background("#063041".color)</code></span><code>.color</code> <b>không có sẵn</b> trong Compose — đó là extension tác giả tự viết. Nếu bạn gõ lại, hãy thêm:
+    <div class="code" data-file="Extensions.kt"><pre><code class="kt">val String.color: Color
+    get() = Color(android.graphics.Color.parseColor(this))</code></pre></div>hoặc dùng thẳng <code>Color(0xFF063041)</code>.</div>
+
+  <h3>1.7 Delegated property <code>by</code></h3>
+  <p><code>var count by remember { mutableStateOf(0) }</code> — từ khoá <code>by</code> nghĩa là: “mọi lần đọc/ghi <code>count</code>, hãy chuyển sang gọi <code>getValue()</code>/<code>setValue()</code> của object bên phải”. Hai cách viết sau tương đương:</p>
+  <div class="code" data-file="Kotlin"><pre><code class="kt">// Cách 1: dùng by  (cần import androidx.compose.runtime.getValue / setValue)
+var count by remember { mutableStateOf(0) }
+count++                         // đọc/ghi như biến thường
+
+// Cách 2: không dùng by → phải qua .value (đây là cách slide 16, 24 đang viết)
+val count = remember { mutableStateOf(0) }
+count.value++</code></pre></div>
+  <div class="analogy"><b>Java:</b> cách 2 giống hệt một object giữ giá trị: <code>state.setValue(state.getValue() + 1)</code>. <code>by</code> chỉ là đường tắt cú pháp.</div>
+  <div class="analogy cpp"><b>C++:</b> giống một <b>proxy class</b> có <code>operator T()</code> và <code>operator=</code> — trông như biến thường nhưng mỗi lần gán sẽ chạy code ẩn (ở đây: báo cho Compose biết để vẽ lại).</div>
+  <div class="callout danger"><span class="t">Lỗi hay gặp</span>“<i>Property delegate must have a 'getValue(Nothing?, KProperty&lt;*&gt;)' method</i>” → bạn quên <code>import androidx.compose.runtime.getValue</code> và <code>import androidx.compose.runtime.setValue</code>. Bấm <kbd>Alt</kbd>+<kbd>Enter</kbd> lên chữ <code>by</code>.</div>
+
+  <h3>1.8 <code>@Composable</code> không phải annotation “bình thường”</h3>
+  <p>Với Java, annotation như <code>@Override</code> chỉ là metadata. Còn <code>@Composable</code> kích hoạt <b>Compose compiler plugin</b> — nó <b>viết lại</b> hàm của bạn lúc biên dịch: thêm một tham số ẩn <code>Composer</code>, ghi lại vị trí gọi (để <code>remember</code> nhớ được giá trị), và chèn code để bỏ qua (skip) khi tham số không đổi. Hệ quả:</p>
+  <ul>
+    <li>Hàm <code>@Composable</code> chỉ gọi được từ hàm <code>@Composable</code> khác (giống <code>suspend</code> chỉ gọi từ <code>suspend</code>).</li>
+    <li>Tên hàm composable viết <b>Hoa đầu</b> (như tên class) vì nó “là” một thành phần UI: <code>Greeting()</code>, <code>StudentRow()</code>.</li>
+    <li>Hàm composable thường trả về <code>Unit</code> — nó không <i>trả về</i> View, mà <i>phát ra (emit)</i> UI vào cây.</li>
+  </ul>
+  <div class="analogy cpp"><b>C++:</b> hơi giống một macro/attribute khiến compiler sinh code khác cho hàm — bạn viết hàm thường, compiler biến nó thành thứ “biết” về cây UI.</div>
+</section>
+
+<!-- ================================================================ 2 -->
+<section class="chapter" id="c2">
+  <div class="chapter-head"><div class="chapter-num">2</div><h2>Compose là gì? Vì sao “No more XML!”</h2></div>
+  <p class="lead">Slide 3–4, 84–86. Jetpack Compose là bộ công cụ UI hiện đại do Google phát hành (bản ổn định 2021) để xây UI Android native: ít code hơn, viết hoàn toàn bằng Kotlin, có công cụ preview mạnh.</p>
+
+  <h3>2.1 Từ XML sang Kotlin <span class="slide-ref">slide 4</span></h3>
+  <div class="compare"><div class="compare-title">Cùng một TextView</div><div class="compare-grid">
+    <div><span class="lang xml">XML (cách cũ)</span><div class="code"><pre><code class="xml">&lt;TextView
+    android:id="@+id/welcomeText"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:text="Hello, XML!"
+    android:textSize="18sp" /&gt;</code></pre></div><p>+ Java/Kotlin: <code>findViewById(R.id.welcomeText)</code> để lấy ra rồi sửa.</p></div>
+    <div><span class="lang kt">Compose</span><div class="code"><pre><code class="kt">Text(
+    text = "Hello, Jetpack Compose !",
+    fontSize = 18.sp
+)</code></pre></div><p>Không id, không inflate, không <code>findViewById</code>. UI chính là lời gọi hàm.</p></div>
+  </div></div>
+  <p>Activity cũng đổi: thay vì <code>setContentView(R.layout.activity_main)</code>, ta gọi <code>setContent { ... }</code> và đặt composable gốc vào trong:</p>
+  <div class="code" data-file="MainActivity.kt"><pre><code class="kt">class MainActivity : ComponentActivity() {          // không còn AppCompatActivity
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setContent {                                  // thay cho setContentView(R.layout...)
+            MaterialTheme {                           // theme Material 3
+                Greeting(name = "Android")
+            }
+        }
+    }
+}
+
+@Composable
+fun Greeting(name: String) {
+    Text(text = "Hello, $name!")
+}</code></pre></div>
+
+  <h3>2.2 Imperative (XML) vs Declarative (Compose) <span class="slide-ref">slide 84, 86</span></h3>
+  <p><b>Imperative</b> (mệnh lệnh): bạn ra lệnh <i>từng bước</i> “tìm view này, đổi text kia”. Bạn tự chịu trách nhiệm giữ UI khớp với dữ liệu. <b>Declarative</b> (khai báo): bạn mô tả “<i>với dữ liệu hiện tại, UI trông như thế này</i>”. Khi dữ liệu đổi, framework tự gọi lại hàm mô tả và cập nhật phần khác biệt.</p>
+  <div class="callout info" style="text-align:center;font-size:18px"><b>UI = f(state)</b> — giao diện là một <b>hàm</b> của trạng thái.</div>
+
+  <div class="compare"><div class="compare-title">Ví dụ slide 86: ô nhập tên → dòng chào thay đổi theo</div><div class="compare-grid">
+    <div><span class="lang xml">XML + code (imperative)</span><div class="code"><pre><code class="kt">val nameEditText = findViewById&lt;EditText&gt;(R.id.nameEditText)
+val greetingTextView = findViewById&lt;TextView&gt;(R.id.greetingTextView)
+
+nameEditText.addTextChangedListener(object : TextWatcher {
+    override fun afterTextChanged(s: Editable?) {
+        greetingTextView.text = "Hello, ${s.toString()}!"   // tự tay cập nhật
+    }
+    override fun beforeTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
+    override fun onTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
+})</code></pre></div></div>
+    <div><span class="lang kt">Compose (declarative)</span><div class="code"><pre><code class="kt">@Composable
+fun Greeting(name: String) {
+    Text(text = "Hello, $name!")
+}
+
+@Composable
+fun GreetingScreen() {
+    var name by remember { mutableStateOf("World") }
+    Column {
+        TextField(
+            value = name,
+            onValueChange = { name = it },
+            label = { Text("Enter your name") }
+        )
+        Greeting(name = name)     // name đổi → Greeting tự vẽ lại
+    }
+}</code></pre></div></div>
+  </div></div>
+
+  <div class="demo" id="demo-decl">
+    <div class="demo-head">Demo: cùng một hành động, hai cách tư duy</div>
+    <div class="demo-body split">
+      <div>
+        <p style="margin-top:0">Gõ vào ô bên phải. Log bên dưới cho thấy <b>những gì lập trình viên phải tự làm</b> ở mỗi cách.</p>
+        <div class="grid2">
+          <div><span class="lang xml">Imperative</span><div class="log" id="logImp"></div></div>
+          <div><span class="lang kt">Declarative</span><div class="log" id="logDec"></div></div>
+        </div>
+      </div>
+      <div class="phone small"><div class="screen">
+        <div class="status"><span>9:41</span><span>▾▴ ▮</span></div>
+        <div style="padding:12px">
+          <div class="m-field filled"><input id="declInput" placeholder=" " value="World"><label>Enter your name</label></div>
+          <div id="declOut" style="font-size:20px;margin-top:10px">Hello, World!</div>
+        </div>
+      </div></div>
+    </div>
+  </div>
+
+  <div class="compare"><div class="compare-title">Mô hình tư duy quen thuộc</div><div class="compare-grid">
+    <div><span class="lang java">Java Swing / Android View</span><p>Imperative: <code>label.setText(...)</code>, <code>button.setEnabled(false)</code>. Mỗi widget là một <b>object sống lâu</b> giữ trạng thái riêng; bạn phải đồng bộ thủ công.</p></div>
+    <div><span class="lang cpp">C++ — Dear ImGui</span><p>Rất giống Compose! Mỗi khung hình bạn gọi lại <code>if (ImGui::Button("+")) count++; ImGui::Text("%d", count);</code>. UI là kết quả của lời gọi hàm. Khác biệt: ImGui vẽ lại <b>mọi frame</b>, Compose chỉ chạy lại <b>phần đọc state vừa đổi</b>.</p></div>
+  </div></div>
+  <details class="slide"><summary>📄 Xem slide gốc 86 (Declarative UI – Example)</summary><img src="images/slide-86.jpg" alt="Slide 86" loading="lazy"></details>
+</section>
+
+<!-- ================================================================ 3 -->
+<section class="chapter" id="c3">
+  <div class="chapter-head"><div class="chapter-num">3</div><h2>Compose dựng UI qua 3 pha</h2></div>
+  <p class="lead">Slide 5. Một composable mô tả UI từ state. Mỗi khung hình cần cập nhật, Compose đi qua 3 pha:</p>
+  <div class="phases" id="phaseCards">
+    <div class="phase" data-p="1"><span class="q">1 · Composition — <i>Hiển thị CÁI GÌ?</i></span><b>Chạy các hàm @Composable</b>và dựng một <b>cây node UI</b> (UI tree).</div>
+    <div class="phase" data-p="2"><span class="q">2 · Layout — <i>Đặt Ở ĐÂU?</i></span><b>Đo (measure) &amp; đặt (place)</b>mỗi node được gán kích thước và toạ độ (x, y).</div>
+    <div class="phase" data-p="3"><span class="q">3 · Drawing — <i>Trông THẾ NÀO?</i></span><b>Vẽ lên Canvas</b>mỗi node được vẽ thành pixel trên màn hình.</div>
+  </div>
+  <div class="demo" id="demo-phases">
+    <div class="demo-head">Demo: xem từng pha cho đoạn code bên trái</div>
+    <div class="demo-body split">
+      <div>
+        <div class="code" data-file="Profile.kt"><pre><code class="kt">@Composable
+fun Profile() {
+    Column(Modifier.padding(16.dp)) {
+        Text("Nghia")
+        Row {
+            Button(onClick = {}) { Text("Follow") }
+            Button(onClick = {}) { Text("Chat") }
+        }
+    }
+}</code></pre></div>
+        <div class="controls"><button class="btn" data-ph="1">1 · Composition</button><button class="btn" data-ph="2">2 · Layout</button><button class="btn" data-ph="3">3 · Drawing</button><button class="btn primary" id="phaseAuto">▶ Chạy cả 3</button></div>
+        <p class="note" id="phaseNote">Bấm một pha để xem.</p>
+      </div>
+      <div class="phone small"><div class="screen"><div class="status"><span>9:41</span><span>▮</span></div><div class="phase-stage" id="phaseStage" style="flex:1;border:none;border-radius:0"></div></div></div>
+    </div>
+  </div>
+  <div class="callout tip"><span class="t">Ý quan trọng</span>Khi state thay đổi, Compose <b>chỉ lặp lại 3 pha cho phần UI cần thiết</b>. Ví dụ chỉ đổi màu (không đổi kích thước) thì có thể bỏ qua cả Composition lẫn Layout, chỉ vẽ lại.</div>
+  <div class="compare"><div class="compare-title">So sánh</div><div class="compare-grid">
+    <div><span class="lang java">Android View (Java)</span><p>View system cũng có <code>onMeasure()</code> → <code>onLayout()</code> → <code>onDraw()</code>. Compose thêm pha <b>Composition</b> ở trước: thay vì inflate XML một lần, nó chạy hàm Kotlin để dựng cây.</p></div>
+    <div><span class="lang cpp">C++ / trình duyệt</span><p>Giống pipeline của trình duyệt: <b>DOM</b> (cây) → <b>Layout/Reflow</b> → <b>Paint</b>. Composition ≈ dựng DOM, nhưng bằng lời gọi hàm.</p></div>
+  </div></div>
+</section>
+
+<!-- ================================================================ 4 -->
+<section class="chapter" id="c4">
+  <div class="chapter-head"><div class="chapter-num">4</div><h2>State &amp; Recomposition</h2></div>
+  <p class="lead">Slide 6–7. Đây là phần <b>quan trọng nhất</b> — hiểu nó là hiểu Compose.</p>
+
+  <h3>4.1 Thay đổi state ⇒ recomposition <span class="slide-ref">slide 6</span></h3>
+  <div class="code" data-file="Counter.kt"><pre><code class="kt">@Composable
+fun Counter() {
+    var count by remember { mutableStateOf(0) }
+    Button(onClick = { count++ }) {
+        Text("Clicked $count times")
+    }
+}</code></pre></div>
+  <ol>
+    <li><b>Người dùng bấm nút</b> → <code>onClick</code> chạy <code>count++</code>.</li>
+    <li><b><code>count</code> đổi 0 → 1</b> → object State <b>báo cho Compose</b> “tôi vừa đổi”.</li>
+    <li><b>Compose chạy lại <code>Counter()</code></b> (recompose) — Button và Text được dựng lại với giá trị mới.</li>
+    <li><b>Màn hình hiện “Clicked 1 times”</b>; các composable khác <b>không đọc <code>count</code></b> thì được <b>bỏ qua (skipped)</b>.</li>
+  </ol>
+
+  <div class="demo" id="demo-recompose">
+    <div class="demo-head">Demo: Recomposition chỉ chạy lại phần đọc state</div>
+    <div class="demo-body split">
+      <div>
+        <div class="tree">
+          <div class="row"><div class="node" id="nScreen">Screen()<small>—</small></div></div>
+          <div class="row">
+            <div class="node" id="nHeader">Header()<small>—</small></div>
+            <div class="node" id="nCounter">Counter()<small>—</small></div>
+            <div class="node" id="nList">FruitList()<small>—</small></div>
+          </div>
+          <div class="row">
+            <div class="node" id="nButton">Button<small>—</small></div>
+            <div class="node" id="nText">Text("Clicked…")<small>—</small></div>
+          </div>
+        </div>
+        <div class="log" id="recLog" style="margin-top:12px"></div>
+      </div>
+      <div class="phone small"><div class="screen">
+        <div class="status"><span>9:41</span><span>▮</span></div>
+        <div class="m-topbar" style="font-size:16px">Header</div>
+        <div style="padding:16px;text-align:center"><button class="m-btn filled" id="recBtn">Clicked 0 times</button></div>
+        <div style="padding:0 16px;color:#555;font-size:13px">🍎 Apple<br>🍊 Orange<br>🍌 Banana</div>
+      </div></div>
+    </div>
+  </div>
+
+  <div class="callout danger"><span class="t">Quy tắc vàng (slide 6)</span>Recomposition có thể chạy <b>rất thường xuyên</b> và <b>theo thứ tự bất kỳ</b>, thậm chí bị huỷ giữa chừng. Vì vậy composable phải <b>nhanh</b> và <b>không có side-effect</b>: không gọi mạng, không ghi file, không <code>count++</code> trực tiếp trong thân hàm. Những việc đó đặt trong <code>onClick</code> hoặc các API side-effect (mục 13).</div>
+  <div class="code" data-file="SAI vs ĐÚNG"><pre><code class="kt">@Composable
+fun Bad(repo: StudentRepository) {
+    repo.save(...)                 // ❌ SAI: chạy MỖI LẦN recompose (có thể hàng chục lần/giây)
+    Text("...")
+}
+
+@Composable
+fun Good(onSave: () -> Unit) {
+    Button(onClick = onSave) {     // ✅ ĐÚNG: chỉ chạy khi người dùng bấm
+        Text("Save")
+    }
+}</code></pre></div>
+
+  <h3>4.2 remember &amp; mutableStateOf — 4 cách khai báo <span class="slide-ref">slide 7</span></h3>
+  <p>Một biến chỉ “điều khiển” được UI khi nó vừa là <b>State</b> (Compose theo dõi được) vừa được <b>remember</b> (sống sót qua recomposition):</p>
+  <div class="table-wrap"><table class="state-table" id="stateTable">
+    <tr><th>Khai báo</th><th>Giữ giá trị khi recompose?</th><th>Giữ khi xoay màn hình?</th><th>Cập nhật UI?</th><th style="text-align:center">Giá trị UI đang hiện</th></tr>
+    <tr><td><code>var count = 0</code></td><td class="no">Không</td><td class="no">Không</td><td class="no">Không</td><td class="val" data-v="0">0</td></tr>
+    <tr><td><code>var count by mutableStateOf(0)</code></td><td class="no">Không, reset về 0</td><td class="no">Không</td><td class="yes">Có</td><td class="val" data-v="1">0</td></tr>
+    <tr><td><code>var count by remember { mutableStateOf(0) }</code></td><td class="yes">Có</td><td class="no">Không</td><td class="yes">Có</td><td class="val" data-v="2">0</td></tr>
+    <tr><td><code>var count by rememberSaveable { mutableStateOf(0) }</code></td><td class="yes">Có</td><td class="yes">Có</td><td class="yes">Có</td><td class="val" data-v="3">0</td></tr>
+  </table></div>
+  <div class="demo" id="demo-state">
+    <div class="demo-head">Demo: mô phỏng 4 cách khai báo cùng lúc</div>
+    <div class="demo-body">
+      <div class="controls">
+        <button class="btn primary" id="stClick">👆 Bấm nút (count++)</button>
+        <button class="btn" id="stRecomp">🔄 Composable cha recompose</button>
+        <button class="btn" id="stRotate">📱↻ Xoay màn hình</button>
+        <button class="btn" id="stReset">Đặt lại</button>
+      </div>
+      <div class="log" id="stLog"></div>
+      <p class="note">Gợi ý thử: bấm “count++” 3 lần → bấm “cha recompose” → bấm “xoay màn hình”. Quan sát cột cuối của bảng trên.</p>
+    </div>
+  </div>
+  <h4>Giải thích từng dòng</h4>
+  <ul>
+    <li><b><code>var count = 0</code></b> — biến cục bộ thường. Bấm nút làm <code>count</code> tăng trong bộ nhớ nhưng <b>Compose không hề biết</b> nên không vẽ lại. Kể cả khi có recompose vì lý do khác, hàm chạy lại từ đầu và <code>count</code> lại = 0.</li>
+    <li><b><code>mutableStateOf(0)</code> không remember</b> — Compose theo dõi được nên bấm sẽ <b>trigger</b> recompose… nhưng chính lần recompose đó chạy lại dòng <code>mutableStateOf(0)</code> → tạo State mới bằng 0. UI luôn kẹt ở 0 (Android Studio sẽ cảnh báo lỗi này).</li>
+    <li><b><code>remember { ... }</code></b> — lần đầu chạy lambda và <b>cất kết quả</b> vào “slot table” gắn với <b>vị trí</b> của lời gọi trong cây; các lần recompose sau trả lại đúng object đó. Nhưng khi xoay màn hình, Activity bị huỷ và tạo lại → mất.</li>
+    <li><b><code>rememberSaveable</code></b> — như <code>remember</code> và còn lưu giá trị vào <code>Bundle</code> (cơ chế <code>onSaveInstanceState</code>) → sống qua xoay màn hình, thậm chí khi process bị hệ thống kill. Chỉ lưu được kiểu “bỏ vào Bundle được” (Int, String, Boolean, Parcelable…).</li>
+  </ul>
+  <div class="compare"><div class="compare-title">Quy đổi sang thứ bạn đã biết</div><div class="compare-grid">
+    <div><span class="lang cpp">C++</span><p><code>var count = 0</code> giống biến cục bộ: mỗi lần gọi hàm lại khởi tạo.</p><p><code>remember</code> giống <b><code>static</code> local variable</b> — chỉ khởi tạo lần đầu, các lần gọi sau giữ giá trị. Khác ở chỗ: “static” này gắn với <b>vị trí trong cây UI</b>, nên 2 <code>Counter()</code> đặt cạnh nhau có 2 biến riêng.</p></div>
+    <div><span class="lang java">Java</span><p><code>mutableStateOf</code> ≈ <b>Observer pattern</b>: một object giữ giá trị + danh sách listener (giống <code>PropertyChangeSupport</code>, hay <code>SimpleIntegerProperty</code> của JavaFX). Ai <i>đọc</i> nó trong composable sẽ tự đăng ký làm listener.</p><p><code>rememberSaveable</code> ≈ bạn tự viết <code>outState.putInt("count", count)</code> trong <code>onSaveInstanceState</code> rồi đọc lại ở <code>onCreate</code>.</p></div>
+  </div></div>
+  <details class="slide"><summary>📄 Xem slide gốc 7 (State variables)</summary><img src="images/slide-07.jpg" alt="Slide 7" loading="lazy"></details>
+
+  <h3>4.3 Các “state holder” khác</h3>
+  <div class="code" data-file="Kotlin"><pre><code class="kt">// Danh sách quan sát được: add/remove/set đều trigger recompose
+val students = remember { mutableStateListOf&lt;Student&gt;() }
+students.add(Student(...))          // ✅ UI cập nhật
+
+// ❌ BẪY: List thường bọc trong mutableStateOf
+var list by remember { mutableStateOf(mutableListOf&lt;String&gt;()) }
+list.add("x")                       // ❌ KHÔNG cập nhật: object list vẫn là object cũ, State không biết bên trong đổi
+list = list + "x"                   // ✅ gán list MỚI → State thấy thay đổi
+
+// Đọc StateFlow từ ViewModel (kiến trúc lớn hơn)
+val uiState by viewModel.uiState.collectAsState()
+
+// Kiểu nguyên thuỷ tối ưu (tránh boxing): mutableIntStateOf, mutableFloatStateOf...
+var scale by remember { mutableFloatStateOf(1f) }</code></pre></div>
+  <div class="analogy"><b>Java:</b> <code>mutableStateListOf</code> ≈ <code>ObservableList</code> của JavaFX — thêm/xoá phần tử sẽ bắn sự kiện. Còn <code>ArrayList</code> thường thì không ai biết nó đổi.</div>
+
+  <h3>4.4 Ghi chú về slide 16, 17, 24</h3>
+  <p>Các slide TextField/RadioButton khai báo <code>var outputText = mutableStateOf("")</code> <b>bên ngoài</b> hàm (top-level). Điều này chạy được vì biến top-level không bị khởi tạo lại khi recompose — nó là <b>biến toàn cục</b> (≈ <code>static</code> field trong Java). Nhược điểm: mọi nơi dùng chung một biến, khó tái sử dụng, khó test. Khi làm bài tập hãy dùng <code>remember</code> bên trong composable.</p>
+</section>
+
+<!-- ================================================================ 5 -->
+<section class="chapter" id="c5">
+  <div class="chapter-head"><div class="chapter-num">5</div><h2>State hoisting: state chảy xuống, event chảy lên</h2></div>
+  <p class="lead">Slide 8. “Hoist” = kéo lên. Dời state từ composable con lên cha, để con trở thành <b>stateless</b> (không giữ state) và <b>tái sử dụng được</b>.</p>
+  <div class="code" data-file="NameScreen.kt"><pre><code class="kt">@Composable
+fun NameScreen() {                                   // CHA: sở hữu state
+    var name by remember { mutableStateOf("") }
+    NameField(name = name, onNameChange = { name = it })
+}
+
+@Composable
+fun NameField(                                       // CON: stateless
+    name: String,                                    // ⬇ state chảy xuống
+    onNameChange: (String) -> Unit                   // ⬆ event chảy lên
+) {
+    TextField(value = name, onValueChange = onNameChange)
+}</code></pre></div>
+  <div class="demo" id="demo-hoist">
+    <div class="demo-head">Demo: gõ chữ và nhìn luồng dữ liệu</div>
+    <div class="demo-body">
+      <div class="hoist">
+        <div class="hbox"><code>NameScreen()</code> — cha, giữ <code>name = "<span id="hoName"></span>"</code></div>
+        <div class="harrows"><span class="harrow" id="arDown" title="state flows down">⬇</span><span class="harrow" id="arUp" title="events flow up">⬆</span></div>
+        <div class="hmid" id="hoMid">name ⬇ (state)  ·  onNameChange ⬆ (event)</div>
+        <div class="hbox"><code>NameField(name, onNameChange)</code> — con, chỉ hiển thị &amp; báo cáo<div class="m-field outlined" style="max-width:300px;margin-top:10px"><input id="hoInput" placeholder=" "><label>Name</label></div></div>
+      </div>
+    </div>
+  </div>
+  <h4>Vì sao phải làm vậy?</h4>
+  <ul>
+    <li><b>Single source of truth</b>: chỉ một nơi giữ dữ liệu → không lệch nhau.</li>
+    <li><b>Tái sử dụng</b>: <code>NameField</code> dùng được ở mọi màn hình, dữ liệu đến từ đâu cũng được (state, ViewModel, file…).</li>
+    <li><b>Chia sẻ</b>: nếu 2 composable cần cùng dữ liệu, đặt state ở <b>tổ tiên chung gần nhất</b>. Ở Bài tập 2, danh sách sinh viên được dùng bởi cả màn hình List và màn hình Form → ta hoist nó lên <code>StudentApp()</code>.</li>
+    <li><b>Dễ test / preview</b>: truyền giá trị giả vào là xem được.</li>
+  </ul>
+  <div class="compare"><div class="compare-title">So sánh</div><div class="compare-grid">
+    <div><span class="lang java">Java</span><p>Giống tách <b>View “thụ động”</b> trong MVC/MVP: View chỉ nhận dữ liệu qua setter và báo sự kiện qua <b>listener interface</b> (<code>OnNameChangeListener</code>). Còn <code>EditText</code> tự giữ text bên trong — đó là “stateful”.</p></div>
+    <div><span class="lang cpp">C++</span><p>Giống hàm nhận <code>const std::string&amp; name</code> (chỉ đọc) và một callback <code>std::function&lt;void(const std::string&amp;)&gt; onChange</code>. Hàm con không sở hữu dữ liệu; chủ sở hữu là caller.</p></div>
+  </div></div>
+</section>
+
+<!-- ================================================================ 6 -->
+<section class="chapter" id="c6">
+  <div class="chapter-head"><div class="chapter-num">6</div><h2>Basic Components</h2></div>
+  <p class="lead">Slide 9–28: Text · Text input · Button · Checkbox · RadioButton · Surface · Image. Mỗi cái đều có “người anh em” trong hệ View cũ.</p>
+  <div class="table-wrap"><table>
+    <tr><th>Compose</th><th>View/XML tương ứng</th><th>Ghi chú</th></tr>
+    <tr><td><code>Text</code></td><td><code>TextView</code></td><td>Không giữ state, chỉ hiển thị</td></tr>
+    <tr><td><code>TextField</code>, <code>OutlinedTextField</code></td><td><code>EditText</code></td><td><b>Không tự giữ text</b> — cần state</td></tr>
+    <tr><td><code>Button</code>, <code>FilledTonalButton</code>, <code>OutlinedButton</code>, <code>ElevatedButton</code>, <code>TextButton</code>, <code>IconButton</code></td><td><code>Button</code>, <code>ImageButton</code></td><td><code>onClick</code> thay cho <code>setOnClickListener</code></td></tr>
+    <tr><td><code>Checkbox</code>, <code>TriStateCheckbox</code></td><td><code>CheckBox</code></td><td>Trạng thái truyền từ ngoài vào</td></tr>
+    <tr><td><code>RadioButton</code></td><td><code>RadioButton</code> + <code>RadioGroup</code></td><td>Không có RadioGroup — tự quản lý bằng state</td></tr>
+    <tr><td><code>Surface</code>, <code>Card</code></td><td><code>CardView</code>, <code>FrameLayout</code> có background</td><td>Nền, viền, bóng, bo góc</td></tr>
+    <tr><td><code>Image</code>, <code>AsyncImage</code> (Coil)</td><td><code>ImageView</code> (+ Glide/Picasso)</td><td><code>painterResource</code> cho ảnh trong <code>res/drawable</code></td></tr>
+  </table></div>
+
+  <!-- ---------- Text ---------- -->
+  <h3>6.1 Text <span class="slide-ref">slide 11–14</span></h3>
+  <p>Tương tự <code>TextView</code>. Tuỳ biến style, cỡ chữ, màu, font, căn lề, giới hạn dòng… qua tham số:</p>
+  <div class="demo" id="demo-text">
+    <div class="demo-head">Demo: Text playground (đúng ví dụ slide 11)</div>
+    <div class="demo-body">
+      <div class="controls">
+        <label><input type="checkbox" id="tMono" checked> FontFamily.Monospace</label>
+        <label><input type="checkbox" id="tItalic" checked> FontStyle.Italic</label>
+        <label><input type="checkbox" id="tBold" checked> FontWeight.Bold</label>
+        <label><input type="checkbox" id="tUnder" checked> TextDecoration.Underline</label>
+        <label>color <select id="tColor"><option>Red</option><option>Blue</option><option>Black</option><option>Magenta</option></select></label>
+        <label>textAlign <select id="tAlign"><option>Center</option><option>Start</option><option>End</option></select></label>
+        <label>fontSize <input type="range" id="tSize" min="12" max="28" value="18"> <span id="tSizeV">18</span>.sp</label>
+        <label>maxLines <select id="tLines"><option>2</option><option>1</option><option>Int.MAX_VALUE</option></select></label>
+      </div>
+      <div class="grid2">
+        <div class="code" data-file="Kotlin (tự sinh)"><pre><code class="kt" id="tCode"></code></pre></div>
+        <div style="background:#fff;border:1px solid var(--border);border-radius:10px;padding:14px;width:100%;max-width:300px;align-self:start"><div id="tOut" style="color:#1d1b20">Hello, we are _underscore ! Nice to meet you all !</div></div>
+      </div>
+    </div>
+  </div>
+  <div class="table-wrap"><table>
+    <tr><th>Tham số</th><th>Ý nghĩa</th><th>Tương đương XML</th></tr>
+    <tr><td><code>color = Color.Red</code></td><td>Màu chữ</td><td><code>android:textColor</code></td></tr>
+    <tr><td><code>fontSize = 18.sp</code></td><td>Cỡ chữ (dùng <b>sp</b>)</td><td><code>android:textSize</code></td></tr>
+    <tr><td><code>fontFamily</code>, <code>fontStyle</code>, <code>fontWeight</code></td><td>Họ font, nghiêng, độ đậm (Bold, SemiBold, W500…)</td><td><code>fontFamily</code>, <code>textStyle</code></td></tr>
+    <tr><td><code>textDecoration</code></td><td>Gạch chân / gạch ngang (<code>LineThrough</code>)</td><td>(phải dùng Paint flags)</td></tr>
+    <tr><td><code>textAlign</code></td><td>Căn lề trong vùng của Text</td><td><code>android:gravity</code></td></tr>
+    <tr><td><code>maxLines</code> + <code>overflow = TextOverflow.Ellipsis</code></td><td>Giới hạn dòng, cắt bằng “…”</td><td><code>maxLines</code> + <code>ellipsize="end"</code></td></tr>
+    <tr><td><code>style = MaterialTheme.typography.titleLarge</code></td><td>Dùng kiểu chữ của theme</td><td><code>android:textAppearance</code></td></tr>
+  </table></div>
+  <div class="callout info"><span class="t">dp vs sp</span><b>dp</b> (density-independent pixel) cho kích thước/khoảng cách; <b>sp</b> (scale-independent pixel) cho cỡ chữ — sp co giãn theo cài đặt “cỡ chữ” của người dùng. Giống hệt XML.</div>
+  <div class="analogy"><b>Java:</b> <code>tv.setTextColor(Color.RED); tv.setTextSize(18); tv.setTypeface(Typeface.MONOSPACE, Typeface.BOLD_ITALIC); tv.setMaxLines(2); tv.setEllipsize(TruncateAt.END);</code> — 5 lời gọi setter trên object có sẵn. Compose: tất cả là tham số của 1 lời gọi hàm.</div>
+
+  <!-- ---------- TextField ---------- -->
+  <h3>6.2 Text input: TextField &amp; OutlinedTextField <span class="slide-ref">slide 15–18</span></h3>
+  <div class="grid2">
+    <div class="code" data-file="TextField (slide 16)"><pre><code class="kt">var outputText = mutableStateOf("")
+
+@Composable
+fun SimpleFilledTextFieldSimple() {
+    TextField(
+        value = outputText.value,
+        onValueChange = { outputText.value = it },
+        label = { Text("TextInput") },
+        placeholder = { Text("input something...") }
+    )
+}</code></pre></div>
+    <div class="code" data-file="OutlinedTextField (slide 17)"><pre><code class="kt">var outputText = mutableStateOf("")
+
+@Composable
+fun SimpleOutlinedTextFieldSimple() {
+    OutlinedTextField(
+        value = outputText.value,
+        onValueChange = { outputText.value = it },
+        label = { Text("TextInput") },
+        placeholder = { Text("input something...") }
+    )
+}</code></pre></div>
+  </div>
+  <div class="demo" id="demo-tf">
+    <div class="demo-head">Demo: TextField có state vs không có state</div>
+    <div class="demo-body split">
+      <div>
+        <p style="margin-top:0">Gõ vào cả 3 ô. Ô thứ 3 mô phỏng lỗi <b>quên state</b>: <code>value = ""</code> cố định → mọi ký tự bạn gõ bị “nuốt” ngay vì Compose luôn vẽ lại đúng <code>value</code> được truyền vào.</p>
+        <div class="log" id="tfLog"></div>
+      </div>
+      <div class="phone small"><div class="screen"><div class="status"><span>9:41</span><span>▮</span></div>
+        <div style="padding:12px">
+          <div class="m-field filled"><input id="tf1" placeholder="input something..."><label>TextField</label></div>
+          <div class="m-field outlined" style="margin-top:16px"><input id="tf2" placeholder="input something..."><label>OutlinedTextField</label></div>
+          <div class="m-field outlined" style="margin-top:16px"><input id="tf3" placeholder="gõ thử xem..."><label>value = "" (quên state)</label></div>
+          <div style="font-size:12px;color:#666;margin-top:8px">outputText.value = "<span id="tfVal"></span>"</div>
+        </div>
+      </div></div>
+    </div>
+  </div>
+  <div class="callout warn"><span class="t">Comments (slide 18)</span>
+    <ul style="margin:0">
+      <li>Biến kết quả <b>phải là <code>mutableStateOf</code></b>, nếu không bạn sẽ không đổi được text.</li>
+      <li><code>value</code> — giá trị ô đang hiển thị (ta truyền biến state vào).</li>
+      <li><code>onValueChange</code> — chạy mỗi khi người dùng gõ; ta dùng nó để <b>ghi giá trị mới vào biến state</b> → recompose → ô hiện text mới.</li>
+    </ul></div>
+  <p>Vòng lặp: <b>gõ phím</b> → <code>onValueChange("abc")</code> → <code>text = "abc"</code> → recompose → <code>TextField(value = "abc")</code>. Đây chính là state hoisting: TextField là stateless!</p>
+  <div class="code" data-file="Các tham số hay dùng khi làm bài tập"><pre><code class="kt">var name by remember { mutableStateOf("") }
+OutlinedTextField(
+    value = name,
+    onValueChange = { name = it },
+    label = { Text("Full name") },
+    singleLine = true,                                     // không xuống dòng
+    isError = name.isBlank(),                              // viền đỏ khi lỗi
+    leadingIcon = { Icon(Icons.Filled.Person, contentDescription = null) },
+    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), // bàn phím số
+    readOnly = false,
+    // visualTransformation = PasswordVisualTransformation()  // ô mật khẩu
+    modifier = Modifier.fillMaxWidth()
+)</code></pre></div>
+  <div class="compare"><div class="compare-title">So sánh</div><div class="compare-grid">
+    <div><span class="lang java">Java (EditText)</span><p><code>EditText</code> <b>tự giữ text</b> bên trong (stateful). Muốn biết người dùng gõ gì: <code>et.getText().toString()</code> hoặc gắn <code>TextWatcher</code>.</p></div>
+    <div><span class="lang kt">Compose (TextField)</span><p><code>TextField</code> <b>không giữ gì cả</b>. Text “thật” nằm trong biến state của bạn. Muốn lấy giá trị? Đọc thẳng biến <code>name</code>. Muốn xoá ô? <code>name = ""</code>.</p></div>
+  </div></div>
+
+  <!-- ---------- Button ---------- -->
+  <h3>6.3 Button <span class="slide-ref">slide 19–20</span></h3>
+  <div class="demo" id="demo-btn">
+    <div class="demo-head">Các loại Button Material 3 (bấm thử — xem Logcat giả lập)</div>
+    <div class="demo-body">
+      <div style="display:flex;flex-wrap:wrap;gap:10px;background:#fef7ff;padding:16px;border-radius:12px">
+        <button class="m-btn filled" data-log="Filled">Filled</button>
+        <button class="m-btn tonal" data-log="Tonal">Tonal</button>
+        <button class="m-btn outlined" data-log="Outlined">Outlined</button>
+        <button class="m-btn elevated" data-log="Elevated">Elevated</button>
+        <button class="m-btn text" data-log="Text button">Text button</button>
+      </div>
+      <div class="log" id="btnLog"><div>-- Logcat --</div></div>
+    </div>
+  </div>
+  <div class="code" data-file="Buttons.kt"><pre><code class="kt">@Composable
+fun FilledButtonExample() {
+    Button(
+        onClick = { Log.i("Button", "Clicked !") },
+        content = { Text("Filled") }
+    )
+}
+// Các biến thể — cùng chữ ký (onClick, content):
+FilledTonalButton(onClick = { /*...*/ }) { Text("Tonal") }
+OutlinedButton(onClick = { /*...*/ })    { Text("Outlined") }
+ElevatedButton(onClick = { /*...*/ })    { Text("Elevated") }
+TextButton(onClick = { /*...*/ })        { Text("Text button") }
+IconButton(onClick = { /*...*/ })        { Icon(Icons.Filled.Delete, contentDescription = "Xoá") }
+
+// Nội dung là một Row → có thể đặt icon + chữ
+Button(onClick = { }) {
+    Icon(Icons.Filled.Add, contentDescription = null)
+    Spacer(Modifier.width(8.dp))
+    Text("Add student")
+}
+
+// Đổi màu, tắt nút
+Button(
+    onClick = { },
+    enabled = name.isNotBlank(),
+    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFE65100))
+) { Text("Delete") }</code></pre></div>
+  <h4>Button có ảnh nền (slide 19)</h4>
+  <div class="code" data-file="Kotlin"><pre><code class="kt">Button(
+    onClick = { },
+    colors = ButtonDefaults.buttonColors(containerColor = Color.Transparent), // 1. nền trong suốt
+    modifier = Modifier
+        .clip(CircleShape)                                                    // 2. cắt theo hình nút
+        .paint(painterResource(R.drawable.bg), contentScale = ContentScale.Crop) // 3. vẽ ảnh
+) { Text("Filled") }</code></pre></div>
+  <div class="analogy"><b>Java:</b> <code>btn.setOnClickListener(v -> Log.i("Button", "Clicked !"));</code> — Compose: truyền thẳng lambda vào tham số <code>onClick</code>, và nội dung nút là một composable (chứ không chỉ là String) nên đặt được icon, ảnh, nhiều dòng…</div>
+
+  <!-- ---------- Checkbox ---------- -->
+  <h3>6.4 Checkbox &amp; TriStateCheckbox <span class="slide-ref">slide 21–23</span></h3>
+  <p><code>Checkbox</code> có 2 trạng thái (chọn/không chọn). <code>TriStateCheckbox</code> có 3: <b>Off</b>, <b>Indeterminate</b> (một phần), <b>On</b> — dùng cho ô “Select all”.</p>
+  <div class="demo" id="demo-tri">
+    <div class="demo-head">Demo: đúng code ParentChildCheckboxes của slide 22–23</div>
+    <div class="demo-body split">
+      <div>
+        <div class="code" data-file="ParentChildCheckboxes.kt"><pre><code class="kt">@Composable
+fun ParentChildCheckboxes() {
+    val childCheckedStates = remember { mutableStateListOf(false, false, false) }
+
+    // state của cha được TÍNH từ state các con (không lưu riêng!)
+    val parentState = when {
+        childCheckedStates.all { it }  -> ToggleableState.On
+        childCheckedStates.none { it } -> ToggleableState.Off
+        else                           -> ToggleableState.Indeterminate
+    }
+
+    Column {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            TriStateCheckbox(
+                state = parentState,
+                onClick = {
+                    val newState = parentState != ToggleableState.On
+                    childCheckedStates.forEachIndexed { index, _ ->
+                        childCheckedStates[index] = newState
+                    }
+                }
+            )
+            Text("Select all")
+        }
+        childCheckedStates.forEachIndexed { index, checked ->
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Checkbox(
+                    checked = checked,
+                    onCheckedChange = { isChecked -> childCheckedStates[index] = isChecked }
+                )
+                Text("Option ${index + 1}")
+            }
+        }
+    }
+}</code></pre></div>
+      </div>
+      <div class="phone small"><div class="screen"><div class="status"><span>9:41</span><span>▮</span></div>
+        <div style="padding:16px" id="triBox"></div>
+        <div style="padding:0 16px;font-size:12px;color:#666">childCheckedStates = <span id="triState"></span><br>parentState = <b id="triParent"></b></div>
+      </div></div>
+    </div>
+  </div>
+  <p>Điểm hay: <code>parentState</code> là <b>giá trị dẫn xuất</b> (derived) — tính lại mỗi lần recompose, không cần lưu và không bao giờ bị lệch với các con. Đó là tư duy “UI = f(state)”.</p>
+  <div class="analogy"><b>Java:</b> bạn phải gắn listener cho cả 4 checkbox, và trong mỗi listener tự tính rồi <code>setChecked</code> cho các checkbox khác — cẩn thận kẻo listener gọi vòng tròn lẫn nhau.</div>
+
+  <!-- ---------- Radio ---------- -->
+  <h3>6.5 RadioButton <span class="slide-ref">slide 24</span></h3>
+  <div class="grid2">
+    <div class="code" data-file="RadioButtonDemo.kt"><pre><code class="kt">var selectedButton = mutableStateOf("First")
+
+@Composable
+fun RadioButtonDemo() {
+    Row {
+        RadioButton(
+            selected = selectedButton.value == "First",
+            onClick = { selectedButton.value = "First" }
+        )
+        RadioButton(
+            selected = selectedButton.value == "Second",
+            onClick = { selectedButton.value = "Second" }
+        )
+        RadioButton(
+            selected = selectedButton.value == "Third",
+            onClick = { selectedButton.value = "Third" }
+        )
+    }
+}</code></pre></div>
+    <div class="demo" style="margin:14px 0" id="demo-radio">
+      <div class="demo-head">Bấm thử</div>
+      <div class="demo-body">
+        <div id="radioBox" style="display:flex;gap:18px;background:#fef7ff;padding:12px;border-radius:10px;color:#1d1b20"></div>
+        <div class="note">selectedButton.value = "<b id="radioVal">First</b>"</div>
+      </div>
+    </div>
+  </div>
+  <p>Không có <code>RadioGroup</code>: “nhóm” chỉ là <b>một biến state chung</b>, mỗi nút tự so sánh <code>selected = (biến == giá trị của tôi)</code>. Trong bài tập, dùng mẫu chuẩn sau để <b>bấm cả dòng chữ</b> cũng chọn được:</p>
+  <div class="code" data-file="Gender radio group (dùng cho Bài tập 2)"><pre><code class="kt">val genders = listOf("Male", "Female", "Other")
+var gender by rememberSaveable { mutableStateOf("Male") }
+
+Row {
+    genders.forEach { g ->
+        Row(
+            modifier = Modifier
+                .selectable(selected = gender == g, onClick = { gender = g })  // cả dòng bấm được
+                .padding(end = 16.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            RadioButton(selected = gender == g, onClick = null)   // null: để Row xử lý click
+            Text(g)
+        }
+    }
+}</code></pre></div>
+  <div class="analogy"><b>Java:</b> <code>RadioGroup</code> tự đảm bảo chỉ 1 nút được chọn và bạn gọi <code>getCheckedRadioButtonId()</code>. Ở Compose, “chỉ 1 được chọn” tự nhiên đúng vì chỉ có <b>1 biến</b> <code>gender</code>.</div>
+
+  <!-- ---------- Surface ---------- -->
+  <h3>6.6 Surface <span class="slide-ref">slide 25</span></h3>
+  <p><code>Surface</code> là khối nền tảng để bọc composable khác, cung cấp <b>màu nền, viền, hình dạng, bóng đổ (elevation), màu nội dung</b>. Dùng khi cần một vùng nền riêng, tự làm card/nút/dialog/list item, hoặc điều khiển theme cho một phần UI.</p>
+  <div class="grid2">
+    <div class="code" data-file="SurfaceDemo.kt"><pre><code class="kt">@Composable
+fun SurfaceDemo() {
+    Surface(
+        modifier = Modifier.padding(8.dp),
+        border = BorderStroke(2.dp, Color.Red),
+        contentColor = Color.Blue,     // màu mặc định cho Text bên trong
+        shadowElevation = 8.dp,
+        shape = CircleShape
+    ) {
+        Text("Hello World", modifier = Modifier.padding(8.dp))
+    }
+}</code></pre></div>
+    <div style="display:grid;place-items:center;background:#fff;border-radius:12px;border:1px solid var(--border);min-height:140px">
+      <div style="border:2px solid red;border-radius:999px;color:blue;padding:8px 16px;font-size:20px;box-shadow:0 4px 10px rgba(0,0,0,.3);font-family:Roboto">Hello World</div>
+    </div>
+  </div>
+  <p><code>Card</code> chính là một <code>Surface</code> đã cấu hình sẵn (bo góc 12dp, màu container) — tương đương <code>CardView</code>. Bài tập 1 yêu cầu “CardView” → dùng <code>Card</code>.</p>
+
+  <!-- ---------- Image ---------- -->
+  <h3>6.7 Image <span class="slide-ref">slide 26</span></h3>
+  <div class="code" data-file="SimpleImage.kt"><pre><code class="kt">@Composable
+fun SimpleImage() {
+    Image(
+        painter = painterResource(id = R.drawable.jetpack_compose),  // ảnh trong res/drawable
+        contentDescription = "Jetpack Compose",   // cho TalkBack; ảnh trang trí thì truyền null
+        contentScale = ContentScale.Crop,         // cách co giãn ảnh vào khung
+        modifier = Modifier.size(120.dp).clip(CircleShape)
+    )
+}</code></pre></div>
+  <div class="demo" id="demo-scale">
+    <div class="demo-head">Demo: contentScale (ảnh ngang đặt vào khung vuông 120×120dp)</div>
+    <div class="demo-body">
+      <div id="scaleBox" style="display:flex;flex-wrap:wrap;gap:16px"></div>
+      <p class="note">Crop ≈ CSS <code>object-fit: cover</code> · Fit ≈ <code>contain</code> · FillBounds ≈ <code>fill</code> (méo) · Inside: như Fit nhưng không phóng to. Trong XML: <code>android:scaleType="centerCrop"</code> / <code>"fitCenter"</code> / <code>"fitXY"</code>.</p>
+    </div>
+  </div>
+
+  <h3>6.8 Tải ảnh từ Internet với Coil <span class="slide-ref">slide 27–28</span></h3>
+  <p><code>Image</code> chỉ vẽ được ảnh đã có trong bộ nhớ. Để tải ảnh từ URL (hoặc từ <code>content://</code> URI trong máy — cần cho Bài tập 1), dùng thư viện <b>Coil</b>.</p>
+  <ol>
+    <li>Thêm Coil vào <code>build.gradle.kts (Module :app)</code>:
+      <div class="code" data-file="build.gradle.kts (Module :app)"><pre><code class="kt">dependencies {
+    // slide dùng version catalog: implementation(libs.coil.compose) ...
+    // viết thẳng toạ độ cũng được:
+    implementation("io.coil-kt.coil3:coil-compose:3.0.4")
+    implementation("io.coil-kt.coil3:coil-network-okhttp:3.0.4") // chỉ cần khi tải qua mạng
+}</code></pre></div></li>
+    <li>Thêm quyền Internet vào <code>AndroidManifest.xml</code>:
+      <div class="code" data-file="AndroidManifest.xml"><pre><code class="xml">&lt;uses-permission android:name="android.permission.INTERNET"/&gt;</code></pre></div></li>
+  </ol>
+  <p><b>Cách ngắn nhất</b> — <code>AsyncImage</code>:</p>
+  <div class="code" data-file="Kotlin"><pre><code class="kt">AsyncImage(
+    model = "https://example.com/image.png",   // String URL, Uri, File, @DrawableRes...
+    contentDescription = null,
+    contentScale = ContentScale.Crop,
+    modifier = Modifier.fillMaxWidth().height(250.dp)
+)</code></pre></div>
+  <p><b>Cách của slide 28</b> — tự xử lý các trạng thái Loading / Error / Success:</p>
+  <div class="code" data-file="LoadImageWithState.kt"><pre><code class="kt">import coil3.compose.AsyncImagePainter
+import coil3.compose.rememberAsyncImagePainter
+import coil3.request.ImageRequest
+import coil3.request.crossfade
+
+@Composable
+fun LoadImageWithState() {
+    val imageUrl = "https://example.com/image.png"
+    val context = LocalContext.current
+
+    val painter = rememberAsyncImagePainter(
+        model = ImageRequest.Builder(context)     // Builder pattern quen thuộc của Java
+            .data(imageUrl)
+            .crossfade(true)                      // hiệu ứng mờ dần khi ảnh xuất hiện
+            .build()
+    )
+    val state by painter.state.collectAsState()   // state là StateFlow → đổi thành Compose State
+
+    Box(
+        modifier = Modifier.fillMaxWidth().height(250.dp),
+        contentAlignment = Alignment.Center
+    ) {
+        when (state) {
+            is AsyncImagePainter.State.Loading -> CircularProgressIndicator()
+            is AsyncImagePainter.State.Error   -> Text("Failed to load image")
+            else -> Image(
+                painter = painter,
+                contentDescription = "Loaded Image",
+                modifier = Modifier.fillMaxSize(),
+                contentScale = ContentScale.Crop
+            )
+        }
+    }
+}</code></pre></div>
+  <div class="demo" id="demo-coil">
+    <div class="demo-head">Demo: vòng đời trạng thái của painter</div>
+    <div class="demo-body split">
+      <div><div class="controls"><button class="btn primary" id="coilOk">Tải ảnh (thành công)</button><button class="btn" id="coilErr">Tải ảnh (URL hỏng)</button></div>
+      <p class="note">Mỗi lần <code>state</code> đổi (Loading → Success/Error) thì <code>when</code> chọn nhánh khác → recompose hiển thị UI tương ứng. Bạn không cần callback <code>onSuccess</code>/<code>onError</code> như Glide.</p><div class="log" id="coilLog"></div></div>
+      <div class="phone small"><div class="screen"><div class="status"><span>9:41</span><span>▮</span></div><div id="coilBox" style="height:200px;display:grid;place-items:center;background:#f3f0f7;margin:8px;border-radius:8px;overflow:hidden;color:#555">(chưa tải)</div></div></div>
+    </div>
+  </div>
+  <div class="analogy"><b>Java:</b> tương đương <code>Glide.with(ctx).load(url).placeholder(R.drawable.loading).error(R.drawable.err).into(imageView);</code></div>
+</section>
+
+<!-- ================================================================ 7 -->
+<section class="chapter" id="c7">
+  <div class="chapter-head"><div class="chapter-num">7</div><h2>Modifier</h2></div>
+  <p class="lead">Slide 29–43. Modifier dùng để <b>trang trí / bổ sung</b> cho composable: kích thước, layout, hành vi, giao diện, thông tin accessibility, xử lý input, và các tương tác như click, scroll, kéo, zoom.</p>
+
+  <h3>7.1 XML attributes → chuỗi Modifier <span class="slide-ref">slide 31</span></h3>
+  <div class="compare"><div class="compare-title">Cùng một kết quả</div><div class="compare-grid">
+    <div><span class="lang xml">XML</span><div class="code"><pre><code class="xml">&lt;TextView
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:padding="16dp"
+    android:alpha="0.5"
+    android:background="@color/blue"
+    android:text="Hello, World!" /&gt;</code></pre></div></div>
+    <div><span class="lang kt">Compose</span><div class="code"><pre><code class="kt">Text(
+    text = "Hello, World!",
+    modifier = Modifier
+        .fillMaxWidth()
+        .padding(16.dp)
+        .alpha(0.5f)
+        .background(Color.Blue)
+)</code></pre></div><p><code>wrap_content</code> là mặc định nên không cần ghi.</p></div>
+  </div></div>
+  <div class="compare"><div class="compare-title">Modifier là gì về mặt thiết kế?</div><div class="compare-grid">
+    <div><span class="lang java">Java</span><p>Là <b>Decorator pattern</b> + <b>method chaining</b>. Giống <code>new BufferedReader(new InputStreamReader(new FileInputStream(f)))</code>: mỗi lớp bọc thêm một tính năng. Cú pháp chuỗi giống <code>StringBuilder.append().append()</code>. Modifier là <b>bất biến</b> (immutable): mỗi <code>.padding()</code> trả về Modifier mới.</p></div>
+    <div><span class="lang cpp">C++</span><p>Giống một <b>danh sách liên kết bất biến</b> các “lớp bọc”, hoặc pipeline kiểu <code>std::views::filter | transform</code> trong C++20 ranges: thứ tự trong chuỗi <b>có ý nghĩa</b>.</p></div>
+  </div></div>
+
+  <h3>7.2 Thứ tự Modifier QUAN TRỌNG — Padding &amp; “margin” <span class="slide-ref">slide 32</span></h3>
+  <p>Compose <b>không có modifier margin</b>. Ta dùng <code>padding</code> cho cả hai: padding <b>trước</b> <code>background</code> đóng vai trò margin (ngoài nền), padding <b>sau</b> <code>background</code> là padding thật (trong nền).</p>
+  <div class="code" data-file="TextWidthPadding.kt (slide 32)"><pre><code class="kt">@Composable
+fun TextWidthPadding() {
+    Text(
+        "Padding and margin!",
+        Modifier.padding(32.dp)              // Outer padding (margin)
+            .background(color = Color.Green) // background color
+            .padding(16.dp)                  // Inner padding
+    )
+}</code></pre></div>
+  <div class="demo" id="demo-modorder">
+    <div class="demo-head">Demo: đổi thứ tự modifier và xem kết quả</div>
+    <div class="demo-body split">
+      <div>
+        <p style="margin-top:0">Modifier được áp dụng <b>từ trái sang phải, từ ngoài vào trong</b>: cái viết trước là “lớp vỏ” ngoài cùng. Dùng ▲▼ để đổi thứ tự, ✕ để bỏ, rồi thêm lại.</p>
+        <div class="mod-list" id="modList"></div>
+        <div class="controls" style="margin-top:10px">
+          <select id="modAdd"><option value="padding(32.dp)">padding(32.dp)</option><option value="padding(16.dp)">padding(16.dp)</option><option value="background(Color.Green)">background(Color.Green)</option><option value="background(Color.Blue)">background(Color.Blue)</option><option value="border(3.dp, Color.Red)">border(3.dp, Color.Red)</option><option value="clip(RoundedCornerShape(16.dp))">clip(RoundedCornerShape(16.dp))</option></select>
+          <button class="btn" id="modAddBtn">+ Thêm</button><button class="btn" id="modResetBtn">Về ví dụ slide</button>
+        </div>
+      </div>
+      <div style="width:260px"><div class="mod-stage" id="modStage" style="background:#1d1bd6"></div><p class="note">Nền xanh đậm = composable cha (như ảnh slide 32).</p></div>
+    </div>
+  </div>
+  <div class="callout tip"><span class="t">Mẹo nhớ</span>Đọc chuỗi modifier như “bóc hành tây từ ngoài vào”: <i>chừa 32dp → tô xanh lá phần còn lại → chừa thêm 16dp → đặt chữ</i>. Tương tự: <code>.clip(...)</code> phải đứng <b>trước</b> <code>.background(...)</code> thì nền mới bị bo góc; <code>.clickable</code> đứng <b>trước</b> padding thì vùng bấm gồm cả padding.</div>
+
+  <h3>7.3 Kích thước: width, height, size, fillMax… <span class="slide-ref">slide 33–36</span></h3>
+  <div class="table-wrap"><table>
+    <tr><th>Modifier</th><th>Ý nghĩa</th><th>XML tương đương</th></tr>
+    <tr><td><code>.width(200.dp)</code> / <code>.height(300.dp)</code></td><td>Đặt rộng / cao cố định</td><td><code>layout_width="200dp"</code></td></tr>
+    <tr><td><code>.size(250.dp, 100.dp)</code> / <code>.size(100.dp)</code></td><td>Cả rộng lẫn cao (1 số = hình vuông)</td><td>—</td></tr>
+    <tr><td><code>.fillMaxWidth()</code> = <code>.fillMaxWidth(1f)</code></td><td>Chiếm toàn bộ bề rộng cha</td><td><code>match_parent</code></td></tr>
+    <tr><td><code>.fillMaxWidth(0.5f)</code></td><td>Chiếm 50% bề rộng cha (fraction 0.0 – 1.0)</td><td>(cần ConstraintLayout percent)</td></tr>
+    <tr><td><code>.fillMaxHeight(0.75f)</code></td><td>75% chiều cao cha</td><td>—</td></tr>
+    <tr><td><code>.fillMaxSize()</code></td><td>Cả hai chiều</td><td><code>match_parent</code> × 2</td></tr>
+    <tr><td><code>.wrapContentSize()</code></td><td>Vừa đủ nội dung (mặc định)</td><td><code>wrap_content</code></td></tr>
+    <tr><td><code>.aspectRatio(1f)</code></td><td>Giữ tỉ lệ rộng:cao (ô vuông cho grid ảnh!)</td><td><code>dimensionRatio</code></td></tr>
+  </table></div>
+  <div class="demo" id="demo-size">
+    <div class="demo-head">Demo: fillMaxWidth / fillMaxHeight với fraction</div>
+    <div class="demo-body split">
+      <div>
+        <div class="controls">
+          <label>fillMaxWidth(<span id="fwV">1.0</span>f) <input type="range" id="fw" min="0" max="1" step="0.05" value="1"></label>
+          <label>fillMaxHeight(<span id="fhV">0.25</span>f) <input type="range" id="fh" min="0.05" max="1" step="0.05" value="0.25"></label>
+        </div>
+        <div class="code" data-file="Kotlin"><pre><code class="kt" id="sizeCode"></code></pre></div>
+      </div>
+      <div class="phone small"><div class="screen"><div class="status"><span>9:41</span><span>▮</span></div><div style="flex:1;position:relative;background:#fff"><div id="sizeBox" style="background:#2e9b4f;color:#fff;font-size:12px;padding:4px;overflow:hidden">Text with fraction</div></div></div></div>
+    </div>
+  </div>
+
+  <h3>7.4 Alpha, Rotate, Scale <span class="slide-ref">slide 37</span></h3>
+  <div class="demo" id="demo-ars">
+    <div class="demo-head">Demo: biến đổi đồ hoạ (không ảnh hưởng layout)</div>
+    <div class="demo-body split">
+      <div>
+        <div class="controls">
+          <label>alpha <input type="range" id="aA" min="0" max="1" step="0.05" value="1"> <span id="aAV">1.0</span></label>
+          <label>rotate <input type="range" id="aR" min="0" max="360" step="5" value="45"> <span id="aRV">45</span>°</label>
+          <label>scale <input type="range" id="aS" min="0.3" max="2" step="0.1" value="1"> <span id="aSV">1.0</span></label>
+        </div>
+        <div class="code" data-file="Kotlin"><pre><code class="kt" id="arsCode"></code></pre></div>
+        <p class="note">Ô xám nét đứt = chỗ mà layout “nghĩ” Box đang chiếm. rotate/scale/alpha chỉ tác động ở pha <b>Drawing</b>, không đẩy các phần tử khác — giống <code>View.setRotation()</code> trong Java.</p>
+      </div>
+      <div style="width:240px;height:240px;background:#fff;border-radius:12px;display:grid;place-items:center;border:1px solid var(--border)"><div style="width:110px;height:110px;outline:2px dashed #bbb;position:relative"><div id="arsBox" style="width:110px;height:110px;background:red;transition:transform .1s"></div></div></div>
+    </div>
+  </div>
+
+  <h3>7.5 Weight <span class="slide-ref">slide 38–39</span></h3>
+  <p>Chia tỉ lệ không gian giữa các con trong <code>Row</code>/<code>Column</code>. Tổng các weight = mẫu số. Ví dụ 1 + 1 + 2 = 4 → 25% · 25% · 50%.</p>
+  <div class="code" data-file="WeightModifier.kt"><pre><code class="kt">@Composable
+fun WeightModifier() {
+    Row {
+        Column(Modifier.weight(1f).background(Color.Red))   { Text("Weight = 1", color = Color.White) }
+        Column(Modifier.weight(1f).background(Color.Blue))  { Text("Weight = 1", color = Color.White) }
+        Column(Modifier.weight(2f).background(Color.Green)) { Text("Weight = 2") }
+    }
+}</code></pre></div>
+  <div class="demo" id="demo-weight">
+    <div class="demo-head">Demo: đổi weight</div>
+    <div class="demo-body">
+      <div class="controls"><label>View1 <input type="number" id="w1" value="1" min="0" step="0.5"></label><label>View2 <input type="number" id="w2" value="1" min="0" step="0.5"></label><label>View3 <input type="number" id="w3" value="2" min="0" step="0.5"></label><label><input type="checkbox" id="w3fixed"> View3 không có weight (width 60.dp)</label></div>
+      <div id="weightRow" style="display:flex;height:48px;border-radius:8px;overflow:hidden;font-size:13px;font-weight:600"></div>
+      <p class="note" id="weightNote"></p>
+    </div>
+  </div>
+  <div class="analogy"><b>Java/XML:</b> chính là <code>android:layout_weight</code> trong <code>LinearLayout</code> (và mẹo đặt <code>layout_width="0dp"</code>). Lưu ý <code>Modifier.weight</code> chỉ gọi được trong <code>RowScope</code>/<code>ColumnScope</code> (xem mục 1.3).</div>
+
+  <h3>7.6 Border &amp; Clip <span class="slide-ref">slide 40–42</span></h3>
+  <div class="grid2">
+    <div>
+      <div class="code" data-file="BorderWithShape.kt"><pre><code class="kt">Text(
+    text = "Text with round border",
+    modifier = Modifier
+        .padding(10.dp)
+        .border(2.dp, SolidColor(Color.Green), RoundedCornerShape(20.dp))
+        .padding(10.dp)
+)</code></pre></div>
+      <div style="background:#fff;padding:10px;border-radius:10px;border:1px solid var(--border)"><span style="display:inline-block;border:2px solid #22c55e;border-radius:20px;padding:8px 12px;color:#222;font-family:Roboto">Text with round border</span></div>
+      <p class="note">3 dạng: <code>border(width, color, shape)</code>, <code>border(width, brush, shape)</code> (gradient), <code>border(BorderStroke, shape)</code>.</p>
+    </div>
+    <div>
+      <div class="code" data-file="ClipModifier.kt"><pre><code class="kt">Text(
+    text = "Text with Clipped background",
+    color = Color.White,
+    modifier = Modifier
+        .padding(10.dp)
+        .clip(RoundedCornerShape(25.dp))  // trước background!
+        .background(Color.Blue)
+        .padding(15.dp)
+)</code></pre></div>
+      <div style="background:#fff;padding:10px;border-radius:10px;border:1px solid var(--border)"><span style="display:inline-block;background:#1d1bd6;border-radius:25px;padding:10px 15px;color:#fff;font-family:Roboto">Text with Clipped background</span></div>
+      <p class="note">Shape có sẵn: <code>RectangleShape</code>, <code>CircleShape</code>, <code>RoundedCornerShape(x)</code>, <code>CutCornerShape(x)</code>.</p>
+    </div>
+  </div>
+
+  <h3>7.7 Clickable <span class="slide-ref">slide 43</span></h3>
+  <div class="code" data-file="Clickable.kt"><pre><code class="kt">@Composable
+fun ClickableImageSample(onImageClick: () -> Unit) {
+    Image(
+        painter = painterResource(id = R.drawable.image1),
+        contentDescription = "Artist Image",
+        modifier = Modifier.padding(16.dp).size(150.dp)
+            .clickable(onClick = onImageClick)      // biến Image thành "nút"
+    )
+}
+
+@Composable
+fun ArtistCard(name: String, onClick: () -> Unit) {
+    Column(
+        modifier = Modifier.padding(16.dp).fillMaxWidth()
+            .clickable(onClick = onClick)           // cả khối Column bấm được (có hiệu ứng ripple)
+    ) {
+        Text(text = name, style = MaterialTheme.typography.titleLarge)
+        Text(text = "Artist description here", style = MaterialTheme.typography.bodyMedium)
+    }
+}</code></pre></div>
+  <p>Đây chính là cách làm “bấm vào một item trong list” ở cả 2 bài tập: mỗi dòng có <code>Modifier.clickable { onSelect(student) }</code>. Lưu ý mẫu thiết kế: composable <b>nhận lambda <code>onClick</code> từ ngoài</b> (state hoisting cho sự kiện).</p>
+  <div class="analogy"><b>Java:</b> <code>imageView.setOnClickListener(v -> ...)</code>; trong RecyclerView phải gắn listener trong <code>onBindViewHolder</code> và truyền interface callback ngược về Activity. Compose: một dòng modifier.</div>
+  <div class="callout info"><span class="t">Quy ước khi tự viết composable</span>Luôn nhận tham số <code>modifier: Modifier = Modifier</code> (tham số tuỳ chọn đầu tiên) và gắn nó vào phần tử gốc. Như vậy người gọi tuỳ chỉnh được kích thước/padding mà không cần sửa composable của bạn (slide 81 làm đúng như vậy với <code>GridItem</code>).</div>
+</section>
+
+<!-- ================================================================ 8 -->
+<section class="chapter" id="c8">
+  <div class="chapter-head"><div class="chapter-num">8</div><h2>Layout: Row, Column, Box, ConstraintLayout</h2></div>
+  <p class="lead">Slide 44–54. Ba layout cơ bản xếp con theo hàng ngang, cột dọc, hoặc chồng lên nhau.</p>
+  <div class="table-wrap"><table>
+    <tr><th>Compose</th><th>XML (View)</th><th>Java Swing</th><th>CSS</th></tr>
+    <tr><td><code>Column</code></td><td><code>LinearLayout</code> vertical</td><td><code>BoxLayout.Y_AXIS</code></td><td><code>flex-direction: column</code></td></tr>
+    <tr><td><code>Row</code></td><td><code>LinearLayout</code> horizontal</td><td><code>BoxLayout.X_AXIS</code> / <code>FlowLayout</code></td><td><code>flex-direction: row</code></td></tr>
+    <tr><td><code>Box</code></td><td><code>FrameLayout</code></td><td><code>OverlayLayout</code></td><td><code>position: absolute</code> chồng lớp</td></tr>
+    <tr><td><code>ConstraintLayout</code></td><td><code>ConstraintLayout</code></td><td><code>GridBagLayout</code>/<code>SpringLayout</code></td><td>—</td></tr>
+  </table></div>
+
+  <h3>8.1 Rows and Columns <span class="slide-ref">slide 45</span></h3>
+  <div class="grid2">
+    <div><div class="code" data-file="SimpleRow"><pre><code class="kt">@Composable
+fun SimpleRow() {
+    Row {
+        Text(text = "Row 1", Modifier.background(Color.Red))
+        Text(text = "Row 2", Modifier.background(Color.Gray))
+        Text(text = "Row 3", Modifier.background(Color.Green))
+    }
+}</code></pre></div><div style="display:flex;font-family:Roboto;font-size:18px;background:#fff;padding:6px;border-radius:8px"><span style="background:red">Row 1</span><span style="background:gray">Row 2</span><span style="background:#0f0">Row 3</span></div></div>
+    <div><div class="code" data-file="SimpleColumn"><pre><code class="kt">@Composable
+fun SimpleColumn() {
+    Column {
+        Text(text = "Column 1", Modifier.background(Color.Red))
+        Text(text = "Column 2", Modifier.background(Color.Gray))
+        Text(text = "Column 3", Modifier.background(Color.Green))
+    }
+}</code></pre></div><div style="display:flex;flex-direction:column;align-items:flex-start;font-family:Roboto;font-size:18px;background:#fff;padding:6px;border-radius:8px"><span style="background:red">Column 1</span><span style="background:gray">Column 2</span><span style="background:#0f0">Column 3</span></div></div>
+  </div>
+
+  <h3>8.2 Arrangement &amp; Alignment <span class="slide-ref">slide 46–48</span></h3>
+  <p>Hai khái niệm, hai trục:</p>
+  <ul>
+    <li><b>Arrangement</b> — xếp các con dọc theo <b>trục chính</b> (Row: ngang → <code>horizontalArrangement</code>; Column: dọc → <code>verticalArrangement</code>).</li>
+    <li><b>Alignment</b> — căn các con theo <b>trục phụ</b> (Row: <code>verticalAlignment</code> = Top/CenterVertically/Bottom; Column: <code>horizontalAlignment</code> = Start/CenterHorizontally/End).</li>
+  </ul>
+  <div class="demo" id="demo-arr">
+    <div class="demo-head">Demo: Arrangement playground (giống ảnh slide 46–47)</div>
+    <div class="demo-body">
+      <div class="controls">
+        <label>Layout <select id="arLayout"><option>Row</option><option>Column</option></select></label>
+        <label>Arrangement <select id="arArr"><option value="Start">Start (Top)</option><option value="Center">Center</option><option value="End">End (Bottom)</option><option value="SpaceBetween">SpaceBetween</option><option value="SpaceAround">SpaceAround</option><option value="SpaceEvenly" selected>SpaceEvenly</option><option value="spacedBy">spacedBy(8.dp)</option><option value="Weight">Equal Weight (weight(1f))</option></select></label>
+        <label>Alignment <select id="arAlign"><option value="start">Top / Start</option><option value="center">Center</option><option value="end">Bottom / End</option></select></label>
+      </div>
+      <div class="grid2">
+        <div class="code" data-file="Kotlin"><pre><code class="kt" id="arCode"></code></pre></div>
+        <div><div id="arStage" class="flexbox"></div><p class="note" id="arCss"></p></div>
+      </div>
+    </div>
+  </div>
+  <div class="table-wrap"><table>
+    <tr><th>Arrangement</th><th>Mô tả</th><th>CSS <code>justify-content</code></th></tr>
+    <tr><td><code>Start</code> / <code>Top</code></td><td>Dồn về đầu</td><td><code>flex-start</code></td></tr>
+    <tr><td><code>End</code> / <code>Bottom</code></td><td>Dồn về cuối</td><td><code>flex-end</code></td></tr>
+    <tr><td><code>Center</code></td><td>Dồn vào giữa</td><td><code>center</code></td></tr>
+    <tr><td><code>SpaceBetween</code></td><td>Không chừa 2 đầu, khoảng giữa đều nhau</td><td><code>space-between</code></td></tr>
+    <tr><td><code>SpaceAround</code></td><td>2 đầu = ½ khoảng giữa</td><td><code>space-around</code></td></tr>
+    <tr><td><code>SpaceEvenly</code></td><td>Mọi khoảng (kể cả 2 đầu) bằng nhau</td><td><code>space-evenly</code></td></tr>
+    <tr><td><code>spacedBy(8.dp)</code></td><td>Cách nhau cố định 8dp</td><td><code>gap: 8px</code></td></tr>
+  </table></div>
+  <div class="code" data-file="RowArrangement (slide 48)"><pre><code class="kt">@Composable
+fun RowArrangement() {
+    Row(
+        modifier = Modifier.fillMaxWidth().background(Color.Yellow),
+        verticalAlignment = Alignment.Top,
+        horizontalArrangement = Arrangement.SpaceEvenly
+    ) {
+        Text(text = " Text 1", Modifier.background(Color.Red))
+        Text(text = " Text 2", Modifier.background(Color.Gray))
+        Text(text = " Text 3", Modifier.background(Color.Green))
+    }
+}</code></pre></div>
+  <div class="callout warn"><span class="t">Arrangement chỉ có tác dụng khi còn chỗ trống</span>Row không có <code>fillMaxWidth()</code> thì nó chỉ rộng vừa nội dung → SpaceEvenly không thấy khác biệt gì. Đó là lý do slide 48 có <code>Modifier.fillMaxWidth()</code>.</div>
+
+  <h3>8.3 Box — xếp chồng <span class="slide-ref">slide 49</span></h3>
+  <div class="demo" id="demo-box">
+    <div class="demo-head">Demo: Modifier.align() trong Box — bấm vào 9 vị trí</div>
+    <div class="demo-body split">
+      <div>
+        <div class="code" data-file="BoxArrangement"><pre><code class="kt" id="boxCode"></code></pre></div>
+        <p class="note">Trong <code>BoxScope</code>, mỗi con có thể tự chọn vị trí bằng <code>Modifier.align(...)</code>. Con viết sau nằm <b>trên</b> con viết trước (z-order theo thứ tự code). Hoặc đặt cho tất cả bằng <code>Box(contentAlignment = Alignment.Center)</code>.</p>
+      </div>
+      <div class="phone small"><div class="screen"><div class="status"><span>14:00</span><span>▮</span></div><div id="boxStage" style="flex:1;background:#d3d3d3;position:relative"></div></div></div>
+    </div>
+  </div>
+  <p>Box rất hay dùng để: chồng chữ lên ảnh, đặt badge ở góc, đặt <code>CircularProgressIndicator()</code> giữa màn hình khi đang tải (Bài tập 1).</p>
+
+  <h3>8.4 Scrollable Column / Row <span class="slide-ref">slide 50</span></h3>
+  <div class="code" data-file="ScrollableColumn"><pre><code class="kt">@Composable
+fun ScrollableColumn() {
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState())    // Row thì dùng horizontalScroll(...)
+    ) {
+        for (i in 1..50) {                            // vòng for thường — UI là code!
+            Text(text = "Item $i", modifier = Modifier.padding(16.dp).fillMaxWidth())
+        }
+    }
+}</code></pre></div>
+  <p>Column mặc định <b>không cuộn</b>. Thêm <code>verticalScroll(rememberScrollState())</code> ≈ bọc trong <code>ScrollView</code> (XML) / <code>HorizontalScrollView</code>. <code>rememberScrollState()</code> nhớ vị trí cuộn.</p>
+  <div class="callout warn"><span class="t">Column + verticalScroll tạo TẤT CẢ 50 item ngay lập tức</span>Ổn với form ngắn (màn hình nhập sinh viên). Với danh sách dài/không biết trước độ dài (danh sách ảnh!) → dùng <code>LazyColumn</code> (mục 10). Và <b>đừng</b> đặt <code>LazyColumn</code> bên trong một <code>Column</code> có <code>verticalScroll</code> — sẽ crash vì chiều cao vô hạn.</div>
+
+  <h3>8.5 ConstraintLayout <span class="slide-ref">slide 51–54</span></h3>
+  <p>Khi bố cục phức tạp (phần tử A neo theo B, căn theo đường dẫn…), lồng nhiều Row/Column sẽ rối. ConstraintLayout cho phép neo trực tiếp như XML ConstraintLayout bạn học ở tuần 3. Cần thêm thư viện:</p>
+  <div class="code" data-file="build.gradle.kts"><pre><code class="kt">implementation("androidx.constraintlayout:constraintlayout-compose:1.1.0")</code></pre></div>
+  <details class="slide"><summary>📄 Xem slide gốc 51 (hình minh hoạ ràng buộc)</summary><img src="images/slide-51.jpg" alt="Slide 51" loading="lazy"></details>
+  <div class="demo" id="demo-cl">
+    <div class="demo-head">3 ví dụ của slide 52 · 53 · 54</div>
+    <div class="demo-body split">
+      <div>
+        <div class="controls"><button class="btn primary" data-cl="1">Ví dụ 01</button><button class="btn" data-cl="2">Ví dụ 02</button><button class="btn" data-cl="3">Ví dụ 03 – Guideline</button></div>
+        <div class="code" data-file="ConstraintLayout"><pre><code class="kt" id="clCode"></code></pre></div>
+        <p class="note" id="clNote"></p>
+      </div>
+      <div class="phone small"><div class="screen"><div class="status"><span>14:00</span><span>▮</span></div><div id="clStage" style="flex:1;position:relative;background:#fafafa"></div></div></div>
+    </div>
+  </div>
+  <h4>Các bước dùng ConstraintLayout trong Compose</h4>
+  <ol>
+    <li><code>val (box1, box2) = createRefs()</code> — tạo “id” tham chiếu (≈ <code>android:id="@+id/box1"</code>). Cú pháp <code>val (a, b) = ...</code> là <b>destructuring</b> (≈ C++17 structured bindings <code>auto [a, b] = ...</code>).</li>
+    <li><code>Modifier.constrainAs(box1) { ... }</code> — gán ref cho composable và khai báo ràng buộc trong khối lambda.</li>
+    <li><code>top.linkTo(parent.top)</code> ≈ <code>app:layout_constraintTop_toTopOf="parent"</code>; <code>top.linkTo(box1.bottom, margin = 106.dp)</code> ≈ <code>Top_toBottomOf="@id/box1"</code> + <code>layout_marginTop</code>.</li>
+    <li>Ràng buộc cả <code>start</code> và <code>end</code> vào parent → phần tử nằm giữa (như XML).</li>
+    <li>Guideline: <code>createGuidelineFromStart(0.1f)</code> (10% bề rộng), <code>createGuidelineFromTop(16.dp)</code> (cách đỉnh 16dp)…</li>
+  </ol>
+</section>
+
+<!-- ================================================================ 9 -->
+<section class="chapter" id="c9">
+  <div class="chapter-head"><div class="chapter-num">9</div><h2>Scaffold: TopBar, BottomBar, FAB, Drawer</h2></div>
+  <p class="lead">Slide 55–65. Scaffold là “khung sườn” chuẩn Material Design: bạn chỉ việc điền vào các <b>slot</b>, Scaffold lo việc đặt đúng vị trí.</p>
+  <div class="demo" id="demo-scaffold">
+    <div class="demo-head">Demo: lắp ráp Scaffold</div>
+    <div class="demo-body split">
+      <div>
+        <div class="controls">
+          <label><input type="checkbox" id="scTop" checked> topBar</label>
+          <label><input type="checkbox" id="scBottom" checked> bottomBar</label>
+          <label><input type="checkbox" id="scFab" checked> floatingActionButton</label>
+          <label><input type="checkbox" id="scDrawer" checked> ModalNavigationDrawer</label>
+          <label><input type="checkbox" id="scPad" checked> dùng innerPadding</label>
+        </div>
+        <div class="code" data-file="Kotlin"><pre><code class="kt" id="scCode"></code></pre></div>
+      </div>
+      <div class="phone scaf"><div class="screen" id="scScreen"></div></div>
+    </div>
+  </div>
+  <div class="callout danger"><span class="t">Đừng quên <code>innerPadding</code></span>Lambda content của Scaffold nhận <code>PaddingValues</code> = chiều cao topBar/bottomBar. Nếu không gắn <code>Modifier.padding(innerPadding)</code> vào nội dung, nội dung sẽ bị <b>che</b> dưới TopBar (bỏ tick “dùng innerPadding” trong demo để thấy).</div>
+
+  <h3>9.1 Top App Bar <span class="slide-ref">slide 56–59</span></h3>
+  <p>4 biến thể: <code>TopAppBar</code> (nhỏ), <code>CenterAlignedTopAppBar</code>, <code>MediumTopAppBar</code>, <code>LargeTopAppBar</code>. Tham số chính:</p>
+  <div class="table-wrap"><table>
+    <tr><th>Tham số</th><th>Ý nghĩa</th></tr>
+    <tr><td><code>title</code></td><td>Chữ hiển thị trên thanh</td></tr>
+    <tr><td><code>navigationIcon</code></td><td>Icon điều hướng chính, bên <b>trái</b> (← back, ☰ menu)</td></tr>
+    <tr><td><code>actions</code></td><td>Các icon hành động, bên <b>phải</b> (là một <code>RowScope</code> → đặt nhiều <code>IconButton</code>)</td></tr>
+    <tr><td><code>scrollBehavior</code></td><td>Phản ứng khi nội dung cuộn (thu nhỏ, ẩn…)</td></tr>
+    <tr><td><code>colors</code></td><td>Màu nền, màu chữ</td></tr>
+  </table></div>
+  <div class="grid2">
+  <div class="code" data-file="LargeTopAppBarExample.kt"><pre><code class="kt">@OptIn(ExperimentalMaterial3Api::class)   // API còn "experimental"
+@Composable
+fun LargeTopAppBarExample() {
+    val scrollBehavior = TopAppBarDefaults
+        .exitUntilCollapsedScrollBehavior(rememberTopAppBarState())
+
+    Scaffold(
+        modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
+        topBar = {
+            LargeTopAppBar(
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = MaterialTheme.colorScheme.primaryContainer,
+                    titleContentColor = MaterialTheme.colorScheme.primary,
+                ),
+                title = {
+                    Text("Large Top App Bar", maxLines = 1,
+                         overflow = TextOverflow.Ellipsis)
+                },
+                navigationIcon = {
+                    IconButton(onClick = { /* do something */ }) {
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack,
+                             contentDescription = "Back")
+                    }
+                },
+                actions = {
+                    IconButton(onClick = { /* do something */ }) {
+                        Icon(Icons.Filled.Menu, contentDescription = "Menu")
+                    }
+                },
+                scrollBehavior = scrollBehavior
+            )
+        }
+    ) { innerPadding ->
+        LazyColumn(contentPadding = innerPadding) {
+            items(20) { Text("List item number ${it + 1}") }
+        }
+    }
+}</code></pre></div>
+  <div><figure><img src="images/slide-57.jpg" alt="Large top app bar" loading="lazy"><figcaption>Slide 57 — kết quả LargeTopAppBar. Khi cuộn danh sách, thanh thu lại thành thanh nhỏ (exitUntilCollapsed).</figcaption></figure>
+  <div class="callout info"><span class="t"><code>@OptIn(ExperimentalMaterial3Api::class)</code> là gì?</span>Một số API Material 3 (TopAppBar…) còn được đánh dấu thử nghiệm. Annotation này nói với compiler “tôi biết, cho phép dùng”. ≈ Java <code>@SuppressWarnings</code> cho API preview.</div></div>
+  </div>
+
+  <h3>9.2 Bottom App Bar <span class="slide-ref">slide 60–62</span></h3>
+  <p><code>actions</code>: dãy icon bên trái (hành động chính hoặc mục điều hướng). <code>floatingActionButton</code>: FAB nằm bên phải thanh.</p>
+  <div class="code" data-file="BottomAppBarExample.kt"><pre><code class="kt">@Composable
+fun BottomAppBarExample() {
+    Scaffold(
+        bottomBar = {
+            BottomAppBar(
+                actions = {
+                    IconButton(onClick = { }) { Icon(Icons.Filled.Check, contentDescription = "Check") }
+                    IconButton(onClick = { }) { Icon(Icons.Filled.Edit,  contentDescription = "Edit") }
+                    IconButton(onClick = { }) { Icon(Icons.Filled.Mic,   contentDescription = "Mic") }
+                    IconButton(onClick = { }) { Icon(Icons.Filled.Image, contentDescription = "Image") }
+                },
+                floatingActionButton = {
+                    FloatingActionButton(
+                        onClick = { },
+                        containerColor = BottomAppBarDefaults.bottomAppBarFabColor,
+                        elevation = FloatingActionButtonDefaults.bottomAppBarFabElevation()
+                    ) { Icon(Icons.Filled.Add, "Add") }
+                }
+            )
+        }
+    ) { innerPadding ->
+        Text("Example of a scaffold with a bottom app bar.", Modifier.padding(innerPadding))
+    }
+}</code></pre></div>
+  <div class="callout info"><span class="t">Icon nào có sẵn?</span>Gói mặc định (<code>material-icons-core</code>) chỉ có ~50 icon phổ biến: Add, ArrowBack, Check, Clear, Close, Delete, Edit, Favorite, Home, Menu, MoreVert, Person, Search, Settings, Star, ArrowDropDown… Các icon như <code>Mic</code>, <code>Image</code>, <code>GridView</code> nằm trong <code>material-icons-extended</code>:
+  <div class="code" data-file="build.gradle.kts"><pre><code class="kt">implementation("androidx.compose.material:material-icons-extended")  // version theo Compose BOM</code></pre></div></div>
+
+  <h3>9.3 Navigation Drawer <span class="slide-ref">slide 63–65</span></h3>
+  <div class="code" data-file="DrawerExample.kt"><pre><code class="kt">@Composable
+fun DrawerExample() {
+    val drawerState = rememberDrawerState(initialValue = DrawerValue.Closed)
+    val scope = rememberCoroutineScope()         // cần để gọi hàm suspend open()/close()
+
+    ModalNavigationDrawer(
+        drawerState = drawerState,
+        drawerContent = {
+            ModalDrawerSheet {
+                Text("Menu", style = MaterialTheme.typography.titleLarge,
+                     modifier = Modifier.padding(16.dp))
+                HorizontalDivider()
+                NavigationDrawerItem(
+                    label = { Text("Home") },
+                    selected = false,
+                    onClick = { /* Handle Home click */ }
+                )
+                NavigationDrawerItem(
+                    label = { Text("Settings") },
+                    selected = false,
+                    onClick = { /* Handle Settings click */ }
+                )
+            }
+        }
+    ) {
+        Scaffold(
+            floatingActionButton = {
+                ExtendedFloatingActionButton(
+                    text = { Text("Show drawer") },
+                    icon = { Icon(Icons.Filled.Menu, contentDescription = "Open drawer") },
+                    onClick = {
+                        scope.launch {                                   // chạy coroutine
+                            if (drawerState.isClosed) drawerState.open() // open() là suspend (có animation)
+                            else drawerState.close()
+                        }
+                    }
+                )
+            }
+        ) { paddingValues ->
+            Column(Modifier.fillMaxSize().padding(paddingValues).padding(16.dp)) {
+                Text("Hello, this is the main screen!")
+            }
+        }
+    }
+}</code></pre></div>
+  <p><b>Vì sao cần <code>scope.launch</code>?</b> <code>drawerState.open()</code> chạy animation trượt ra mất ~300ms, nên nó là hàm <code>suspend</code> (có thể “tạm dừng” chờ mà không chặn UI thread). Hàm suspend chỉ gọi được trong coroutine; <code>onClick</code> là lambda thường → phải mở coroutine bằng <code>scope.launch { }</code>. <code>rememberCoroutineScope()</code> trả về scope gắn với vòng đời composable (rời màn hình thì tự huỷ).</p>
+  <div class="compare"><div class="compare-title">So sánh coroutine</div><div class="compare-grid">
+    <div><span class="lang java">Java</span><p>Gần giống <code>executor.submit(() -> ...)</code> hoặc <code>CompletableFuture.runAsync</code>, nhưng coroutine <b>rất nhẹ</b> (không tạo thread mới) và code viết tuần tự như đồng bộ. XML cũ: <code>drawerLayout.openDrawer(GravityCompat.START)</code>.</p></div>
+    <div><span class="lang cpp">C++</span><p>Giống C++20 <b>coroutines</b> (<code>co_await</code>): hàm có thể tạm dừng và tiếp tục sau. <code>scope.launch</code> ≈ khởi chạy một coroutine/task.</p></div>
+  </div></div>
+</section>
+
+<!-- ================================================================ 10 -->
+<section class="chapter" id="c10">
+  <div class="chapter-head"><div class="chapter-num">10</div><h2>List &amp; Grid — Lazy composables</h2></div>
+  <p class="lead">Slide 66–82. <b>Phần dùng nhiều nhất trong 2 bài tập.</b> Lazy composables = phiên bản Compose của RecyclerView: chỉ tạo và hiển thị các item <b>đang nhìn thấy</b> trên màn hình.</p>
+  <div class="table-wrap"><table>
+    <tr><th>Compose</th><th>Tương đương View</th></tr>
+    <tr><td><code>LazyColumn</code></td><td>RecyclerView + <code>LinearLayoutManager(VERTICAL)</code></td></tr>
+    <tr><td><code>LazyRow</code></td><td>RecyclerView + <code>LinearLayoutManager(HORIZONTAL)</code> / HorizontalScrollView</td></tr>
+    <tr><td><code>LazyVerticalGrid</code> / <code>LazyHorizontalGrid</code></td><td>RecyclerView + <code>GridLayoutManager</code> / GridView</td></tr>
+    <tr><td><code>LazyVerticalStaggeredGrid</code> / <code>LazyHorizontalStaggeredGrid</code></td><td>RecyclerView + <code>StaggeredGridLayoutManager</code></td></tr>
+  </table></div>
+
+  <h3>10.1 Tạm biệt Adapter &amp; ViewHolder</h3>
+  <div class="compare"><div class="compare-title">Hiển thị danh sách tên quốc gia</div><div class="compare-grid">
+    <div><span class="lang java">Java + RecyclerView (tuần 4)</span><div class="code"><pre><code class="java">// 1. item_country.xml (layout 1 dòng)
+// 2. ViewHolder
+class VH extends RecyclerView.ViewHolder {
+    TextView tv;
+    VH(View v) { super(v); tv = v.findViewById(R.id.tv); }
+}
+// 3. Adapter
+class CountryAdapter extends RecyclerView.Adapter&lt;VH&gt; {
+    List&lt;String&gt; data;
+    public VH onCreateViewHolder(ViewGroup p, int t) {
+        View v = LayoutInflater.from(p.getContext())
+                 .inflate(R.layout.item_country, p, false);
+        return new VH(v);
+    }
+    public void onBindViewHolder(VH h, int i) {
+        h.tv.setText(data.get(i));
+    }
+    public int getItemCount() { return data.size(); }
+}
+// 4. Activity
+rv.setLayoutManager(new LinearLayoutManager(this));
+rv.setAdapter(new CountryAdapter(list));
+// 5. Khi dữ liệu đổi: adapter.notifyDataSetChanged();</code></pre></div></div>
+    <div><span class="lang kt">Compose</span><div class="code"><pre><code class="kt">@Composable
+fun CountryList(countries: List&lt;String&gt;) {
+    LazyColumn {
+        items(countries) { country ->
+            Text(country)
+        }
+    }
+}
+// Khi dữ liệu đổi: không cần làm gì.
+// countries là state → tự recompose.</code></pre></div>
+    <p><b>Lambda trong <code>items { }</code></b> chính là <code>onBindViewHolder</code> + layout của dòng gộp lại. Việc tái sử dụng/huỷ item khi cuộn: Compose tự lo.</p></div>
+  </div></div>
+
+  <h3>10.2 item() và items() <span class="slide-ref">slide 69–70</span></h3>
+  <p>Bên trong <code>LazyColumn { }</code> (một <code>LazyListScope</code>) bạn <b>không</b> gọi composable trực tiếp, mà khai báo item bằng DSL:</p>
+  <ul><li><code>item { }</code> — một item đơn lẻ (header, footer…)</li><li><code>items(count: Int) { index -> }</code> — N item theo chỉ số</li><li><code>items(items: List&lt;T&gt;) { item -> }</code> — mỗi phần tử của list là một item</li><li><code>itemsIndexed(list) { index, item -> }</code> — có cả chỉ số</li></ul>
+  <div class="grid2">
+    <div class="code" data-file="ListListScopeSample (slide 70)"><pre><code class="kt">@Composable
+fun ListListScopeSample() {
+    LazyColumn {
+        // Add a single item
+        item { Text(text = "Header") }
+
+        // Add 3 items
+        items(3) { index ->
+            Text(text = "First List items : $index")
+        }
+
+        // Add 2 items
+        items(2) { index ->
+            Text(text = "Second List Items: $index")
+        }
+
+        // Add another single item
+        item { Text(text = "Footer") }
+    }
+}</code></pre></div>
+    <div class="phone small"><div class="screen"><div class="status"><span>3:39 PM</span><span>▮</span></div><div style="padding:4px 8px;font-size:13px;line-height:1.5">Header<br>First List items : 0<br>First List items : 1<br>First List items : 2<br>Second List Items: 0<br>Second List Items: 1<br>Footer</div></div></div>
+  </div>
+
+  <h3>10.3 Lazy = chỉ tạo những gì thấy được</h3>
+  <div class="demo" id="demo-lazy">
+    <div class="demo-head">Demo: 10.000 sinh viên — Column thường vs LazyColumn</div>
+    <div class="demo-body split">
+      <div>
+        <p style="margin-top:0">Cuộn danh sách trong điện thoại. Bộ đếm cho biết <b>có bao nhiêu item đang thực sự tồn tại (đã compose)</b>. Item cuộn ra khỏi màn hình bị huỷ, item mới cuộn vào được tạo.</p>
+        <p>LazyColumn: <span class="counter-badge" id="lzCount">0</span> item đang tồn tại / 10.000</p>
+        <p>Column + verticalScroll: <span class="counter-badge bad">10.000</span> item tạo ngay từ đầu (chậm, tốn RAM)</p>
+        <div class="log" id="lzLog"></div>
+      </div>
+      <div class="phone small"><div class="screen"><div class="status"><span>9:41</span><span>▮</span></div><div class="m-topbar" style="font-size:15px">LazyColumn</div><div class="vlist" id="lzList" style="flex:1"></div></div></div>
+    </div>
+  </div>
+  <div class="analogy cpp"><b>C++:</b> giống “virtualized list” trong ImGui (<code>ImGuiListClipper</code>): chỉ gọi code vẽ cho dải chỉ số đang hiển thị, dù vector có hàng triệu phần tử.</div>
+
+  <h3>10.4 Tham số của LazyColumn <span class="slide-ref">slide 71</span></h3>
+  <div class="table-wrap"><table>
+    <tr><th>Tham số</th><th>Mô tả</th></tr>
+    <tr><td><code>modifier</code></td><td>Áp cho cả danh sách (size, padding, background…)</td></tr>
+    <tr><td><code>state</code></td><td><code>LazyListState</code> để điều khiển/quan sát vị trí cuộn, vd. <code>rememberLazyListState()</code> → <code>state.animateScrollToItem(0)</code></td></tr>
+    <tr><td><code>contentPadding</code></td><td>Padding quanh <b>toàn bộ nội dung</b>, bên trong vùng cuộn: chừa khoảng trước item đầu và sau item cuối. Khoảng <i>giữa</i> các item thì dùng <code>verticalArrangement</code></td></tr>
+    <tr><td><code>reverseLayout</code></td><td><code>true</code> = đảo thứ tự, danh sách bắt đầu từ dưới (kiểu app chat)</td></tr>
+    <tr><td><code>verticalArrangement</code></td><td>Khoảng cách giữa item, vd. <code>Arrangement.spacedBy(8.dp)</code></td></tr>
+    <tr><td><code>horizontalAlignment</code></td><td>Căn ngang item: <code>Start</code>, <code>CenterHorizontally</code>, <code>End</code></td></tr>
+    <tr><td><code>userScrollEnabled</code></td><td><code>false</code> = chặn cuộn bằng tay (vẫn cuộn được bằng code qua <code>state</code>)</td></tr>
+    <tr><td><code>content</code></td><td>Khối khai báo item: <code>item { }</code>, <code>items(list) { }</code></td></tr>
+  </table></div>
+
+  <h3>10.5 Ví dụ đơn giản: danh sách quốc gia <span class="slide-ref">slide 72</span></h3>
+  <div class="code" data-file="SimpleListView"><pre><code class="kt">private val countryList = mutableListOf("India", "Pakistan", "China", "United States")
+
+private val listModifier = Modifier
+    .fillMaxSize()
+    .background(Color.Gray)
+    .padding(10.dp)
+
+private val textStyle = TextStyle(fontSize = 20.sp, color = Color.White)
+
+@Composable
+fun SimpleListView() {
+    LazyColumn(modifier = listModifier) {
+        items(countryList) { country ->
+            Text(text = country, style = textStyle)
+        }
+    }
+}</code></pre></div>
+  <p>Mẹo: Modifier và TextStyle là object bình thường → có thể lưu vào biến và dùng lại (giống tách style ra <code>styles.xml</code>).</p>
+
+  <h3>10.6 Customized list — 3 bước <span class="slide-ref">slide 73–75</span></h3>
+  <div class="grid2">
+    <div>
+      <p><b>Bước 1 — Model</b> (≈ class Java dùng cho ArrayAdapter tuần trước):</p>
+      <div class="code" data-file="FruitModel.kt"><pre><code class="kt">data class FruitModel(
+    val name: String,
+    @DrawableRes val image: Int      // R.drawable.apple...
+)
+
+val fruitsList = listOf(
+    FruitModel("Apple", R.drawable.apple),
+    FruitModel("Orange", R.drawable.orange),
+    FruitModel("Banana", R.drawable.banana),
+    FruitModel("Strawberry", R.drawable.strawberry),
+    FruitModel("Mango", R.drawable.mango),
+)</code></pre></div>
+      <p><b>Bước 2 — Layout 1 dòng</b> (≈ <code>item_fruit.xml</code> + <code>onBindViewHolder</code>):</p>
+      <div class="code" data-file="ListRow.kt"><pre><code class="kt">@Composable
+fun ListRow(model: FruitModel) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier
+            .wrapContentHeight()
+            .fillMaxWidth()
+            .background(Color(0xFF063041))   // slide: "#063041".color
+    ) {
+        Image(
+            painter = painterResource(id = model.image),
+            contentDescription = "",
+            contentScale = ContentScale.Crop,
+            modifier = Modifier.size(100.dp).padding(5.dp)
+        )
+        Text(
+            text = model.name,
+            fontSize = 24.sp,
+            fontWeight = FontWeight.SemiBold,
+            color = Color.White
+        )
+    }
+}</code></pre></div>
+      <p><b>Bước 3 — Danh sách:</b></p>
+      <div class="code" data-file="FruitList"><pre><code class="kt">LazyColumn(
+    modifier = Modifier.fillMaxSize().background(Color.White),
+    contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
+    verticalArrangement = Arrangement.spacedBy(4.dp)
+) {
+    items(fruitsList) { model ->
+        ListRow(model = model)
+    }
+}</code></pre></div>
+    </div>
+    <div>
+      <div class="demo" style="margin-top:0" id="demo-fruit">
+        <div class="demo-head">Kết quả (slide 74–75)</div>
+        <div class="demo-body">
+          <div class="controls"><label><input type="checkbox" id="frPad"> contentPadding(16, 8)</label><label><input type="checkbox" id="frSp"> spacedBy(4.dp)</label></div>
+          <div class="phone small" style="margin:0 auto"><div class="screen"><div class="status"><span>4:24 PM</span><span>▮</span></div><div id="fruitList" style="flex:1;overflow:auto;background:#fff"></div></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <h3>10.7 Key — định danh ổn định cho item</h3>
+  <div class="code" data-file="Kotlin"><pre><code class="kt">LazyColumn {
+    items(students, key = { it.id }) { student ->     // key = id duy nhất
+        StudentRow(student)
+    }
+}</code></pre></div>
+  <p>Mặc định item được nhận diện theo <b>vị trí</b>. Khi xoá/chèn ở giữa list, state bên trong item (vd. đang mở rộng) có thể “nhảy” sang item khác. <code>key</code> giúp Compose biết item nào là item nào — giống <code>setHasStableIds(true)</code> + <code>getItemId()</code> hoặc <code>DiffUtil</code> trong RecyclerView. Bài tập 2 có xoá sinh viên → nên dùng key.</p>
+
+  <h3>10.8 LazyRow <span class="slide-ref">slide 76</span></h3>
+  <div class="grid2">
+  <div class="code" data-file="LazyRow"><pre><code class="kt">LazyRow {
+    items(androidVersions) { item ->
+        Column(
+            Modifier.padding(8.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            Image(
+                modifier = Modifier
+                    .size(64.dp)
+                    .padding(8.dp)
+                    .clip(RoundedCornerShape(50)),  // 50% = tròn
+                contentScale = ContentScale.Crop,
+                painter = painterResource(id = item.image),
+                contentDescription = null
+            )
+            Text(text = item.name)
+        }
+    }
+}</code></pre></div>
+  <div><div style="display:flex;gap:6px;overflow-x:auto;background:#fff;border:1px solid var(--border);border-radius:12px;padding:10px;color:#222;font-family:Roboto" id="lazyRow"></div><p class="note">↔ Cuộn ngang được (thay thế HorizontalScrollView của tuần 4).</p></div>
+  </div>
+
+  <h3>10.9 Lazy Grid <span class="slide-ref">slide 77–78</span></h3>
+  <p><code>LazyVerticalGrid</code> hiển thị item trong vùng cuộn dọc, trải trên nhiều cột; <code>LazyHorizontalGrid</code> tương tự theo trục ngang. Tham số <code>columns</code> (hoặc <code>rows</code>) quyết định cách chia ô:</p>
+  <ul>
+    <li><code>GridCells.Fixed(3)</code> — luôn đúng 3 cột (≈ <code>new GridLayoutManager(ctx, 3)</code>).</li>
+    <li><code>GridCells.Adaptive(minSize = 128.dp)</code> — <b>nhiều cột nhất có thể</b> sao cho mỗi cột ≥ 128dp; màn hình rộng (xoay ngang, tablet) tự có thêm cột. Rất hợp cho gallery ảnh.</li>
+  </ul>
+  <div class="demo" id="demo-grid">
+    <div class="demo-head">Demo: Fixed vs Adaptive — kéo thanh trượt để đổi bề rộng màn hình</div>
+    <div class="demo-body">
+      <div class="controls">
+        <label>columns <select id="gMode"><option value="adaptive">GridCells.Adaptive(minSize = 128.dp)</option><option value="fixed">GridCells.Fixed(3)</option></select></label>
+        <label>Bề rộng màn hình: <input type="range" id="gW" min="200" max="760" value="360"> <span id="gWV">360</span>dp</label>
+      </div>
+      <div class="code" data-file="Kotlin"><pre><code class="kt" id="gCode"></code></pre></div>
+      <div id="gStage" class="gridstage"></div>
+      <p class="note" id="gNote"></p>
+    </div>
+  </div>
+
+  <h3>10.10 Lazy Staggered Grid <span class="slide-ref">slide 80–82</span></h3>
+  <p>Giống grid nhưng các item có thể <b>cao khác nhau</b> (dọc) hoặc <b>rộng khác nhau</b> (ngang) — kiểu Pinterest.</p>
+  <div class="grid2">
+  <div>
+  <div class="code" data-file="GridItemUiModel.kt (slide 81)"><pre><code class="kt">data class GridItemUiModel(val id: Int, val color: Color) {
+    val sizeForStaggered = MIN_SIZE * rangeForRandom.random()  // 80, 160 hoặc 240
+
+    companion object {                       // ≈ static members trong Java
+        private const val MIN_SIZE = 80
+        private val rangeForRandom = 1..3    // IntRange: 1, 2, 3
+    }
+}
+
+@Composable
+fun GridItem(item: GridItemUiModel, modifier: Modifier = Modifier, onClick: () -> Unit) {
+    Box(
+        modifier = modifier.padding(4.dp)
+            .background(item.color, RoundedCornerShape(8.dp))
+            .clickable(onClick = onClick),
+        contentAlignment = Alignment.Center
+    ) { Text(text = item.id.toString()) }
+}</code></pre></div>
+  <div class="code" data-file="VerticalStaggeredGridExample (slide 82)"><pre><code class="kt">@Composable
+fun VerticalStaggeredGridExample(
+    items: List&lt;GridItemUiModel&gt;,
+    modifier: Modifier = Modifier,
+    onGridItemClick: (GridItemUiModel) -> Unit = {}
+) {
+    LazyVerticalStaggeredGrid(
+        modifier = modifier,
+        columns = StaggeredGridCells.Fixed(3)
+    ) {
+        items(items = items) {
+            GridItem(
+                modifier = Modifier.height(it.sizeForStaggered.dp),  // chiều cao khác nhau
+                item = it,
+                onClick = { onGridItemClick(it) }
+            )
+        }
+    }
+}
+
+// Tạo dữ liệu: 30 ô với màu ngẫu nhiên
+val items = (1..30).map { id ->
+    val hue = Random.nextFloat() * 360f
+    GridItemUiModel(id, Color.hsv(hue, 0.6f, 0.9f))
+}
+VerticalStaggeredGridExample(items, onGridItemClick = { })</code></pre></div>
+  </div>
+  <div><div id="stagger" style="columns:3;column-gap:6px;background:#fff;padding:6px;border-radius:12px;border:1px solid var(--border)"></div><p class="note">Bấm “↻” để random lại chiều cao. <button class="btn" id="stagBtn" style="padding:2px 10px">↻</button></p>
+  <div class="analogy"><b>Java:</b> <code>(1..30).map { }</code> ≈ <code>IntStream.rangeClosed(1, 30).mapToObj(id -> new GridItemUiModel(...)).toList()</code>.</div></div>
+  </div>
+</section>
+
+<!-- ================================================================ 11 -->
+<section class="chapter" id="c11">
+  <div class="chapter-head"><div class="chapter-num">11</div><h2>Jetpack Compose vs XML</h2></div>
+  <p class="lead">Slide 83–87 — tổng kết sự khác biệt.</p>
+  <div class="table-wrap"><table>
+    <tr><th>Tiêu chí</th><th>XML Views</th><th>Jetpack Compose</th></tr>
+    <tr><td>Mô hình</td><td>Imperative: <code>findViewById()</code> → <code>view.setText()</code>, bạn tự cập nhật từng view</td><td>Declarative: state đổi → <code>UI = f(state)</code> → recomposition → UI tự cập nhật</td></tr>
+    <tr><td>Ngôn ngữ</td><td>XML + Kotlin/Java (2 nơi)</td><td>Chỉ Kotlin (1 nơi) — dùng được <code>if</code>, <code>for</code>, hàm…</td></tr>
+    <tr><td>Quản lý state</td><td>Thủ công; mỗi View giữ state riêng, dễ lệch</td><td>Reactive; single source of truth</td></tr>
+    <tr><td>Danh sách</td><td>RecyclerView + Adapter + ViewHolder + DiffUtil</td><td><code>LazyColumn { items(list) { } }</code></td></tr>
+    <tr><td>Animation</td><td>File <code>res/anim/fade_in.xml</code> + <code>AnimationUtils.loadAnimation()</code></td><td><code>val alpha by animateFloatAsState(if (visible) 1f else 0f)</code></td></tr>
+    <tr><td>Hiệu năng</td><td>Ổn định, khởi động nhanh</td><td>Bỏ qua UI không đổi khi recompose → ngang ngửa XML nếu viết đúng; lần mở đầu có thể chậm hơn chút</td></tr>
+    <tr><td>Preview</td><td>Xem được giao diện, muốn thử tương tác phải chạy app</td><td><code>@Preview</code> real-time + <b>Interactive Mode</b> bấm thử ngay trong IDE</td></tr>
+  </table></div>
+  <div class="demo" id="demo-anim">
+    <div class="demo-head">Demo: animateFloatAsState — animation chỉ bằng 1 dòng</div>
+    <div class="demo-body split">
+      <div class="code" data-file="Kotlin"><pre><code class="kt">var visible by remember { mutableStateOf(true) }
+val alpha by animateFloatAsState(
+    targetValue = if (visible) 1f else 0f,
+    label = "alpha"
+)
+Column {
+    Button(onClick = { visible = !visible }) { Text("Toggle") }
+    Text("Hello", Modifier.alpha(alpha))   // alpha chạy mượt từ 1 → 0
+}</code></pre></div>
+      <div style="text-align:center;min-width:200px"><button class="m-btn filled" id="animBtn">Toggle</button><div id="animTxt" style="font-size:36px;font-family:Roboto;transition:opacity .4s;margin-top:12px">Hello</div><p class="note">Bạn chỉ khai báo <b>đích đến</b>; Compose tự tạo các frame trung gian.</p></div>
+    </div>
+  </div>
+  <h3>11.1 Real-time Preview <span class="slide-ref">slide 87</span></h3>
+  <div class="grid2">
+  <div><div class="code" data-file="Preview"><pre><code class="kt">@Preview(showBackground = true)
+@Composable
+fun GreetingPreview() {
+    MyAppTheme {
+        Greeting("Android")
+    }
+}
+
+// Preview nhiều cấu hình
+@Preview(name = "Dark", uiMode = Configuration.UI_MODE_NIGHT_YES)
+@Preview(name = "Phone", device = Devices.PIXEL_7)
+@Composable
+fun StudentRowPreview() {
+    StudentRow(Student(1, "Victoria Niego", "01/01/2000", "19KTPM1", "Female"), onClick = {})
+}</code></pre></div>
+  <p>Hàm preview <b>không được có tham số</b> (hoặc dùng <code>@PreviewParameter</code>). Đây là thêm một lý do để làm composable <b>stateless</b>: dễ truyền dữ liệu giả vào preview.</p></div>
+  <figure><img src="images/slide-87.jpg" alt="Slide 87 - preview" loading="lazy"><figcaption>Slide 87 — chuột phải vào preview → “Start Interactive Mode” để bấm thử.</figcaption></figure>
+  </div>
+  <details class="slide"><summary>📄 Xem slide gốc 85 (Animation &amp; Recomposition skips unchanged UI)</summary><img src="images/slide-85.jpg" alt="Slide 85" loading="lazy"></details>
+</section>
+
+<!-- ================================================================ 12 -->
+<section class="chapter" id="c12">
+  <div class="chapter-head"><div class="chapter-num">12</div><h2>Điều hướng giữa các màn hình</h2></div>
+  <p class="lead">Slide 88–89 (Appendix A, B). Hai cách: nhiều Activity (như cũ) hoặc một Activity với nhiều “màn hình” composable.</p>
+
+  <h3>12.1 Appendix A — Multi-Activity <span class="slide-ref">slide 88</span></h3>
+  <div class="code" data-file="MainActivity.kt + SecondActivity.kt"><pre><code class="kt">// MainActivity.kt
+class MainActivity : ComponentActivity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setContent { FirstScreen() }
+    }
+}
+
+@Composable
+fun FirstScreen() {
+    val context = LocalContext.current          // lấy Context trong composable
+    Button(onClick = {
+        val intent = Intent(context, SecondActivity::class.java)
+        context.startActivity(intent)
+    }) {
+        Text("Go to Second Activity")
+    }
+}
+
+// SecondActivity.kt  (nhớ khai báo &lt;activity android:name=".SecondActivity"/&gt; trong Manifest)
+class SecondActivity : ComponentActivity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setContent { Text(text = "This is the Second Activity") }
+    }
+}</code></pre></div>
+  <ul>
+    <li><code>LocalContext.current</code> — trong composable không có <code>this</code> là Activity; <code>LocalContext</code> là một <b>CompositionLocal</b> (giá trị “ngầm” truyền xuống cây) cho bạn Context.</li>
+    <li><code>SecondActivity::class.java</code> ≈ Java <code>SecondActivity.class</code>.</li>
+    <li>Truyền dữ liệu: <code>intent.putExtra("uri", uri.toString())</code>, bên nhận: <code>intent.getStringExtra("uri")</code> — y hệt Java. <b>Bài tập 1 dùng cách này</b> (“display that photo in new activity”).</li>
+  </ul>
+
+  <h3>12.2 Appendix B — Single-Activity với Navigation Compose <span class="slide-ref">slide 89</span></h3>
+  <div class="code" data-file="build.gradle.kts"><pre><code class="kt">implementation("androidx.navigation:navigation-compose:2.8.5")</code></pre></div>
+  <div class="code" data-file="MainActivity.kt"><pre><code class="kt">class MainActivity : ComponentActivity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setContent {
+            val navController = rememberNavController()       // "bộ điều khiển" back stack
+            NavHost(navController = navController, startDestination = "first") {
+                composable("first")  { FirstScreen(navController) }    // route → màn hình
+                composable("second") { SecondScreen(navController) }
+            }
+        }
+    }
+}
+
+@Composable
+fun FirstScreen(navController: NavHostController) {
+    Column(
+        modifier = Modifier.fillMaxSize(),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center
+    ) {
+        Text("This is the First Screen")
+        Button(onClick = { navController.navigate("second") }) {    // push
+            Text("Go to Second Screen")
+        }
+    }
+}
+
+@Composable
+fun SecondScreen(navController: NavHostController) {
+    Column(
+        modifier = Modifier.fillMaxSize(),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center
+    ) {
+        Text("This is the Second Screen")
+        Button(onClick = { navController.popBackStack() }) {         // pop
+            Text("Go Back")
+        }
+    }
+}</code></pre></div>
+  <div class="demo" id="demo-nav">
+    <div class="demo-head">Demo: back stack của NavController</div>
+    <div class="demo-body split">
+      <div>
+        <div class="controls">
+          <button class="btn" data-nav="first">navigate("first")</button>
+          <button class="btn" data-nav="second">navigate("second")</button>
+          <button class="btn" data-nav="form/42">navigate("form/42")</button>
+          <button class="btn primary" id="navPop">popBackStack()</button>
+        </div>
+        <p class="note">Màn hình hiển thị luôn là <b>đỉnh stack</b>. Nút Back của hệ thống = <code>popBackStack()</code>. Route có tham số như <code>"form/{id}"</code> khớp với <code>"form/42"</code> và lấy được <code>id = "42"</code>.</p>
+        <div class="log" id="navLog"></div>
+      </div>
+      <div><div style="font-weight:700;font-size:13px;text-align:center;border:2px dashed var(--border);border-bottom:none;border-radius:12px 12px 0 0;padding:4px">Back stack</div><div class="stack" id="navStack"></div></div>
+    </div>
+  </div>
+  <div class="compare"><div class="compare-title">So sánh</div><div class="compare-grid">
+    <div><span class="lang java">Java</span><p>Back stack giống <code>Deque&lt;String&gt;</code>: <code>navigate</code> = <code>push</code>, <code>popBackStack</code> = <code>pop</code>. Multi-activity thì hệ điều hành giữ stack các Activity; single-activity thì NavController giữ stack các màn hình composable.</p></div>
+    <div><span class="lang cpp">C++</span><p><code>std::stack&lt;std::string&gt;</code>. NavHost giống một <code>std::map&lt;std::string, std::function&lt;void()&gt;&gt;</code>: route → hàm vẽ màn hình; luôn vẽ hàm ứng với <code>stack.top()</code>.</p></div>
+  </div></div>
+  <h4>Truyền tham số qua route</h4>
+  <div class="code" data-file="Kotlin"><pre><code class="kt">NavHost(navController, startDestination = "list") {
+    composable("list") {
+        StudentListScreen(onSelect = { s -> navController.navigate("form/${s.id}") })
+    }
+    composable("form/{id}") { backStackEntry ->
+        val id = backStackEntry.arguments?.getString("id")?.toLongOrNull() ?: -1L
+        StudentFormScreen(studentId = id, onBack = { navController.popBackStack() })
+    }
+}</code></pre></div>
+  <div class="callout info"><span class="t">Nên chọn cách nào?</span>Google khuyến nghị <b>single-activity + Navigation</b> cho app mới: chia sẻ state giữa màn hình dễ (chỉ cần hoist lên composable chứa NavHost), animation chuyển màn mượt. Bài tập 2 sẽ dùng cách này. Bài tập 1 yêu cầu rõ “new activity” nên dùng Appendix A (có ghi chú cách single-activity).</div>
+</section>
+
+<!-- ================================================================ 13 -->
+<section class="chapter" id="c13">
+  <div class="chapter-head"><div class="chapter-num">13</div><h2>Side-effect &amp; Coroutine (bổ sung để làm bài tập)</h2></div>
+  <p class="lead">Slide 6 dặn “composable không được có side-effect”. Vậy đọc file, truy vấn ảnh, xin quyền… đặt ở đâu? Đây là 4 công cụ bạn cần cho 2 bài tập.</p>
+  <div class="table-wrap"><table>
+    <tr><th>API</th><th>Dùng khi</th><th>Tương đương Java</th></tr>
+    <tr><td><code>LaunchedEffect(key) { ... }</code></td><td>Chạy code (có thể suspend) <b>một lần khi vào màn hình</b>, và chạy lại khi <code>key</code> đổi. VD: tải danh sách ảnh khi đã có quyền</td><td>Code trong <code>onCreate()</code>/<code>onStart()</code> + <code>AsyncTask</code>/<code>Executor</code></td></tr>
+    <tr><td><code>rememberCoroutineScope()</code></td><td>Mở coroutine <b>từ một event</b> (onClick). VD: mở drawer, cuộn list lên đầu</td><td><code>executor.submit()</code> trong listener</td></tr>
+    <tr><td><code>withContext(Dispatchers.IO) { }</code></td><td>Chạy đoạn code nặng (I/O, query) trên thread nền, rồi trả kết quả về</td><td><code>new Thread(...)</code> + <code>runOnUiThread()</code></td></tr>
+    <tr><td><code>rememberLauncherForActivityResult(contract) { }</code></td><td>Xin quyền runtime, mở picker ảnh, chụp ảnh… và nhận kết quả</td><td><code>registerForActivityResult()</code> / <code>onRequestPermissionsResult()</code></td></tr>
+  </table></div>
+  <div class="code" data-file="Ví dụ kết hợp"><pre><code class="kt">@Composable
+fun PhotoCount() {
+    val context = LocalContext.current
+    var count by remember { mutableStateOf&lt;Int?&gt;(null) }
+
+    LaunchedEffect(Unit) {                         // key = Unit: chỉ chạy 1 lần
+        count = withContext(Dispatchers.IO) {      // sang thread nền
+            queryPhotoCount(context)               // việc chậm
+        }                                          // tự quay lại main thread khi xong
+    }
+
+    if (count == null) CircularProgressIndicator()
+    else Text("Bạn có $count ảnh")
+}</code></pre></div>
+  <div class="compare"><div class="compare-title">Cùng một việc trong Java</div><div class="compare-grid">
+    <div><span class="lang java">Java</span><div class="code"><pre><code class="java">progress.setVisibility(View.VISIBLE);
+executor.execute(() -> {
+    int n = queryPhotoCount(this);       // thread nền
+    runOnUiThread(() -> {                // về UI thread
+        progress.setVisibility(View.GONE);
+        tv.setText("Bạn có " + n + " ảnh");
+    });
+});</code></pre></div></div>
+    <div><span class="lang cpp">C++</span><div class="code"><pre><code class="cpp">auto fut = std::async(std::launch::async,
+                      [&amp;]{ return queryPhotoCount(); });
+// ... sau đó trên UI thread:
+int n = fut.get();
+label.setText(std::format("Bạn có {} ảnh", n));</code></pre></div></div>
+  </div></div>
+</section>
+
+<!-- ================================================================ 14 -->
+<section class="chapter" id="c14">
+  <div class="chapter-head"><div class="chapter-num">14</div><h2>Bài tập 1 — Photo Gallery</h2></div>
+  <div class="callout info"><span class="t">Đề bài (W5-Homework01 with Jetpack Compose)</span>
+    <ul style="margin:0"><li>Load và hiển thị ảnh trong điện thoại (SDCard, internal storage…) bằng GridView / RecyclerView / CardView.</li><li>Bấm vào một item → hiển thị ảnh đó trong <b>activity mới</b>.</li></ul></div>
+  <h3>14.1 Phân tích: đổi đề sang Compose</h3>
+  <div class="req">
+    <div><b>GridView / RecyclerView</b> → <code>LazyVerticalGrid(GridCells.Adaptive(110.dp))</code> (mục 10.9)</div>
+    <div><b>CardView</b> → <code>Card { }</code> (mục 6.6)</div>
+    <div><b>Đọc ảnh trong máy</b> → <code>MediaStore</code> + <code>ContentResolver.query()</code> (chạy trong <code>LaunchedEffect</code> + <code>Dispatchers.IO</code>)</div>
+    <div><b>Hiển thị ảnh từ URI</b> → <code>AsyncImage</code> của Coil (mục 6.8)</div>
+    <div><b>Xin quyền đọc ảnh</b> → <code>rememberLauncherForActivityResult(RequestPermission())</code></div>
+    <div><b>Activity mới</b> → <code>Intent</code> + <code>putExtra("uri", ...)</code> (mục 12.1)</div>
+  </div>
+  <div class="screens">
+    <div class="phone small"><div class="screen"><div class="status"><span>9:41</span><span>▮</span></div><div class="m-topbar" style="font-size:16px">Gallery (<span id="galCount">0</span>)</div><div id="galGrid" style="flex:1;overflow:auto;display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:4px;align-content:start"></div></div></div>
+    <div style="align-self:center;font-size:28px;color:var(--text-3)">→</div>
+    <div class="phone small"><div class="screen" style="background:#000"><div class="status" style="color:#ccc"><span>9:41</span><span>▮</span></div><div class="m-topbar" style="font-size:16px;background:#111;color:#fff">← Photo</div><div id="galDetail" style="flex:1;display:grid;place-items:center;color:#888;font-size:13px">Bấm một ảnh bên trái</div></div></div>
+  </div>
+  <p class="note" style="text-align:center">Mô phỏng: bấm vào ô ảnh ở màn hình trái để “mở PhotoActivity”.</p>
+
+  <h3>14.2 Cấu trúc project</h3>
+  <div class="filetree">app/
+├─ build.gradle.kts            ← thêm Coil
+└─ src/main/
+   ├─ AndroidManifest.xml      ← quyền đọc ảnh + khai báo PhotoActivity
+   └─ java/com/example/gallery/
+      ├─ MainActivity.kt       ← GalleryScreen + PhotoGrid
+      ├─ MediaStoreUtils.kt    ← loadImages(): truy vấn MediaStore
+      └─ PhotoActivity.kt      ← màn hình xem 1 ảnh</div>
+
+  <h3>14.3 Làm từng bước</h3>
+  <ol class="steps">
+    <li><b>Tạo project &amp; thêm thư viện</b>
+      <p>Android Studio → New Project → <b>Empty Activity</b> (template Compose). Mở <code>app/build.gradle.kts</code>:</p>
+      <div class="code" data-file="app/build.gradle.kts"><pre><code class="kt">dependencies {
+    // ... các dòng có sẵn của template (compose-bom, material3, activity-compose...)
+    implementation("io.coil-kt.coil3:coil-compose:3.0.4")   // load ảnh từ content:// URI
+}</code></pre></div>
+      <p>Bấm <b>Sync Now</b>. (Ảnh trong máy không cần <code>coil-network-okhttp</code> và không cần quyền INTERNET.)</p></li>
+
+    <li><b>Khai báo quyền &amp; Activity trong Manifest</b>
+      <div class="code" data-file="AndroidManifest.xml"><pre><code class="xml">&lt;manifest xmlns:android="http://schemas.android.com/apk/res/android"&gt;
+
+    &lt;!-- Android 13+ (API 33+): quyền riêng cho ảnh --&gt;
+    &lt;uses-permission android:name="android.permission.READ_MEDIA_IMAGES" /&gt;
+    &lt;!-- Android 12 trở xuống --&gt;
+    &lt;uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE"
+        android:maxSdkVersion="32" /&gt;
+
+    &lt;application ...&gt;
+        &lt;activity android:name=".MainActivity" android:exported="true" ...&gt;
+            &lt;!-- intent-filter MAIN/LAUNCHER có sẵn --&gt;
+        &lt;/activity&gt;
+        &lt;activity android:name=".PhotoActivity" android:exported="false" /&gt;
+    &lt;/application&gt;
+&lt;/manifest&gt;</code></pre></div>
+      <div class="callout warn"><span class="t">Vì sao 2 quyền?</span>Từ Android 13, <code>READ_EXTERNAL_STORAGE</code> không còn tác dụng với ảnh; phải xin <code>READ_MEDIA_IMAGES</code>. Ta khai báo cả hai và chọn quyền lúc chạy theo <code>Build.VERSION.SDK_INT</code>.</div></li>
+
+    <li><b>Truy vấn ảnh từ MediaStore</b>
+      <p>Android lưu chỉ mục mọi ảnh trong máy (Camera, Download, SD card…) vào một “cơ sở dữ liệu” tên <b>MediaStore</b>. Ta query lấy <code>_ID</code> rồi ghép thành URI <code>content://media/external/images/media/&lt;id&gt;</code>.</p>
+      <div class="code" data-file="MediaStoreUtils.kt"><pre><code class="kt">package com.example.gallery
+
+import android.content.ContentUris
+import android.content.Context
+import android.net.Uri
+import android.provider.MediaStore
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+
+suspend fun loadImages(context: Context): List&lt;Uri&gt; = withContext(Dispatchers.IO) {
+    val result = mutableListOf&lt;Uri&gt;()
+    val collection = MediaStore.Images.Media.EXTERNAL_CONTENT_URI
+    val projection = arrayOf(MediaStore.Images.Media._ID)                 // SELECT _ID
+    val sortOrder = "${MediaStore.Images.Media.DATE_ADDED} DESC"           // ORDER BY ... DESC
+
+    context.contentResolver.query(collection, projection, null, null, sortOrder)
+        ?.use { cursor ->                                                  // tự close()
+            val idCol = cursor.getColumnIndexOrThrow(MediaStore.Images.Media._ID)
+            while (cursor.moveToNext()) {
+                val id = cursor.getLong(idCol)
+                result += ContentUris.withAppendedId(collection, id)
+            }
+        }
+    result                                                                 // giá trị trả về của khối
+}</code></pre></div>
+      <div class="compare"><div class="compare-title">Đọc code này bằng con mắt Java/C++</div><div class="compare-grid">
+        <div><span class="lang java">Java</span><p><code>query(...)</code> trả về <code>Cursor</code> ≈ <b>JDBC <code>ResultSet</code></b>: <code>while (rs.next()) rs.getLong(col)</code>. <code>?.use { }</code> ≈ <b>try-with-resources</b>: <code>try (Cursor c = ...) { ... }</code>. <code>?.</code>: query có thể trả về <code>null</code>.</p></div>
+        <div><span class="lang cpp">C++</span><p><code>use { }</code> ≈ <b>RAII</b>: cursor được đóng khi ra khỏi khối, kể cả khi có exception. <code>result += x</code> ≈ <code>result.push_back(x)</code>.</p></div>
+      </div></div></li>
+
+    <li><b>MainActivity: xin quyền → tải → hiển thị grid</b>
+      <div class="code" data-file="MainActivity.kt"><pre><code class="kt">package com.example.gallery
+
+import android.Manifest
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.net.Uri
+import android.os.Build
+import android.os.Bundle
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.compose.setContent
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items          // items() cho GRID
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.unit.dp
+import androidx.core.content.ContextCompat
+import coil3.compose.AsyncImage
+
+class MainActivity : ComponentActivity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setContent {
+            MaterialTheme { GalleryScreen() }
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun GalleryScreen() {
+    val context = LocalContext.current
+
+    // 1) Chọn đúng quyền theo phiên bản Android
+    val permission = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU)
+        Manifest.permission.READ_MEDIA_IMAGES
+    else
+        Manifest.permission.READ_EXTERNAL_STORAGE
+
+    // 2) State
+    var granted by remember {
+        mutableStateOf(
+            ContextCompat.checkSelfPermission(context, permission) == PackageManager.PERMISSION_GRANTED
+        )
+    }
+    var photos by remember { mutableStateOf&lt;List&lt;Uri&gt;&gt;(emptyList()) }
+    var loading by remember { mutableStateOf(false) }
+
+    // 3) Launcher xin quyền: kết quả (true/false) được ghi vào state
+    val launcher = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { isGranted -> granted = isGranted }
+
+    // 4) Side-effects
+    LaunchedEffect(Unit) {                      // vào màn hình: chưa có quyền thì xin
+        if (!granted) launcher.launch(permission)
+    }
+    LaunchedEffect(granted) {                   // mỗi khi granted đổi thành true → tải ảnh
+        if (granted) {
+            loading = true
+            photos = loadImages(context)        // suspend, chạy trên IO thread
+            loading = false
+        }
+    }
+
+    // 5) UI = f(granted, loading, photos)
+    Scaffold(
+        topBar = { TopAppBar(title = { Text("Gallery (${photos.size})") }) }
+    ) { innerPadding ->
+        Box(
+            modifier = Modifier.padding(innerPadding).fillMaxSize(),
+            contentAlignment = Alignment.Center
+        ) {
+            when {
+                !granted -> Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    Text("Ứng dụng cần quyền đọc ảnh")
+                    Spacer(Modifier.height(8.dp))
+                    Button(onClick = { launcher.launch(permission) }) { Text("Cấp quyền") }
+                }
+                loading -> CircularProgressIndicator()
+                photos.isEmpty() -> Text("Không tìm thấy ảnh nào")
+                else -> PhotoGrid(photos = photos, onPhotoClick = { uri ->
+                    // 6) Mở Activity mới, gửi URI dạng String
+                    val intent = Intent(context, PhotoActivity::class.java)
+                        .putExtra(PhotoActivity.EXTRA_URI, uri.toString())
+                    context.startActivity(intent)
+                })
+            }
+        }
+    }
+}
+
+@Composable
+fun PhotoGrid(photos: List&lt;Uri&gt;, onPhotoClick: (Uri) -> Unit) {
+    LazyVerticalGrid(
+        columns = GridCells.Adaptive(minSize = 110.dp),      // xoay ngang tự thêm cột
+        contentPadding = PaddingValues(4.dp),
+        horizontalArrangement = Arrangement.spacedBy(4.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+        modifier = Modifier.fillMaxSize()
+    ) {
+        items(photos, key = { it.toString() }) { uri ->
+            Card(                                            // = CardView
+                onClick = { onPhotoClick(uri) },
+                shape = RoundedCornerShape(8.dp)
+            ) {
+                AsyncImage(
+                    model = uri,                             // Coil đọc được content:// URI
+                    contentDescription = null,
+                    contentScale = ContentScale.Crop,        // lấp đầy ô vuông
+                    modifier = Modifier.aspectRatio(1f)      // ô vuông
+                )
+            }
+        }
+    }
+}</code></pre></div>
+      <div class="callout tip"><span class="t">Đọc hiểu luồng chạy</span>
+        <ol style="margin:0">
+          <li>Lần đầu: <code>granted = false</code> → UI hiện nút “Cấp quyền”; <code>LaunchedEffect(Unit)</code> bật hộp thoại xin quyền.</li>
+          <li>Người dùng bấm Allow → callback ghi <code>granted = true</code> → recompose.</li>
+          <li><code>LaunchedEffect(granted)</code> thấy key đổi → chạy lại: <code>loading = true</code> (UI hiện vòng xoay) → query xong → <code>photos = [...]</code>, <code>loading = false</code> → UI hiện grid.</li>
+        </ol>
+        Bạn không hề gọi “hiện grid”, “ẩn progress” — chỉ đổi state, <code>when</code> tự chọn đúng nhánh.</div></li>
+
+    <li><b>PhotoActivity: hiển thị 1 ảnh (bonus: pinch-zoom)</b>
+      <div class="code" data-file="PhotoActivity.kt"><pre><code class="kt">package com.example.gallery
+
+import android.net.Uri
+import android.os.Bundle
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.compose.foundation.gestures.detectTransformGestures
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.ContentScale
+import coil3.compose.AsyncImage
+
+class PhotoActivity : ComponentActivity() {
+    companion object {
+        const val EXTRA_URI = "uri"            // ≈ public static final String EXTRA_URI
+    }
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        val uri: Uri? = intent.getStringExtra(EXTRA_URI)?.let { Uri.parse(it) }
+        setContent {
+            MaterialTheme {
+                PhotoScreen(uri = uri, onBack = { finish() })
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun PhotoScreen(uri: Uri?, onBack: () -> Unit) {
+    var scale by remember { mutableFloatStateOf(1f) }
+
+    Scaffold(
+        containerColor = Color.Black,
+        topBar = {
+            TopAppBar(
+                title = { Text("Photo") },
+                navigationIcon = {
+                    IconButton(onClick = onBack) {
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+                    }
+                }
+            )
+        }
+    ) { innerPadding ->
+        AsyncImage(
+            model = uri,
+            contentDescription = "Photo",
+            contentScale = ContentScale.Fit,          // hiện trọn ảnh, không cắt
+            modifier = Modifier
+                .padding(innerPadding)
+                .fillMaxSize()
+                .pointerInput(Unit) {                 // bonus: 2 ngón tay để zoom
+                    detectTransformGestures { _, _, zoom, _ ->
+                        scale = (scale * zoom).coerceIn(1f, 5f)
+                    }
+                }
+                .graphicsLayer(scaleX = scale, scaleY = scale)
+        )
+    }
+}</code></pre></div></li>
+
+    <li><b>Chạy thử trên máy ảo</b>
+      <ul>
+        <li>Máy ảo mới thường <b>không có ảnh</b>. Cách nhanh: mở app <b>Camera</b> trên máy ảo chụp vài tấm, hoặc <b>kéo-thả</b> file ảnh từ máy tính vào cửa sổ emulator (ảnh vào thư mục Download và được MediaStore index).</li>
+        <li>Hoặc dùng adb: <code>adb push cat.jpg /sdcard/Pictures/</code> rồi khởi động lại app (có thể cần mở app Files/Photos để hệ thống quét).</li>
+        <li>Lần đầu chạy sẽ hiện hộp thoại xin quyền → chọn <b>Allow</b>. (Android 14 có thêm lựa chọn “Select photos” — chỉ cho phép một số ảnh; khi đó app chỉ thấy các ảnh được chọn.)</li>
+      </ul></li>
+  </ol>
+
+  <h3>14.4 Biến thể: Single-Activity (tham khảo)</h3>
+  <p>Nếu muốn dùng Navigation thay vì Activity mới: URI chứa ký tự <code>/</code> nên phải <b>encode</b> khi đặt vào route.</p>
+  <div class="code" data-file="Kotlin"><pre><code class="kt">NavHost(nav, startDestination = "grid") {
+    composable("grid") {
+        GalleryScreen(onPhotoClick = { uri -> nav.navigate("photo/" + Uri.encode(uri.toString())) })
+    }
+    composable("photo/{uri}") { entry ->
+        val uri = entry.arguments?.getString("uri")?.let { Uri.parse(Uri.decode(it)) }
+        PhotoScreen(uri = uri, onBack = { nav.popBackStack() })
+    }
+}</code></pre></div>
+  <h3>14.5 Lỗi thường gặp</h3>
+  <div class="table-wrap"><table>
+    <tr><th>Triệu chứng</th><th>Nguyên nhân &amp; cách sửa</th></tr>
+    <tr><td>Grid trống dù máy có ảnh</td><td>Chưa cấp quyền, hoặc xin nhầm quyền (dùng READ_EXTERNAL_STORAGE trên Android 13+). Kiểm tra <code>Build.VERSION.SDK_INT</code>.</td></tr>
+    <tr><td>Ảnh không hiện, ô trống</td><td>Thiếu thư viện Coil hoặc dùng <code>Image(painterResource(...))</code> — <code>painterResource</code> chỉ cho <code>R.drawable</code>, không cho URI.</td></tr>
+    <tr><td>App giật/ANR khi mở</td><td>Query MediaStore trên main thread. Phải nằm trong <code>withContext(Dispatchers.IO)</code>.</td></tr>
+    <tr><td>Crash “Unable to find explicit activity class PhotoActivity”</td><td>Quên khai báo <code>&lt;activity android:name=".PhotoActivity"/&gt;</code> trong Manifest.</td></tr>
+    <tr><td>Lỗi “Unresolved reference: items” trong grid</td><td>Import nhầm <code>androidx.compose.foundation.lazy.items</code> (của LazyColumn). Grid cần <code>androidx.compose.foundation.lazy.grid.items</code>.</td></tr>
+  </table></div>
+</section>
+
+<!-- ================================================================ 15 -->
+<section class="chapter" id="c15">
+  <div class="chapter-head"><div class="chapter-num">15</div><h2>Bài tập 2 — Student Management App (version 2)</h2></div>
+  <div class="grid2">
+    <div class="callout info" style="margin-top:0"><span class="t">Đề bài (W5-Homework02 with Jetpack Compose)</span>
+      <ul style="margin:0;padding-left:18px">
+        <li>Nhập thông tin SV (họ tên, ngày sinh, lớp, giới tính)</li>
+        <li>Lưu bằng file text (định dạng tự chọn)</li>
+        <li>Hiển thị danh sách SV</li>
+        <li>Chọn 1 SV để <b>sửa</b> hoặc <b>xoá</b> rồi tải lại danh sách</li>
+        <li><b>Version 2:</b> RecyclerView cho danh sách · Spinner chọn lớp · ô tìm kiếm có AutoComplete theo tên · nút đổi layout grid/linear · dùng <b>JSON</b></li>
+      </ul></div>
+    <figure style="margin-top:0"><img src="images/hw2-mockup.jpg" alt="Mockup bài tập 2" loading="lazy"><figcaption>Mockup trong đề (slide 90)</figcaption></figure>
+  </div>
+
+  <h3>15.1 Ánh xạ yêu cầu → Compose</h3>
+  <div class="table-wrap"><table>
+    <tr><th>Yêu cầu (tư duy View)</th><th>Làm bằng Compose</th><th>Mục tham khảo</th></tr>
+    <tr><td>RecyclerView</td><td><code>LazyColumn</code> + <code>items(list, key = { it.id })</code></td><td>10</td></tr>
+    <tr><td>Nút đổi grid/linear (đổi LayoutManager)</td><td>State <code>isGrid</code> + <code>if (isGrid) LazyVerticalGrid else LazyColumn</code></td><td>4, 10.9</td></tr>
+    <tr><td>Spinner chọn lớp</td><td><code>OutlinedTextField(readOnly)</code> + <code>DropdownMenu</code></td><td>15.4</td></tr>
+    <tr><td>AutoCompleteTextView</td><td><code>OutlinedTextField</code> + <code>DropdownMenu</code> gợi ý (không lấy focus)</td><td>15.4</td></tr>
+    <tr><td>RadioGroup giới tính</td><td>1 state <code>gender</code> + <code>RadioButton</code> + <code>Modifier.selectable</code></td><td>6.5</td></tr>
+    <tr><td>2 Activity (List, Information)</td><td>1 Activity + <code>NavHost</code>: route <code>"list"</code>, <code>"form/{id}"</code></td><td>12.2</td></tr>
+    <tr><td>Lưu file JSON</td><td><code>org.json</code> (có sẵn trong Android) + <code>File(filesDir, "students.json")</code></td><td>15.3</td></tr>
+    <tr><td><code>notifyDataSetChanged()</code> sau khi sửa/xoá</td><td>Không cần — danh sách là <code>mutableStateListOf</code></td><td>4.3</td></tr>
+  </table></div>
+
+  <h3>15.2 Kiến trúc &amp; luồng dữ liệu</h3>
+  <div class="filetree">app/src/main/java/com/example/students/
+├─ Student.kt              ← data class + chuyển đổi JSON
+├─ StudentRepository.kt    ← đọc/ghi students.json
+├─ MainActivity.kt         ← setContent { StudentApp(repo) } — NavHost + state chung
+├─ StudentListScreen.kt    ← màn "Students": search, list/grid, Add
+├─ StudentFormScreen.kt    ← màn "Student Information": thêm/sửa/xoá
+└─ Components.kt           ← SearchBoxWithSuggestions, ClassDropdown, Avatar, StudentRow...</div>
+  <div class="card" style="font-family:var(--mono);font-size:13px;line-height:1.8;overflow-x:auto;white-space:pre">StudentApp()                          ← sở hữu: students = mutableStateListOf&lt;Student&gt;()
+ ├─ NavHost
+ │   ├─ "list"     → StudentListScreen(students ⬇, onAdd ⬆, onSelect ⬆)
+ │   └─ "form/{id}"→ StudentFormScreen(initial ⬇, onSave ⬆, onDelete ⬆, onBack ⬆)
+ └─ onSave/onDelete: sửa students  →  repo.save(students)  →  ghi students.json
+                                   →  recompose: danh sách tự cập nhật</div>
+  <p>Đây chính là <b>state hoisting</b> (mục 5): cả 2 màn hình cần danh sách → đặt state ở tổ tiên chung <code>StudentApp</code>. Hai màn hình con đều stateless về dữ liệu chung, chỉ nhận dữ liệu và báo sự kiện.</p>
+
+  <h3>15.3 Model &amp; lưu trữ JSON</h3>
+  <div class="code" data-file="Student.kt"><pre><code class="kt">package com.example.students
+
+import org.json.JSONObject
+
+data class Student(
+    val id: Long,
+    val fullName: String,
+    val birthday: String,      // "dd/MM/yyyy"
+    val className: String,
+    val gender: String         // "Male" | "Female" | "Other"
+) {
+    /** "Victoria Niego" → "VN" (dùng cho avatar tròn) */
+    val initials: String
+        get() {
+            val parts = fullName.trim().split(Regex("\\s+")).filter { it.isNotEmpty() }
+            return when (parts.size) {
+                0 -> "?"
+                1 -> parts[0].take(1).uppercase()
+                else -> (parts.first().take(1) + parts.last().take(1)).uppercase()
+            }
+        }
+
+    fun toJson(): JSONObject = JSONObject().apply {
+        put("id", id)
+        put("fullName", fullName)
+        put("birthday", birthday)
+        put("className", className)
+        put("gender", gender)
+    }
+
+    companion object {
+        fun fromJson(o: JSONObject) = Student(
+            id = o.getLong("id"),
+            fullName = o.getString("fullName"),
+            birthday = o.optString("birthday"),
+            className = o.optString("className"),
+            gender = o.optString("gender", "Male")
+        )
+    }
+}
+
+val CLASSES = listOf("19KTPM1", "19KTPM2", "19KTPM3", "20CTT1", "20CTT2")
+val GENDERS = listOf("Male", "Female", "Other")</code></pre></div>
+  <div class="code" data-file="StudentRepository.kt"><pre><code class="kt">package com.example.students
+
+import android.content.Context
+import org.json.JSONArray
+import org.json.JSONException
+import java.io.File
+
+class StudentRepository(context: Context) {
+    private val file = File(context.filesDir, "students.json")   // /data/data/&lt;pkg&gt;/files/
+
+    fun load(): List&lt;Student&gt; {
+        if (!file.exists()) return emptyList()
+        return try {
+            val arr = JSONArray(file.readText())
+            List(arr.length()) { i -> Student.fromJson(arr.getJSONObject(i)) }
+        } catch (e: JSONException) {
+            emptyList()                       // file hỏng → bắt đầu lại danh sách rỗng
+        }
+    }
+
+    fun save(students: List&lt;Student&gt;) {
+        val arr = JSONArray()
+        students.forEach { arr.put(it.toJson()) }
+        file.writeText(arr.toString(2))      // indent 2 cho dễ đọc khi mở bằng Device Explorer
+    }
+}</code></pre></div>
+  <p>File <code>students.json</code> sẽ có dạng:</p>
+  <div class="code" data-file="students.json"><pre><code class="kt">[
+  {
+    "id": 1730451234567,
+    "fullName": "Dung Nguyen",
+    "birthday": "01/01/2000",
+    "className": "19KTPM1",
+    "gender": "Male"
+  }
+]</code></pre></div>
+  <div class="compare"><div class="compare-title">So sánh</div><div class="compare-grid">
+    <div><span class="lang java">Java</span><p><code>org.json</code> là <b>cùng thư viện</b> bạn đã dùng trong Java: <code>new JSONObject().put(...)</code>, <code>new JSONArray(text)</code>. <code>file.readText()</code> ≈ <code>Files.readString(path)</code>. <code>apply { }</code> ≈ gọi liên tiếp nhiều method trên cùng object rồi trả về chính nó.</p></div>
+    <div><span class="lang cpp">C++</span><p>Giống dùng <code>nlohmann::json</code>: <code>json j; j["id"] = id;</code> rồi <code>std::ofstream(path) &lt;&lt; j.dump(2);</code>. <code>List(n) { i -> ... }</code> ≈ <code>std::vector</code> khởi tạo bằng generator.</p></div>
+  </div></div>
+  <div class="callout warn"><span class="t">Về I/O trên main thread</span>File JSON vài KB đọc/ghi rất nhanh nên gọi trực tiếp là chấp nhận được cho bài tập. Với dữ liệu lớn, chuyển sang <code>withContext(Dispatchers.IO)</code> như Bài tập 1 (hoặc dùng Room/DataStore).</div>
+
+  <h3>15.4 Các component tái sử dụng</h3>
+  <h4>a) ClassDropdown — thay Spinner</h4>
+  <div class="code" data-file="Components.kt (phần 1)"><pre><code class="kt">package com.example.students
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.*
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.PopupProperties
+
+@Composable
+fun ClassDropdown(selected: String, onSelect: (String) -> Unit) {
+    var expanded by remember { mutableStateOf(false) }
+
+    Box(Modifier.fillMaxWidth()) {
+        OutlinedTextField(
+            value = selected,
+            onValueChange = {},                   // không cho gõ
+            readOnly = true,
+            label = { Text("Class") },
+            trailingIcon = { Icon(Icons.Filled.ArrowDropDown, contentDescription = null) },
+            modifier = Modifier.fillMaxWidth()
+        )
+        // Lớp phủ trong suốt để bắt click (TextField readOnly vẫn "nuốt" sự kiện chạm)
+        Box(
+            Modifier
+                .matchParentSize()
+                .clickable { expanded = true }
+        )
+        DropdownMenu(
+            expanded = expanded,
+            onDismissRequest = { expanded = false }   // bấm ra ngoài → đóng
+        ) {
+            CLASSES.forEach { c ->
+                DropdownMenuItem(
+                    text = { Text(c) },
+                    onClick = { onSelect(c); expanded = false }
+                )
+            }
+        }
+    }
+}</code></pre></div>
+  <p>Ý tưởng: menu “mở/đóng” chỉ là một <code>Boolean</code> state. <code>DropdownMenu(expanded = true)</code> → hiện; <code>false</code> → ẩn. Không có <code>spinner.setAdapter()</code>, không có <code>OnItemSelectedListener</code>. (Material 3 còn có <code>ExposedDropdownMenuBox</code> — chính thức hơn nhưng API đổi qua nhiều phiên bản; cách trên ổn định và dễ hiểu.)</p>
+
+  <h4>b) SearchBoxWithSuggestions — thay AutoCompleteTextView</h4>
+  <div class="code" data-file="Components.kt (phần 2)"><pre><code class="kt">@Composable
+fun SearchBoxWithSuggestions(
+    query: String,
+    onQueryChange: (String) -> Unit,
+    suggestions: List&lt;String&gt;
+) {
+    var expanded by remember { mutableStateOf(false) }
+    // Gợi ý: tên chứa chuỗi đang gõ (không phân biệt hoa thường), tối đa 5
+    val matches = if (query.isBlank()) emptyList() else suggestions
+        .filter { it.contains(query.trim(), ignoreCase = true) && !it.equals(query, ignoreCase = true) }
+        .take(5)
+
+    Box(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)) {
+        OutlinedTextField(
+            value = query,
+            onValueChange = { onQueryChange(it); expanded = true },
+            label = { Text("Search by name") },
+            singleLine = true,
+            leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
+            trailingIcon = {
+                if (query.isNotEmpty()) {
+                    IconButton(onClick = { onQueryChange("") }) {
+                        Icon(Icons.Filled.Clear, contentDescription = "Clear")
+                    }
+                }
+            },
+            modifier = Modifier.fillMaxWidth()
+        )
+        DropdownMenu(
+            expanded = expanded &amp;&amp; matches.isNotEmpty(),
+            onDismissRequest = { expanded = false },
+            properties = PopupProperties(focusable = false)  // không cướp focus → bàn phím vẫn mở
+        ) {
+            matches.forEach { name ->
+                DropdownMenuItem(
+                    text = { Text(name) },
+                    onClick = { onQueryChange(name); expanded = false }
+                )
+            }
+        }
+    }
+}</code></pre></div>
+
+  <h4>c) Avatar, StudentRow (linear), StudentGridCard (grid)</h4>
+  <div class="code" data-file="Components.kt (phần 3)"><pre><code class="kt">@Composable
+fun Avatar(text: String, size: Dp = 40.dp) {
+    Box(
+        modifier = Modifier
+            .size(size)
+            .clip(CircleShape)
+            .background(MaterialTheme.colorScheme.secondaryContainer),
+        contentAlignment = Alignment.Center
+    ) { Text(text, fontWeight = FontWeight.Bold) }
+}
+
+@Composable
+fun StudentRow(s: Student, onClick: () -> Unit) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(onClick = onClick)              // clickable TRƯỚC padding → cả dòng bấm được
+            .padding(horizontal = 16.dp, vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Avatar(s.initials)
+        Spacer(Modifier.width(12.dp))
+        Column {
+            Text(s.fullName, style = MaterialTheme.typography.titleMedium)
+            Text(s.className, style = MaterialTheme.typography.bodySmall, color = Color.Gray)
+            Text("${s.birthday} - ${s.gender}", style = MaterialTheme.typography.bodySmall, color = Color.Gray)
+        }
+    }
+}
+
+@Composable
+fun StudentGridCard(s: Student, onClick: () -> Unit) {
+    Card(onClick = onClick) {
+        Column(
+            modifier = Modifier.fillMaxWidth().padding(12.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            Avatar(s.initials, size = 56.dp)
+            Spacer(Modifier.height(8.dp))
+            Text(s.fullName, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(s.className, style = MaterialTheme.typography.bodySmall)
+        }
+    }
+}</code></pre></div>
+
+  <h3>15.5 Màn hình danh sách</h3>
+  <div class="code" data-file="StudentListScreen.kt"><pre><code class="kt">package com.example.students
+
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items                // items() cho LazyColumn
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items           // items() cho Grid (2 import cùng tên: OK)
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.List
+import androidx.compose.material.icons.filled.GridView       // cần material-icons-extended
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun StudentListScreen(
+    students: List&lt;Student&gt;,
+    onAdd: () -> Unit,
+    onSelect: (Student) -> Unit
+) {
+    var query by rememberSaveable { mutableStateOf("") }       // giữ khi xoay màn hình
+    var isGrid by rememberSaveable { mutableStateOf(false) }
+
+    // Giá trị dẫn xuất: tính lại mỗi lần recompose, không cần lưu
+    val filtered = students.filter { it.fullName.contains(query.trim(), ignoreCase = true) }
+
+    Scaffold(
+        topBar = {
+            CenterAlignedTopAppBar(
+                title = { Text("Students") },
+                actions = {
+                    IconButton(onClick = { isGrid = !isGrid }) {      // nút đổi layout
+                        Icon(
+                            imageVector = if (isGrid) Icons.AutoMirrored.Filled.List else Icons.Filled.GridView,
+                            contentDescription = "Change layout"
+                        )
+                    }
+                }
+            )
+        },
+        bottomBar = {
+            Button(
+                onClick = onAdd,
+                modifier = Modifier.fillMaxWidth().padding(16.dp)
+            ) { Text("Add student") }
+        }
+    ) { innerPadding ->
+        Column(Modifier.padding(innerPadding).fillMaxSize()) {
+            SearchBoxWithSuggestions(
+                query = query,
+                onQueryChange = { query = it },
+                suggestions = students.map { it.fullName }.distinct()
+            )
+            when {
+                filtered.isEmpty() -> Text(
+                    if (students.isEmpty()) "Chưa có sinh viên. Bấm Add student." else "Không tìm thấy",
+                    modifier = Modifier.padding(16.dp)
+                )
+                isGrid -> LazyVerticalGrid(
+                    columns = GridCells.Fixed(2),
+                    contentPadding = PaddingValues(8.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    items(filtered, key = { it.id }) { s ->
+                        StudentGridCard(s, onClick = { onSelect(s) })
+                    }
+                }
+                else -> LazyColumn {
+                    items(filtered, key = { it.id }) { s ->
+                        StudentRow(s, onClick = { onSelect(s) })
+                        HorizontalDivider()
+                    }
+                }
+            }
+        }
+    }
+}</code></pre></div>
+
+  <h3>15.6 Màn hình thêm / sửa / xoá</h3>
+  <div class="code" data-file="StudentFormScreen.kt"><pre><code class="kt">package com.example.students
+
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.unit.dp
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun StudentFormScreen(
+    initial: Student?,                  // null = thêm mới, khác null = sửa
+    onSave: (Student) -> Unit,
+    onDelete: (Student) -> Unit,
+    onBack: () -> Unit
+) {
+    // State của form: khởi tạo từ dữ liệu cũ (nếu sửa); rememberSaveable để xoay màn hình không mất
+    var name by rememberSaveable { mutableStateOf(initial?.fullName ?: "") }
+    var birthday by rememberSaveable { mutableStateOf(initial?.birthday ?: "") }
+    var className by rememberSaveable { mutableStateOf(initial?.className ?: CLASSES.first()) }
+    var gender by rememberSaveable { mutableStateOf(initial?.gender ?: "Male") }
+    var showError by remember { mutableStateOf(false) }
+    var confirmDelete by remember { mutableStateOf(false) }
+
+    Scaffold(
+        topBar = {
+            TopAppBar(
+                title = { Text(if (initial == null) "Add student" else "Student Information") },
+                navigationIcon = {
+                    IconButton(onClick = onBack) {
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+                    }
+                }
+            )
+        }
+    ) { innerPadding ->
+        Column(
+            modifier = Modifier
+                .padding(innerPadding)
+                .fillMaxSize()
+                .verticalScroll(rememberScrollState())     // form ngắn → Column cuộn là đủ
+                .padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            OutlinedTextField(
+                value = name,
+                onValueChange = { name = it },
+                label = { Text("Full name") },
+                singleLine = true,
+                isError = showError &amp;&amp; name.isBlank(),
+                supportingText = { if (showError &amp;&amp; name.isBlank()) Text("Vui lòng nhập họ tên") },
+                modifier = Modifier.fillMaxWidth()
+            )
+            OutlinedTextField(
+                value = birthday,
+                onValueChange = { birthday = it },
+                label = { Text("Birthday") },
+                placeholder = { Text("dd/MM/yyyy") },
+                singleLine = true,
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                modifier = Modifier.fillMaxWidth()
+            )
+            ClassDropdown(selected = className, onSelect = { className = it })
+
+            Text("Gender", style = MaterialTheme.typography.labelLarge)
+            Row {
+                GENDERS.forEach { g ->
+                    Row(
+                        modifier = Modifier
+                            .selectable(selected = gender == g, onClick = { gender = g })
+                            .padding(end = 12.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        RadioButton(selected = gender == g, onClick = null)
+                        Text(g)
+                    }
+                }
+            }
+
+            Spacer(Modifier.height(16.dp))
+            if (initial != null) {                                  // chỉ hiện khi đang SỬA
+                Button(
+                    onClick = { confirmDelete = true },
+                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFE65100)),
+                    modifier = Modifier.fillMaxWidth()
+                ) { Text("Delete") }
+            }
+            Button(
+                onClick = {
+                    if (name.isBlank()) {
+                        showError = true
+                    } else {
+                        onSave(
+                            Student(
+                                id = initial?.id ?: System.currentTimeMillis(),  // id mới khi thêm
+                                fullName = name.trim(),
+                                birthday = birthday.trim(),
+                                className = className,
+                                gender = gender
+                            )
+                        )
+                    }
+                },
+                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF039BE5)),
+                modifier = Modifier.fillMaxWidth()
+            ) { Text("Save") }
+        }
+    }
+
+    // Dialog cũng là declarative: confirmDelete = true → dialog xuất hiện
+    if (confirmDelete &amp;&amp; initial != null) {
+        AlertDialog(
+            onDismissRequest = { confirmDelete = false },
+            title = { Text("Xoá sinh viên?") },
+            text = { Text("Xoá \"${initial.fullName}\" khỏi danh sách?") },
+            confirmButton = { TextButton(onClick = { onDelete(initial) }) { Text("Xoá") } },
+            dismissButton = { TextButton(onClick = { confirmDelete = false }) { Text("Huỷ") } }
+        )
+    }
+}</code></pre></div>
+  <div class="analogy"><b>Java:</b> <code>new AlertDialog.Builder(this).setTitle(...).setPositiveButton("Xoá", (d, w) -> ...).show();</code> — imperative “show()”. Compose: dialog <b>tồn tại khi state bảo nó tồn tại</b>.</div>
+
+  <h3>15.7 Ghép lại: MainActivity + NavHost</h3>
+  <div class="code" data-file="MainActivity.kt"><pre><code class="kt">package com.example.students
+
+import android.os.Bundle
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.*
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.rememberNavController
+
+class MainActivity : ComponentActivity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        val repo = StudentRepository(applicationContext)
+        setContent {
+            MaterialTheme { StudentApp(repo) }
+        }
+    }
+}
+
+@Composable
+fun StudentApp(repo: StudentRepository) {
+    // STATE CHUNG — được hoist lên đây vì cả 2 màn hình đều dùng
+    val students = remember { mutableStateListOf&lt;Student&gt;().apply { addAll(repo.load()) } }
+    val nav = rememberNavController()
+
+    NavHost(navController = nav, startDestination = "list") {
+        composable("list") {
+            StudentListScreen(
+                students = students,
+                onAdd = { nav.navigate("form/-1") },                 // -1 = thêm mới
+                onSelect = { s -> nav.navigate("form/${s.id}") }
+            )
+        }
+        composable("form/{id}") { entry ->
+            val id = entry.arguments?.getString("id")?.toLongOrNull() ?: -1L
+            val editing = students.find { it.id == id }            // null nếu thêm mới
+            StudentFormScreen(
+                initial = editing,
+                onSave = { s ->
+                    val idx = students.indexOfFirst { it.id == s.id }
+                    if (idx >= 0) students[idx] = s else students.add(s)   // sửa hoặc thêm
+                    repo.save(students)                                    // ghi JSON
+                    nav.popBackStack()                                     // về danh sách
+                },
+                onDelete = { s ->
+                    students.removeAll { it.id == s.id }
+                    repo.save(students)
+                    nav.popBackStack()
+                },
+                onBack = { nav.popBackStack() }
+            )
+        }
+    }
+}</code></pre></div>
+  <div class="code" data-file="app/build.gradle.kts — thêm vào dependencies"><pre><code class="kt">implementation("androidx.navigation:navigation-compose:2.8.5")
+implementation("androidx.compose.material:material-icons-extended")   // icon GridView</code></pre></div>
+  <div class="callout tip"><span class="t">Vì sao “reload list of students” xảy ra tự động?</span><code>students</code> là <code>mutableStateListOf</code>. Khi <code>onDelete</code> gọi <code>removeAll</code>, mọi composable đang đọc list (màn hình danh sách) được đánh dấu cần recompose. Khi <code>popBackStack()</code> đưa bạn về “list”, nó hiển thị dữ liệu mới. Không cần <code>notifyDataSetChanged()</code>, không cần <code>onResume()</code> đọc lại file.</div>
+
+  <h3>15.8 Mô phỏng app hoàn chỉnh</h3>
+  <div class="demo" id="demo-students">
+    <div class="demo-head">Demo: thử toàn bộ luồng — thêm, tìm kiếm có gợi ý, đổi grid/list, sửa, xoá</div>
+    <div class="demo-body split">
+      <div>
+        <p style="margin-top:0">Đây là bản mô phỏng bằng HTML/JS hành xử giống code Kotlin ở trên. Bên dưới là nội dung <code>students.json</code> sau mỗi lần <code>repo.save()</code> và back stack hiện tại.</p>
+        <div class="note">Back stack: <b id="stStack"></b></div>
+        <div class="code" data-file="students.json"><pre><code class="kt" id="stJson"></code></pre></div>
+      </div>
+      <div class="phone"><div class="screen" id="stScreen"></div></div>
+    </div>
+  </div>
+
+  <h3>15.9 Checklist tự đánh giá trước khi nộp</h3>
+  <div class="card" id="checklist"></div>
+  <h3>15.10 Mở rộng (điểm cộng)</h3>
+  <ul>
+    <li><b>DatePicker</b> cho ngày sinh: <code>DatePickerDialog</code> + <code>rememberDatePickerState()</code> của Material 3, chuyển <code>selectedDateMillis</code> sang chuỗi <code>dd/MM/yyyy</code>.</li>
+    <li><b>Lọc theo lớp</b>: thêm một <code>ClassDropdown</code> ở màn hình danh sách (thêm lựa chọn “All”).</li>
+    <li><b>ViewModel</b>: chuyển <code>students</code> + <code>repo</code> vào <code>class StudentViewModel : AndroidViewModel</code>, đọc/ghi file trong <code>viewModelScope.launch(Dispatchers.IO)</code>.</li>
+    <li><b>Kiểm tra ngày sinh hợp lệ</b> bằng <code>SimpleDateFormat("dd/MM/yyyy").apply { isLenient = false }.parse(...)</code> trong try/catch.</li>
+  </ul>
+</section>
+
+<!-- ================================================================ 16 -->
+<section class="chapter" id="c16">
+  <div class="chapter-head"><div class="chapter-num">16</div><h2>Cheat sheet &amp; Quiz</h2></div>
+  <h3>16.1 Cheat sheet: “Ở Java/XML tôi làm X, ở Compose làm gì?”</h3>
+  <div class="table-wrap"><table>
+    <tr><th>Java / XML</th><th>Compose</th></tr>
+    <tr><td><code>setContentView(R.layout.x)</code></td><td><code>setContent { Screen() }</code></td></tr>
+    <tr><td><code>findViewById</code> + <code>setText</code></td><td>Đổi biến state; <code>Text(text = state)</code></td></tr>
+    <tr><td><code>android:layout_width="match_parent"</code></td><td><code>Modifier.fillMaxWidth()</code></td></tr>
+    <tr><td><code>layout_margin</code> / <code>padding</code></td><td><code>Modifier.padding()</code> (trước/sau <code>background</code>)</td></tr>
+    <tr><td><code>LinearLayout</code> (vertical / horizontal)</td><td><code>Column</code> / <code>Row</code></td></tr>
+    <tr><td><code>FrameLayout</code></td><td><code>Box</code></td></tr>
+    <tr><td><code>layout_weight</code></td><td><code>Modifier.weight(1f)</code></td></tr>
+    <tr><td><code>gravity</code> / <code>layout_gravity</code></td><td><code>Arrangement</code> / <code>Alignment</code> / <code>Modifier.align</code></td></tr>
+    <tr><td><code>ScrollView</code></td><td><code>Modifier.verticalScroll(rememberScrollState())</code></td></tr>
+    <tr><td><code>RecyclerView</code> + Adapter + ViewHolder</td><td><code>LazyColumn { items(list) { } }</code></td></tr>
+    <tr><td><code>GridLayoutManager(ctx, 3)</code></td><td><code>LazyVerticalGrid(GridCells.Fixed(3))</code></td></tr>
+    <tr><td><code>notifyDataSetChanged()</code></td><td>(không cần) — dùng <code>mutableStateListOf</code></td></tr>
+    <tr><td><code>setOnClickListener</code></td><td><code>onClick = { }</code> / <code>Modifier.clickable { }</code></td></tr>
+    <tr><td><code>EditText</code> + <code>TextWatcher</code></td><td><code>TextField(value, onValueChange)</code></td></tr>
+    <tr><td><code>Spinner</code></td><td><code>DropdownMenu</code> / <code>ExposedDropdownMenuBox</code></td></tr>
+    <tr><td><code>RadioGroup</code></td><td>1 biến state + nhiều <code>RadioButton(selected = ...)</code></td></tr>
+    <tr><td><code>CardView</code></td><td><code>Card</code></td></tr>
+    <tr><td><code>Toolbar</code> / <code>DrawerLayout</code></td><td><code>Scaffold(topBar = { TopAppBar() })</code> / <code>ModalNavigationDrawer</code></td></tr>
+    <tr><td><code>View.setVisibility(GONE)</code></td><td><code>if (visible) { Composable() }</code></td></tr>
+    <tr><td><code>onSaveInstanceState</code></td><td><code>rememberSaveable</code></td></tr>
+    <tr><td><code>AlertDialog.Builder().show()</code></td><td><code>if (show) AlertDialog(...)</code></td></tr>
+    <tr><td>Glide / Picasso</td><td>Coil <code>AsyncImage(model = url)</code></td></tr>
+    <tr><td><code>startActivity(intent)</code></td><td>Như cũ, hoặc <code>navController.navigate("route")</code></td></tr>
+  </table></div>
+
+  <h3>16.2 Quiz tự kiểm tra <span class="score" id="quizScore"></span></h3>
+  <div id="quiz"></div>
+
+  <h3>16.3 Tài liệu tham khảo (slide 93)</h3>
+  <ul>
+    <li>Jetpack Compose basics (codelab): <a href="https://developer.android.com/codelabs/jetpack-compose-basics" target="_blank" rel="noopener">developer.android.com/codelabs/jetpack-compose-basics</a></li>
+    <li>Jetpack Compose Tutorial: <a href="https://www.jetpackcompose.net" target="_blank" rel="noopener">jetpackcompose.net</a></li>
+    <li>Google’s Compose UI Guides: <a href="https://developer.android.com/develop/ui/compose/documentation" target="_blank" rel="noopener">developer.android.com/develop/ui/compose/documentation</a></li>
+    <li>Coil: <a href="https://github.com/coil-kt/coil" target="_blank" rel="noopener">github.com/coil-kt/coil</a></li>
+  </ul>
+</section>
+
+<footer>W05 · Jetpack Compose — trang học tổng hợp từ slide A18 (Dung Nguyen) · Phiên bản thư viện trong trang có thể đã có bản mới hơn; Android Studio sẽ gợi ý cập nhật.</footer>
+</div>
+</main>
+</div>
+<button class="icon-btn backtop" id="backTop" aria-label="Lên đầu trang">↑</button>
+<script src="script.js"></script>
+</body>
+</html>

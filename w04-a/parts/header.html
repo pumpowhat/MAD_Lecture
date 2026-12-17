@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MAD Course Week 04-a: List-Based Widgets, Adapters, HorizontalScrollView &amp; Storage</title>
+  
+  <!-- Google Fonts: Inter & Fira Code -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600;700&family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  
+  <!-- Mermaid.js for Visual Architecture Diagrams -->
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+  <script>
+    mermaid.initialize({
+      startOnLoad: true,
+      theme: 'default',
+      themeVariables: {
+        fontFamily: 'Inter, sans-serif',
+        fontSize: '14px',
+        primaryColor: '#e0e7ff',
+        primaryTextColor: '#1e293b',
+        primaryBorderColor: '#6366f1',
+        lineColor: '#64748b'
+      }
+    });
+  </script>
+
+  <!-- External Stylesheet -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- Top Reading Progress Indicator -->
+  <div class="reading-progress-track">
+    <div id="readingProgressBar" class="reading-progress-bar"></div>
+  </div>
+
+  <!-- Top Fixed Header -->
+  <header class="top-nav">
+    <div class="nav-left">
+      <button id="menuToggleBtn" class="menu-toggle-btn" aria-label="Toggle navigation menu">
+        <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+      </button>
+      <a href="#overview" class="brand-link">
+        <div class="brand-badge">MAD W04-A</div>
+        <div class="brand-text">
+          <span class="brand-title">Mobile App Development</span>
+          <span class="brand-sub">List Widgets, Adapters &amp; File IO</span>
+        </div>
+      </a>
+    </div>
+
+    <div class="nav-center">
+      <div class="progress-pill">
+        <div class="progress-pill-track">
+          <div id="progressPillFill" class="progress-pill-fill" style="width: 0%;"></div>
+        </div>
+        <span id="progressPillText" class="progress-pill-text">0% Hoàn thành</span>
+      </div>
+    </div>
+
+    <div class="nav-right">
+      <button id="searchTrigger" class="search-trigger-btn" title="Tìm kiếm bài học (Ctrl+K)">
+        <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+        <span class="search-btn-text">Tìm kiếm...</span>
+        <kbd class="search-kbd">Ctrl K</kbd>
+      </button>
+
+      <button id="themeToggleBtn" class="icon-btn" title="Chuyển chế độ sáng/tối (T)" aria-label="Toggle theme">
+        <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <div class="app-container">
+
+    <!-- Fixed Sidebar Navigation -->
+    <aside id="sidebar" class="sidebar">
+      <div class="sidebar-header">
+        <span class="sidebar-label">MỤC LỤC GIÁO TRÌNH W04-A</span>
+        <span class="sidebar-sub">48 Slides • 6 Chapters • 6 Labs • 3 Tools</span>
+      </div>
+
+      <nav class="sidebar-nav">
+        <!-- Overview Link -->
+        <a href="#overview" class="nav-item-link active">
+          <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+          <span>Khóa Học &amp; Roadmap</span>
+        </a>
+
+        <!-- Chapter 1 -->
+        <div class="nav-group-title">01. ADAPTER PATTERN ARCHITECTURE</div>
+        <a href="#ch1-adapter" class="nav-item-link"><span class="nav-dot"></span>Chương 1 Tổng Quan</a>
+        <a href="#lesson-1-1" class="nav-item-link sub-link">1.1 Pipeline Data-Adapter-AdapterView</a>
+        <a href="#lesson-1-2" class="nav-item-link sub-link">1.2 Họ AdapterView: List, Grid, Spinner</a>
+        <a href="#lesson-1-3" class="nav-item-link sub-link">1.3 Phân Cấp Adapter: BaseAdapter &amp; ArrayAdapter</a>
+        <a href="#lesson-1-4" class="nav-item-link sub-link">1.4 ArrayAdapter: "Data Beautifier" &amp; toString()</a>
+        <a href="#lab-01" class="nav-item-link lab-link"><span class="badge-lab">Lab 01</span> Custom Object Binding</a>
+        <a href="#quiz-01" class="nav-item-link quiz-link"><span class="badge-quiz">Quiz 01</span> Trắc Nghiệm Ch 01</a>
+
+        <!-- Chapter 2 -->
+        <div class="nav-group-title">02. SIMPLE LISTVIEW (DEMO 8.1)</div>
+        <a href="#ch2-simple-listview" class="nav-item-link"><span class="nav-dot"></span>Chương 2 Tổng Quan</a>
+        <a href="#lesson-2-1" class="nav-item-link sub-link">2.1 Layout Chuẩn: simple_list_item_1</a>
+        <a href="#lesson-2-2" class="nav-item-link sub-link">2.2 Khởi Tạo ArrayAdapter &amp; Tham Số</a>
+        <a href="#lesson-2-3" class="nav-item-link sub-link">2.3 Sự Kiện Chạm: setOnItemClickListener</a>
+        <a href="#lesson-2-4" class="nav-item-link sub-link">2.4 Xử Lý 200+ Dòng &amp; Scroll Mượt</a>
+        <a href="#lab-02" class="nav-item-link lab-link"><span class="badge-lab">Lab 02</span> City Selector ListView</a>
+        <a href="#quiz-02" class="nav-item-link quiz-link"><span class="badge-quiz">Quiz 02</span> Trắc Nghiệm Ch 02</a>
+
+        <!-- Chapter 3 -->
+        <div class="nav-group-title">03. CUSTOM LISTVIEW &amp; RECYCLING</div>
+        <a href="#ch3-custom-listview" class="nav-item-link"><span class="nav-dot"></span>Chương 3 Tổng Quan</a>
+        <a href="#lesson-3-1" class="nav-item-link sub-link">3.1 Layout Từng Dòng: hd_list_item1.xml</a>
+        <a href="#lesson-3-2" class="nav-item-link sub-link">3.2 Xây Dựng MyListAdapter Kế Thừa</a>
+        <a href="#lesson-3-3" class="nav-item-link sub-link">3.3 Override getView() &amp; LayoutInflater</a>
+        <a href="#lesson-3-4" class="nav-item-link sub-link">3.4 Cơ Chế Tái Sử Dụng convertView</a>
+        <a href="#lesson-3-5" class="nav-item-link sub-link">3.5 Mẫu Thiết Kế ViewHolder Tối Ưu</a>
+        <a href="#lv-simulator" class="nav-item-link simulator-link"><span class="badge-sim">Tool 1</span> ListView Playground</a>
+        <a href="#lab-03" class="nav-item-link lab-link"><span class="badge-lab">Lab 03</span> Pokemon Pokedex Card</a>
+        <a href="#quiz-03" class="nav-item-link quiz-link"><span class="badge-quiz">Quiz 03</span> Trắc Nghiệm Ch 03</a>
+
+        <!-- Chapter 4 -->
+        <div class="nav-group-title">04. HORIZONTALSCROLLVIEW &amp; CONSTRAINTSET</div>
+        <a href="#ch4-horizontal-scroll" class="nav-item-link"><span class="nav-dot"></span>Chương 4 Tổng Quan</a>
+        <a href="#lesson-4-1" class="nav-item-link sub-link">4.1 Cơ Chế Cuộn Ngang &amp; Quy Tắc 1 Con</a>
+        <a href="#lesson-4-2" class="nav-item-link sub-link">4.2 Bơm View Động (Dynamic View Inflation)</a>
+        <a href="#lesson-4-3" class="nav-item-link sub-link">4.3 Shape Drawable: Nút Tròn btn_background</a>
+        <a href="#lesson-4-4" class="nav-item-link sub-link">4.4 Đổi Màu Nền Động: mutate() Drawable</a>
+        <a href="#lesson-4-5" class="nav-item-link sub-link">4.5 Ràng Buộc Bằng Code: ConstraintSet</a>
+        <a href="#hscroll-simulator" class="nav-item-link simulator-link"><span class="badge-sim">Tool 2</span> HScrollView Sandbox</a>
+        <a href="#lab-04" class="nav-item-link lab-link"><span class="badge-lab">Lab 04</span> Color Palette Picker</a>
+        <a href="#quiz-04" class="nav-item-link quiz-link"><span class="badge-quiz">Quiz 04</span> Trắc Nghiệm Ch 04</a>
+
+        <!-- Chapter 5 -->
+        <div class="nav-group-title">05. FILE STORAGE FOR LIST DATA</div>
+        <a href="#ch5-file-storage" class="nav-item-link"><span class="nav-dot"></span>Chương 5 Tổng Quan</a>
+        <a href="#lesson-5-1" class="nav-item-link sub-link">5.1 Đọc Tệp Raw Resource: openRawResource</a>
+        <a href="#lesson-5-2" class="nav-item-link sub-link">5.2 Internal Storage: openFileOutput/Input</a>
+        <a href="#lesson-5-3" class="nav-item-link sub-link">5.3 Lưu Theo Vòng Đời: onPause &amp; onStart</a>
+        <a href="#lesson-5-4" class="nav-item-link sub-link">5.4 Lưu Trữ SD Card &amp; Runtime Permissions</a>
+        <a href="#lesson-5-5" class="nav-item-link sub-link">5.5 Xóa Tệp Tin &amp; Thao Tác Thư Mục</a>
+        <a href="#lab-05" class="nav-item-link lab-link"><span class="badge-lab">Lab 05</span> To-Do List Persistent File</a>
+        <a href="#quiz-05" class="nav-item-link quiz-link"><span class="badge-quiz">Quiz 05</span> Trắc Nghiệm Ch 05</a>
+
+        <!-- Chapter 6 -->
+        <div class="nav-group-title">06. CASE STUDY: STUDENT MANAGEMENT APP</div>
+        <a href="#ch6-case-study" class="nav-item-link"><span class="nav-dot"></span>Chương 6 Tổng Quan</a>
+        <a href="#lesson-6-1" class="nav-item-link sub-link">6.1 Phân Tích Đề Bài &amp; Kiến Trúc 3 Tầng</a>
+        <a href="#lesson-6-2" class="nav-item-link sub-link">6.2 Thiết Kế Model Class: Student</a>
+        <a href="#lesson-6-3" class="nav-item-link sub-link">6.3 Cơ Chế Serialize/Deserialize File Text</a>
+        <a href="#lesson-6-4" class="nav-item-link sub-link">6.4 Màn Hình 1: Nhập Liệu &amp; Class Picker</a>
+        <a href="#lesson-6-5" class="nav-item-link sub-link">6.5 Màn Hình 2: Danh Sách &amp; StudentAdapter</a>
+        <a href="#lesson-6-6" class="nav-item-link sub-link">6.6 Màn Hình 3: Sửa &amp; Xóa Sinh Viên</a>
+        <a href="#student-sandbox" class="nav-item-link simulator-link"><span class="badge-sim">Tool 3</span> Student DB Sandbox</a>
+        <a href="#lab-06" class="nav-item-link lab-link"><span class="badge-lab">Lab 06</span> Hoàn Thiện Homework 01</a>
+        <a href="#quiz-06" class="nav-item-link quiz-link"><span class="badge-quiz">Quiz 06</span> Trắc Nghiệm Ch 06</a>
+
+        <!-- Chapter 7 -->
+        <div class="nav-group-title">07. CHEAT SHEETS &amp; MATRICES</div>
+        <a href="#cs-adapter-methods" class="nav-item-link sub-link">Các Phương Thức Adapter</a>
+        <a href="#cs-adapterview-matrix" class="nav-item-link sub-link">Ma Trận Họ AdapterView</a>
+        <a href="#cs-storage-options" class="nav-item-link sub-link">So Sánh Lưu Trữ Tệp Dữ Liệu</a>
+        <a href="#cs-constraintset-api" class="nav-item-link sub-link">Bảng Tra Cứu ConstraintSet</a>
+
+        <!-- Chapter 8 -->
+        <div class="nav-group-title">08. FINAL REVIEW &amp; CAPSTONE</div>
+        <a href="#review-mindmap" class="nav-item-link sub-link">Sơ Đồ Tư Duy Toàn Tuần</a>
+        <a href="#review-qa" class="nav-item-link sub-link">15 Câu Hỏi Phỏng Vấn &amp; Thi Cử</a>
+        <a href="#review-final-quiz" class="nav-item-link quiz-link"><span class="badge-quiz">Final Quiz</span> Kiểm Tra Tổng Hợp W04-A</a>
+        <a href="#review-capstone" class="nav-item-link lab-link"><span class="badge-lab">Capstone</span> School Management System</a>
+      </nav>
+    </aside>
+
+    <!-- Main Content Stream -->
+    <main class="main-content">
+
+      <!-- Course Hero & Overview Section -->
+      <section id="overview" class="hero-section">
+        <div class="hero-badge">MOBILE APPLICATION DEVELOPMENT • TUẦN 04-A</div>
+        <h1 class="hero-title">List-Based Widgets, Adapters, HorizontalScrollView &amp; File IO</h1>
+        <p class="hero-lead">
+          Giáo trình tự học chuyên sâu chuyển hóa toàn bộ 48 slide bài giảng (A08 p1, A08 p2, W4-Practice01, W4-Homework01) thành một hệ sinh thái học tập hoàn chỉnh. Nắm vững mô hình kiến trúc Adapter Pattern, quy trình tái sử dụng giao diện convertView, mẫu thiết kế ViewHolder tối ưu 60fps, lập trình tạo View và liên kết ConstraintSet động, kỹ thuật tuần tự hóa tệp tin văn bản riêng tư và xây dựng toàn diện đồ án thực tế Student Management App.
+        </p>
+
+        <!-- Stats Bar -->
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-number">48</div>
+            <div class="stat-label">Slide Đã Phân Tích &amp; Giảng Dạy</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-number">6</div>
+            <div class="stat-label">Chương Học Chuyên Sâu</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-number">6</div>
+            <div class="stat-label">Phòng Lab Kèm Lời Giải Chi Tiết</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-number">3</div>
+            <div class="stat-label">Interactive Simulators Trực Quan</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-number">15+</div>
+            <div class="stat-label">Câu Hỏi Ôn Thi &amp; Phỏng Vấn Tuyển Dụng</div>
+          </div>
+        </div>
+
+        <!-- Master Learning Roadmap -->
+        <div class="roadmap-card">
+          <h3 class="roadmap-title">
+            <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"/></svg>
+            Lộ Trình Tự Học Tuần 04-A (Learning Pipeline)
+          </h3>
+          <div class="mermaid">
+graph LR
+  subgraph G1 ["1. Kiến Trúc Adapter Pattern"]
+    D["Raw Data\nArray / List / Database"] --> A["Data Adapter\nArrayAdapter, BaseAdapter"]
+    A --> V["AdapterView\nListView, GridView, Spinner"]
+  end
+
+  subgraph G2 ["2. Tối Ưu Hiệu Năng View"]
+    V --> C["Custom ListView\ninflate(R.layout.item)"]
+    C --> R["Recycling Mechanism\nconvertView & ViewHolder Pattern"]
+  end
+
+  subgraph G3 ["3. Dynamic Layouts & Chuyển Động"]
+    R --> H["HorizontalScrollView\nCuộn ngang linh hoạt"]
+    H --> CS["Dynamic ConstraintSet\nconnect(), centerVertically()"]
+  end
+
+  subgraph G4 ["4. Lưu Trữ & Đồ Án Thực Tế"]
+    CS --> F["File Storage Engine\nopenFileOutput / openFileInput"]
+    F --> APP["Capstone Project\nStudent Management App CRUD"]
+  end
+
+  style G1 fill:#eef2ff,stroke:#6366f1,stroke-width:2px
+  style G2 fill:#ecfdf5,stroke:#10b981,stroke-width:2px
+  style G3 fill:#fef3c7,stroke:#f59e0b,stroke-width:2px
+  style G4 fill:#fdf2f8,stroke:#ec4899,stroke-width:2px
+  style APP fill:#ede9fe,stroke:#8b5cf6,stroke-width:3px
+          </div>
+        </div>
+      </section>

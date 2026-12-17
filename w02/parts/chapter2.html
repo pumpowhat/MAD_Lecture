@@ -1,0 +1,444 @@
+        <!-- ==========================================
+             CHƯƠNG 02: VÒNG ĐỜI VÀ CƠ CHẾ SỐNG CÒN TRONG ANDROID
+             ========================================== -->
+        <section id="chapter-02" class="chapter-container">
+          <div class="chapter-header">
+            <div class="chapter-badge">Chương 02 • Bài giảng A04</div>
+            <h2 class="chapter-title">Cỗ Máy Trạng Thái Vòng Đời (Lifecycle) & Cơ Chế Sống Còn (Life & Death)</h2>
+            <p class="chapter-lead">Khám phá cách Android quản lý vòng đời ứng dụng khi tài nguyên cạn kiệt, cỗ máy 7 trạng thái của Activity, cấu trúc ngăn xếp Back Stack và nguyên nhân sâu xa vì sao xoay màn hình lại hủy hoàn toàn Activity.</p>
+          </div>
+
+          <!-- Lesson 2.1 -->
+          <article id="lesson-2-1" class="lesson-card">
+            <div class="lesson-header">
+              <span class="lesson-id">Bài học 2.1</span>
+              <h3 class="lesson-title">Cơ Chế Sống Còn: Mức Ưu Tiên Tiến Trình & Bộ Hủy LMK (Low-Memory Killer)</h3>
+            </div>
+
+            <div class="concept-grid">
+              <div class="concept-card">
+                <h4 class="concept-title">1. Why does Android kill processes? (Bản chất hệ thống)</h4>
+                <p class="step-desc">
+                  Không giống như hệ điều hành máy tính để bàn (Windows hay macOS) nơi ứng dụng tự quyết định khi nào thoát, <strong>trên Android, ứng dụng hoàn toàn KHÔNG kiểm soát trọn vẹn sự kết thúc vòng đời của mình!</strong><br>
+                  Khi tài nguyên RAM của thiết bị xuống mức thấp tới hạn, trình quản lý bộ nhớ của Linux nhân Android (gọi là <strong>Low-Memory Killer - LMK</strong>) sẽ ra lệnh cưỡng chế tiêu diệt (SIGKILL) bất kỳ tiến trình nào để lấy lại RAM.
+                </p>
+              </div>
+
+              <div class="concept-card">
+                <h4 class="concept-title">2. Bảng Xếp Hạng Ưu Tiên Tiến Trình Bị Hủy (Slide A04 Trang 23)</h4>
+                <p class="step-desc">
+                  Quyết định tiêu diệt tiến trình của hệ điều hành dựa trên mức độ quan trọng đối với người dùng tại thời điểm đó:
+                </p>
+
+                <div class="table-responsive">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Khả Năng Bị Kill</th>
+                        <th>Trạng Thái Tiến Trình (Process State)</th>
+                        <th>Trạng Thái Activity Tương Ứng</th>
+                        <th>Mô Tả & Trải Nghiệm Thực Tế</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr style="background: var(--success-bg);">
+                        <td><strong style="color:var(--success);">Least (Ít nguy cơ nhất - An toàn nhất)</strong></td>
+                        <td><strong>Foreground Process</strong></td>
+                        <td><code>Created</code><br><code>Started</code><br><code>Resumed</code></td>
+                        <td>Ứng dụng đang hiển thị ở tiền cảnh và đang có tiêu điểm (focus) từ người dùng. Hệ thống chỉ kill tiến trình này như là giải pháp đường cùng khi toàn bộ bộ nhớ máy đã sập.</td>
+                      </tr>
+                      <tr style="background: var(--warning-bg);">
+                        <td><strong style="color:var(--warning);">More (Nguy cơ trung bình)</strong></td>
+                        <td><strong>Visible / Background (Lost focus)</strong></td>
+                        <td><code>Paused</code></td>
+                        <td>Activity vẫn nhìn thấy một phần trên màn hình nhưng đã mất tiêu điểm tương tác (ví dụ: bị che bởi một thông báo dạng Popup Dialog, thanh thông báo cuộc gọi, hoặc chế độ chia đôi màn hình Split-screen).</td>
+                      </tr>
+                      <tr style="background: var(--danger-bg);">
+                        <td><strong style="color:var(--danger);">Most (Nguy cơ cao nhất - Bị trảm đầu tiên)</strong></td>
+                        <td><strong>Background Process (Not visible)</strong></td>
+                        <td><code>Stopped</code></td>
+                        <td>Activity hoàn toàn bị che khuất và không còn nhìn thấy (ví dụ: người dùng bấm nút HOME hoặc chuyển sang app khác). Tiến trình được đưa vào hàng đợi LRU (Least-Recently Used) để sẵn sàng bị dọn dẹp khi cần RAM.</td>
+                      </tr>
+                      <tr>
+                        <td><strong>Immediate</strong></td>
+                        <td><strong>Empty Process</strong></td>
+                        <td><code>Destroyed</code></td>
+                        <td>Tiến trình không chứa bất kỳ thành phần nào đang hoạt động, chỉ được giữ lại trong RAM để nếu người dùng mở lại thì nạp nhanh hơn. Sẽ bị dọn dẹp ngay tức thì.</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- Lesson 2.2 -->
+          <article id="lesson-2-2" class="lesson-card">
+            <div class="lesson-header">
+              <span class="lesson-id">Bài học 2.2</span>
+              <h3 class="lesson-title">7 Phương Thức Callback Vòng Đời Của Activity</h3>
+            </div>
+
+            <div class="diagram-container">
+              <div class="mermaid">
+stateDiagram-v2
+    [*] --> NonExistent: App chưa khởi chạy
+    NonExistent --> Created: onCreate()
+    Created --> Started: onStart()
+    Started --> Resumed: onResume()
+    
+    state "RESUMED (Running)" as Resumed {
+        [*] --> InForeground: Có tiêu điểm tương tác
+    }
+    
+    Resumed --> Paused: onPause() [Mất focus / Bị che 1 phần]
+    Paused --> Resumed: onResume() [Lấy lại focus]
+    
+    Paused --> Stopped: onStop() [Không còn nhìn thấy]
+    Stopped --> Started: onRestart() -> onStart() [Mở lại app]
+    
+    Stopped --> Destroyed: onDestroy() [Thoát finish()]
+    Stopped --> NonExistent: Hệ thống Kill Process [Thiếu RAM]
+    Destroyed --> [*]
+              </div>
+              <div class="diagram-caption">Hình 2.1: Cỗ máy trạng thái hoàn chỉnh của Activity Lifecycle trong Android</div>
+            </div>
+
+            <div class="concept-grid">
+              <div class="concept-card">
+                <h4 class="concept-title">Chi Tiết Từng Callback & Nguyên Tắc Vàng</h4>
+                <div class="table-responsive">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Callback</th>
+                        <th>Đặc điểm hiển thị & Focus</th>
+                        <th>Hành động BẮT BUỘC thực hiện</th>
+                        <th>Hành động TUYỆT ĐỐI TRÁNH</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td><code>onCreate()</code></td>
+                        <td>Chưa hiển thị; được gọi đúng 1 lần khi Activity khởi tạo.</td>
+                        <td>Nạp layout XML (<code>setContentView</code>), khởi tạo biến, gắn listener, khôi phục trạng thái từ <code>savedInstanceState</code>.</td>
+                        <td>Thực hiện tác vụ IO mạng dài gây nghẽn luồng chính (Main Thread / UI Thread) làm app bị đơ quá 5 giây (báo lỗi ANR).</td>
+                      </tr>
+                      <tr>
+                        <td><code>onStart()</code></td>
+                        <td>Activity <strong>bắt đầu hiển thị</strong> với người dùng, nhưng chưa thể tương tác bấm chạm.</td>
+                        <td>Đăng ký các bộ lắng nghe cần thiết khi UI xuất hiện (ví dụ: đăng ký BroadcastReceiver theo dõi trạng thái mạng).</td>
+                        <td>Bật các tác vụ nặng tương tác UI vì người dùng chưa thể chạm vào màn hình.</td>
+                      </tr>
+                      <tr>
+                        <td><code>onResume()</code></td>
+                        <td>Activity ở <strong>tiền cảnh (Foreground)</strong> và có tiêu điểm (Interactive Focus).</td>
+                        <td>Khởi động camera preview, kích hoạt hiệu ứng hoạt họa, bộ cảm biến vị trí (Location updates).</td>
+                        <td>Để lãng phí tài nguyên nếu không thực sự cần thiết.</td>
+                      </tr>
+                      <tr>
+                        <td><code>onPause()</code></td>
+                        <td>Activity <strong>mất focus</strong> nhưng vẫn còn nhìn thấy một phần.</td>
+                        <td>Tạm dừng phát video, dừng hoạt họa tiêu tốn CPU, lưu nhẹ các dữ liệu tạm thời chưa commit.</td>
+                        <td><strong>Gọi tác vụ ghi cơ sở dữ liệu lớn hoặc gọi API mạng</strong> vì <code>onPause()</code> phải trả về cực nhanh để Activity tiếp theo kịp xuất hiện!</td>
+                      </tr>
+                      <tr>
+                        <td><code>onStop()</code></td>
+                        <td>Activity <strong>hoàn toàn bị che khuất</strong> (không còn nhìn thấy pixel nào).</td>
+                        <td>Giải phóng các tài nguyên nặng, ngắt kết nối GPS, lưu trạng thái lâu dài xuống Database hoặc SharedPreferences.</td>
+                        <td>Giữ kết nối phần cứng camera hay sensor, làm hao pin khi app nằm dưới nền.</td>
+                      </tr>
+                      <tr>
+                        <td><code>onDestroy()</code></td>
+                        <td>Callback cuối cùng trước khi instance của Activity bị hủy khỏi bộ nhớ.</td>
+                        <td>Dọn dẹp triệt để các luồng (threads), giải phóng Observable/Coroutine để tránh rò rỉ bộ nhớ (Memory Leak).</td>
+                        <td>Nghĩ rằng <code>onDestroy()</code> luôn luôn được gọi! Khi OS kill tiến trình do thiếu RAM ở trạng thái Stopped, <code>onDestroy()</code> hoàn toàn KHÔNG ĐƯỢC GỌI!</td>
+                      </tr>
+                      <tr>
+                        <td><code>onRestart()</code></td>
+                        <td>Được gọi khi Activity từ trạng thái <code>Stopped</code> chuẩn bị quay lại màn hình.</td>
+                        <td>Thực hiện các thiết lập đặc thù chỉ cần làm lại khi tái kích hoạt mà không cần làm lúc mới sinh ra ở <code>onCreate()</code>.</td>
+                        <td>Gắn lặp lại các listener đã gán ở <code>onCreate()</code>.</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- Lesson 2.3 -->
+          <article id="lesson-2-3" class="lesson-card">
+            <div class="lesson-header">
+              <span class="lesson-id">Bài học 2.3</span>
+              <h3 class="lesson-title">Cấu Trúc Ngăn Xếp Task & Activity Back Stack</h3>
+            </div>
+
+            <div class="concept-grid">
+              <div class="concept-card">
+                <h4 class="concept-title">1. Khái Niệm Task & Cơ Chế LIFO</h4>
+                <p class="step-desc">
+                  Một <strong>Task</strong> là một tập hợp các Activity mà người dùng tương tác khi thực hiện một chuỗi công việc cụ thể. Các Activity này được sắp xếp trong một ngăn xếp (stack) gọi là <strong>Back Stack</strong> theo thứ tự <em>Last-In, First-Out (Vào sau, Ra trước)</em>.
+                </p>
+                <div class="diagram-container">
+                  <div class="mermaid">
+flowchart TD
+    subgraph Action1 ["1. Khởi động App"]
+        S1["[Đáy Stack] Activity A (RESUMED) [Đỉnh Stack]"]
+    end
+    subgraph Action2 ["2. Khởi chạy Activity B"]
+        S2_1["[Đáy Stack] Activity A (STOPPED)"]
+        S2_2["Activity B (RESUMED) [Đỉnh Stack]"]
+        S2_1 --> S2_2
+    end
+    subgraph Action3 ["3. Người dùng bấm nút BACK"]
+        S3_1["Activity B bị POP & DESTROY!"]
+        S3_2["Activity A trở lại Đỉnh: onRestart() -> onStart() -> onResume()"]
+    end
+    Action1 -->|"startActivity(intentB)"| Action2
+    Action2 -->|"finish() hoặc phím Back"| Action3
+                  </div>
+                  <div class="diagram-caption">Hình 2.2: Quy trình đẩy vào (Push) và lấy ra (Pop) của ngăn xếp Activity Back Stack</div>
+                </div>
+              </div>
+
+              <div class="concept-card">
+                <h4 class="concept-title">2. Hành Vi Trải Nghiệm Người Dùng</h4>
+                <ul style="padding-left:1.5rem; color:var(--text-muted); line-height:1.7;">
+                  <li>Khi Activity hiện tại khởi động một Activity mới, Activity mới được đẩy lên đỉnh ngăn xếp và nhận tiêu điểm. Activity trước đó bị chặn lại và rơi vào trạng thái <code>Stopped</code>.</li>
+                  <li>Khi người dùng nhấn phím Back hoặc gọi <code>finish()</code>, Activity trên đỉnh bị đẩy ra khỏi ngăn xếp (Popped) và bị tiêu hủy (Destroyed). Activity liền kề phía dưới trở lại đỉnh ngăn xếp và tiếp tục chạy.</li>
+                  <li>Nếu người dùng tiếp tục bấm Back cho đến khi ngăn xếp trống rỗng, Task đó sẽ kết thúc và đưa người dùng về màn hình Home.</li>
+                </ul>
+              </div>
+            </div>
+          </article>
+
+          <!-- Lesson 2.4 -->
+          <article id="lesson-2-4" class="lesson-card">
+            <div class="lesson-header">
+              <span class="lesson-id">Bài học 2.4</span>
+              <h3 class="lesson-title">Thay Đổi Cấu Hình (Configuration Changes) & Xoay Màn Hình</h3>
+            </div>
+
+            <div class="concept-grid">
+              <div class="concept-card">
+                <h4 class="concept-title">1. Bản Chất Hiện Tượng Xoay Màn Hình</h4>
+                <p class="step-desc">
+                  <strong>Hiện tượng:</strong> Khi người dùng xoay điện thoại từ Dọc (Portrait) sang Ngang (Landscape), hệ điều hành Android theo mặc định sẽ <strong>HỦY HOÀN TOÀN instance Activity hiện tại và TẠO MỚI một instance khác!</strong><br>
+                  Chuỗi callback thực thi:
+                  <code>onPause()</code> ➔ <code>onStop()</code> ➔ <code>onDestroy()</code> ➔ <code>onCreate()</code> ➔ <code>onStart()</code> ➔ <code>onResume()</code>.<br>
+                  <strong>Nguyên nhân cốt lõi:</strong> Hướng hiển thị và độ rộng màn hình thay đổi. Android cần nạp lại tài nguyên phù hợp nhất (ví dụ từ thư mục <code>res/layout-land/</code> thay vì <code>res/layout/</code>).<br>
+                  <strong>Mã xoay màn hình (Display Rotation Codes - Slide A04 trang 28):</strong>
+                  <ul style="padding-left:1.5rem; margin-top:0.35rem;">
+                    <li><code>0 - Surface.ROTATION_0</code> (Hướng Bắc - Dọc chuẩn 0°)</li>
+                    <li><code>1 - Surface.ROTATION_90</code> (Hướng Tây - Xoay ngang 90°)</li>
+                    <li><code>2 - Surface.ROTATION_180</code> (Hướng Nam - Dọc ngược 180°)</li>
+                    <li><code>3 - Surface.ROTATION_270</code> (Hướng Đông - Xoay ngang 270°)</li>
+                  </ul>
+                </p>
+              </div>
+
+              <div class="concept-card">
+                <h4 class="concept-title">2. Cách Tiếp Cận Từ Slide A04 vs Kiến Trúc Hiện Đại</h4>
+                <p class="step-desc">
+                  Trong Slide A04 trang 29, giảng viên minh họa cách chặn việc hủy Activity bằng cách khai báo trong Manifest:
+                </p>
+                <div class="code-wrapper">
+                  <div class="code-header">
+                    <span class="code-filename">AndroidManifest.xml & Activity (Cách tiếp cận Slide A04)</span>
+                    <button class="copy-code-btn">Copy</button>
+                  </div>
+                  <pre><code class="language-markup">&lt;!-- Khai báo chặn hủy Activity khi xoay màn hình --&gt;
+&lt;activity android:name=".MainActivity"
+    android:configChanges="orientation|screenSize" /&gt;</code></pre>
+                </div>
+                <div class="code-wrapper">
+                  <div class="code-header">
+                    <span class="code-filename">Đọc hướng xoay trong Kotlin (Slide A04 Trang 29)</span>
+                    <button class="copy-code-btn">Copy</button>
+                  </div>
+                  <pre><code class="language-kotlin">// Lấy thông số góc quay của màn hình thiết bị
+val screenOrientation = (getSystemService(Context.WINDOW_SERVICE) as WindowManager).defaultDisplay.rotation
+when (screenOrientation) {
+    Surface.ROTATION_0 -> Log.i("d", "Hướng dọc chuẩn (0 độ)")
+    Surface.ROTATION_90 -> Log.i("d", "Hướng ngang xoay trái (90 độ)")
+    Surface.ROTATION_180 -> Log.i("d", "Hướng dọc ngược (180 độ)")
+    Surface.ROTATION_270 -> Log.i("d", "Hướng ngang xoay phải (270 độ)")
+}</code></pre>
+                </div>
+                <div class="info-box tip">
+                  <div class="info-box-header">💡 Khuyến nghị công nghiệp (Industry Best Practice)</div>
+                  <p>Google khuyến nghị: <strong>Hạn chế dùng <code>android:configChanges</code></strong> vì nó ngăn cản Android nạp các tài nguyên layout/dimens tối ưu cho màn hình ngang. Cách chuẩn mực hiện đại là để Activity hủy và tái tạo tự nhiên, đồng thời bảo tồn dữ liệu bằng <strong>Android Jetpack ViewModel</strong> hoặc <code>SavedStateHandle</code>.</p>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- Interactive Lifecycle Simulator Tool -->
+          <div id="simulator-section" class="simulator-widget">
+            <div class="simulator-header">
+              <div class="simulator-title">
+                <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"/><path d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                Trình Mô Phỏng Vòng Đời Tương Tác (Live Lifecycle Simulator)
+              </div>
+              <button class="reveal-btn" id="simClearLogBtn">Xóa Log</button>
+            </div>
+            <p style="font-size:0.9rem; color:var(--text-muted); margin-bottom:1rem;">
+              Bấm vào các nút mô phỏng tình huống thực tế bên dưới để quan sát chuỗi callback chuyển trạng thái của Activity và xác suất bị hệ thống Android tiêu diệt:
+            </p>
+
+            <div class="simulator-controls">
+              <button class="sim-btn" id="simBtnLaunch">🚀 1. Mở Ứng Dụng</button>
+              <button class="sim-btn" id="simBtnHome">🏠 2. Bấm Nút HOME</button>
+              <button class="sim-btn" id="simBtnReturn">🔄 3. Mở Lại Từ Recents</button>
+              <button class="sim-btn" id="simBtnCallDialog">📞 4. Cuộc Gọi Đến (Dialog Banner)</button>
+              <button class="sim-btn" id="simBtnCallAccept">📱 5. Nhấc Máy Toàn Màn Hình</button>
+              <button class="sim-btn" id="simBtnCallEnd">📴 6. Kết Thúc Cuộc Gọi</button>
+              <button class="sim-btn" id="simBtnRotate">🔁 7. Xoay Màn Hình (Rotate)</button>
+              <button class="sim-btn danger" id="simBtnFinish">🛑 8. Gọi finish()</button>
+              <button class="sim-btn danger" id="simBtnKill">⚡ 9. OS Thiếu RAM (Kill Process)</button>
+            </div>
+
+            <div class="simulator-display">
+              <div class="sim-state-panel">
+                <span class="sim-state-title">Trạng Thái Activity Hiện Tại</span>
+                <div class="sim-current-badge destroyed" id="simCurrentState">DESTROYED</div>
+                
+                <div style="margin-top:0.75rem; font-size:0.85rem; display:flex; flex-direction:column; gap:0.4rem;">
+                  <div>Tiến trình Linux: <strong id="simProcessState">Chưa khởi chạy</strong></div>
+                  <div>Nguy cơ bị OS Kill: <strong id="simKillLikelihood" style="color:var(--text-dim)">Chưa có</strong></div>
+                </div>
+              </div>
+
+              <div>
+                <span class="sim-state-title" style="display:block; margin-bottom:0.5rem;">Log Chuỗi Callback Hệ Thống (Logcat Real-time)</span>
+                <div class="sim-log-panel" id="simLogPanel">
+                  <div class="sim-log-entry sys">[Hệ Thống] Sẵn sàng mô phỏng. Bấm "1. Mở Ứng Dụng" để bắt đầu...</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Lab 02 -->
+          <div id="lab-02" class="lab-card">
+            <div class="lab-header">
+              <div class="lab-meta">
+                <span class="lab-tag">Thực Hành Cấp Độ 2 • Trung Cấp (Inspection)</span>
+                <h3 class="lab-title">Lab 02: Quan Sát Chuyển Trạng Thái (TransitioningStates App)</h3>
+              </div>
+              <span class="badge badge-success">Thời lượng: 30 phút • Bài tập Lab 4.1 từ Slide A04</span>
+            </div>
+
+            <div class="info-box objectives">
+              <div class="info-box-header">🎯 Mục tiêu Lab</div>
+              <p>Hiện thực trọn vẹn <strong>Lab 4.1 (Slide A04 trang 24 - 26)</strong>: gắn vết (trace) 7 hàm callback bằng <code>Log.i("d", ...)</code>, mô phỏng các kịch bản tương tác người dùng trên Emulator (nhận cuộc gọi, nhấn HOME, tin nhắn SMS) để hiểu tường tận cơ chế chuyển giao trạng thái.</p>
+            </div>
+
+            <div class="task-list">
+              <div class="task-item">
+                <input type="checkbox" class="task-checkbox" data-task-id="lab2-t1">
+                <div class="task-label"><strong>Nhiệm vụ 1:</strong> Tạo giao diện gồm <code>msgET</code> (EditText), <code>exitBtn</code> (Button gọi <code>finish()</code>), và <code>contentTV</code> (TextView).</div>
+              </div>
+              <div class="task-item">
+                <input type="checkbox" class="task-checkbox" data-task-id="lab2-t2">
+                <div class="task-label"><strong>Nhiệm vụ 2:</strong> Ghi đè (override) đầy đủ 7 sự kiện: <code>onCreate</code>, <code>onStart</code>, <code>onResume</code>, <code>onPause</code>, <code>onStop</code>, <code>onDestroy</code>, <code>onRestart</code> với lệnh ghi log chuẩn: <code>Log.i("d", "onXXX")</code>.</div>
+              </div>
+              <div class="task-item">
+                <input type="checkbox" class="task-checkbox" data-task-id="lab2-t3">
+                <div class="task-label"><strong>Nhiệm vụ 3:</strong> Chạy app trên Emulator, mở cửa sổ Logcat (lọc tag <code>tag:d</code>) và thực hiện tuần tự: Bấm nút EXIT -> Bấm nút HOME -> Mở lại app -> Gọi cuộc gọi giả lập vào Emulator.</div>
+              </div>
+            </div>
+
+            <!-- Solution -->
+            <div class="solution-container">
+              <button class="solution-toggle-btn">
+                <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+                Xem Lời Giải & Phân Tích Hiện Tượng Lab 4.1
+              </button>
+              <div class="solution-body">
+                <div class="code-wrapper">
+                  <div class="code-header">
+                    <span class="code-filename">TransitioningStatesActivity.kt</span>
+                    <button class="copy-code-btn">Copy</button>
+                  </div>
+                  <pre><code class="language-kotlin">package com.dnd.transitioningstates
+
+import android.os.Bundle
+import android.util.Log
+import android.widget.Button
+import androidx.appcompat.app.AppCompatActivity
+
+class MainActivity : AppCompatActivity() {
+    private val TAG = "d"
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setContentView(R.layout.activity_main)
+        Log.i(TAG, "onCreate: Activity được khởi tạo lần đầu")
+
+        val exitBtn = findViewById&lt;Button&gt;(R.id.exitBtn)
+        exitBtn.setOnClickListener {
+            Log.i(TAG, "Người dùng nhấn Exit -> Gọi finish()")
+            finish() // Yêu cầu hệ thống đóng Activity này
+        }
+    }
+
+    override fun onStart() {
+        super.onStart()
+        Log.i(TAG, "onStart: Activity bắt đầu nhìn thấy trên màn hình")
+    }
+
+    override fun onResume() {
+        super.onResume()
+        Log.i(TAG, "onResume: Activity có focus tương tác đầy đủ")
+    }
+
+    override fun onPause() {
+        super.onPause()
+        Log.i(TAG, "onPause: Activity mất focus (chuẩn bị bị che khuất)")
+    }
+
+    override fun onStop() {
+        super.onStop()
+        Log.i(TAG, "onStop: Activity hoàn toàn không còn nhìn thấy")
+    }
+
+    override fun onRestart() {
+        super.onRestart()
+        Log.i(TAG, "onRestart: Activity chuẩn bị hiển thị trở lại từ Stopped")
+    }
+
+    override fun onDestroy() {
+        super.onDestroy()
+        Log.i(TAG, "onDestroy: Activity chuẩn bị bị hủy giải phóng khỏi bộ nhớ")
+    }
+}</code></pre>
+                </div>
+
+                <div class="solution-explanation">
+                  <strong>Giải Đáp Các Câu Hỏi Thực Nghiệm Trong Slide (Trang 26):</strong><br>
+                  1. <em>Nhấn nút EXIT:</em> Chuỗi hiển thị là <code>onPause</code> ➔ <code>onStop</code> ➔ <code>onDestroy</code>. Activity được tháo khỏi Back Stack.<br>
+                  2. <em>Nhấn nút HOME:</em> Chuỗi hiển thị là <code>onPause</code> ➔ <code>onStop</code>. <strong>Lưu ý: <code>onDestroy</code> KHÔNG ĐƯỢC GỌI!</strong> Activity vẫn nằm trên bộ nhớ RAM.<br>
+                  3. <em>Mở lại app từ icon:</em> Chuỗi hiển thị là <code>onRestart</code> ➔ <code>onStart</code> ➔ <code>onResume</code>.<br>
+                  4. <em>Nhận cuộc gọi đến (CALL):</em> Nếu cuộc gọi hiển thị dạng Heads-up banner che 1 phần đỉnh màn hình thì chỉ kích hoạt <code>onPause</code>. Nếu người dùng vuốt nhận cuộc gọi toàn màn hình, lập tức kích hoạt <code>onStop</code>.
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Quiz 02 -->
+          <div id="quiz-02" class="quiz-card" data-correct="1" data-explanation="Khi người dùng bấm nút HOME, ứng dụng không còn nhìn thấy nữa nên rơi vào trạng thái STOPPED (onPause -> onStop). Ở trạng thái này, nguy cơ bị Android LMK tiêu diệt khi thiếu RAM là cao nhất (Most likely) trong số các tiến trình đang sống.">
+            <div class="quiz-header">
+              <span class="quiz-badge">Kiểm tra nhanh 02 • Lifecycle & Memory</span>
+              <h4 class="quiz-question">Khi người dùng đang chơi game và nhấn nút HOME để ra màn hình chính đọc tin nhắn, Activity của game sẽ rơi vào trạng thái nào và có nguy cơ gì?</h4>
+            </div>
+            <div class="quiz-options">
+              <div class="quiz-option">A. Trạng thái Resumed; hoàn toàn không có nguy cơ bị kill.</div>
+              <div class="quiz-option">B. Trạng thái Stopped; tiến trình nằm ở nền (Background) và có nguy cơ bị hệ điều hành tiêu diệt cao nhất khi thiếu RAM.</div>
+              <div class="quiz-option">C. Trạng thái Destroyed; game lập tức bị xóa sổ khỏi bộ nhớ và hủy luôn file save.</div>
+              <div class="quiz-option">D. Trạng thái Paused; game vẫn chạy đồ họa 60 FPS bình thường dưới nền.</div>
+            </div>
+            <button class="quiz-submit-btn">Kiểm Tra Câu Trả Lời</button>
+            <div class="quiz-feedback"></div>
+          </div>
+        </section>

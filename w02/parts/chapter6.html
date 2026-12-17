@@ -1,0 +1,335 @@
+        <!-- ==========================================
+             CHƯƠNG 06: FRAGMENT: GIAO DIỆN MODULE HÓA
+             ========================================== -->
+        <section id="chapter-06" class="chapter-container">
+          <div class="chapter-header">
+            <div class="chapter-badge">Chương 06 • Bài giảng A05.b & Dự án Example6</div>
+            <h2 class="chapter-title">Fragment: Kiến Trúc Giao Diện Module Hóa Đa Màn Hình</h2>
+            <p class="chapter-lead">Tìm hiểu sâu về "tiểu Activity" (Sub-activity) ra đời từ Android 3.0 API 11 để phục vụ màn hình máy tính bảng, sự ràng buộc giữa vòng đời Fragment và Activity chủ, kỹ thuật hoán đổi động qua FragmentTransaction và mẫu thiết kế chuẩn Interface Callback.</p>
+          </div>
+
+          <!-- Lesson 6.1 -->
+          <article id="lesson-6-1" class="lesson-card">
+            <div class="lesson-header">
+              <span class="lesson-id">Bài học 6.1</span>
+              <h3 class="lesson-title">Bản Chất Của Fragment & Sự Ra Đời Từ Android 3.0 (API 11)</h3>
+            </div>
+
+            <div class="concept-grid">
+              <div class="concept-card">
+                <h4 class="concept-title">1. What is a Fragment? (Khái niệm cốt lõi)</h4>
+                <p class="step-desc">
+                  Một <strong>Fragment</strong> đại diện cho một phần hành vi hoặc một phần giao diện người dùng (UI) bên trong một <code>FragmentActivity</code>. Bạn có thể kết hợp nhiều Fragment vào một Activity duy nhất để xây dựng giao diện đa bảng điều khiển (multi-pane UI), hoặc tái sử dụng một Fragment ở nhiều Activity khác nhau.
+                </p>
+              </div>
+
+              <div class="concept-card">
+                <h4 class="concept-title">2. Bối Cảnh Lịch Sử & Vấn Đề Mà Fragment Giải Quyết</h4>
+                <p class="step-desc">
+                  Trước Android 3.0 Honeycomb (API 11), mỗi màn hình chỉ có thể là một Activity riêng rẽ. Khi máy tính bảng (Tablet) màn hình lớn 10 inch ra đời, việc chỉ hiển thị một danh sách đơn giản trên toàn màn hình gây lãng phí không gian nghiêm trọng.<br>
+                  Fragment ra đời như một <strong>"tiểu Activity" (Sub-activity)</strong> cho phép chia màn hình tablet thành 2 cột: Cột trái chứa danh sách (<code>ListFragment</code>) và Cột phải chứa chi tiết (<code>DetailFragment</code>), trong khi trên điện thoại nhỏ thì 2 Fragment này có thể hiển thị tuần tự ở 2 màn hình riêng biệt.
+                </p>
+                <div class="diagram-container">
+                  <div class="mermaid">
+flowchart TD
+    subgraph Tablet ["Giao diện Máy Tính Bảng (1 Màn hình - 2 Cột)"]
+        subgraph MainActTab ["MainActivity duy nhất"]
+            F1["ListFragment (Danh sách)"]
+            F2["DetailFragment (Chi tiết)"]
+        end
+    end
+    
+    subgraph Handset ["Giao diện Điện Thoại (2 Màn hình Tuần Tự)"]
+        subgraph Screen1 ["Màn hình 1 (MainActivity)"]
+            HF1["ListFragment"]
+        end
+        subgraph Screen2 ["Màn hình 2 (DetailActivity)"]
+            HF2["DetailFragment"]
+        end
+    end
+
+    style Tablet fill:#dbeafe,stroke:#1d4ed8,stroke-width:2px
+    style Handset fill:#fef3c7,stroke:#b45309,stroke-width:2px
+                  </div>
+                  <div class="diagram-caption">Hình 6.1: Khả năng tái sử dụng linh hoạt của Fragment trên Tablet và Smartphone</div>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- Lesson 6.2 -->
+          <article id="lesson-6-2" class="lesson-card">
+            <div class="lesson-header">
+              <span class="lesson-id">Bài học 6.2</span>
+              <h3 class="lesson-title">Vòng Đời Phức Hợp 11 Giai Đoạn Của Fragment</h3>
+            </div>
+
+            <div class="concept-grid">
+              <div class="concept-card">
+                <h4 class="concept-title">1. Mối Ràng Buộc Với Vòng Đời Của Activity Chủ</h4>
+                <p class="step-desc">
+                  Vòng đời của Fragment gắn chặt và chịu sự điều khiển trực tiếp từ Activity chủ: khi Activity bị tạm dừng (Paused), toàn bộ Fragment bên trong nó cũng bị tạm dừng; khi Activity bị hủy bỏ (Destroyed), toàn bộ Fragment bên trong nó cũng bị hủy bỏ.
+                </p>
+                <div class="diagram-container">
+                  <div class="mermaid">
+flowchart TD
+    subgraph AttachCreate ["1. Gắn kết & Khởi tạo"]
+        A1["onAttach(Context)"] --> A2["onCreate(Bundle?)"]
+        A2 --> A3["onCreateView(...)<br/>(Bơm phồng layout XML)"]
+        A3 --> A4["onViewCreated(View, Bundle?)"]
+    end
+    
+    subgraph Running ["2. Hoạt động"]
+        A4 --> B1["onStart()"]
+        B1 --> B2["onResume() [Tương tác]"]
+    end
+    
+    subgraph Teardown ["3. Tách rời & Hủy"]
+        B2 --> C1["onPause()"]
+        C1 --> C2["onStop()"]
+        C2 --> C3["onDestroyView()<br/>(HỦY CÂY VIEW XML)"]
+        C3 --> C4["onDestroy()<br/>(Hủy instance Fragment)"]
+        C4 --> C5["onDetach()<br/>(Ngắt kết nối khỏi Activity)"]
+    end
+
+    style A3 fill:#dbeafe,stroke:#1d4ed8,stroke-width:2px
+    style C3 fill:#fee2e2,stroke:#dc2626,stroke-width:2px
+                  </div>
+                  <div class="diagram-caption">Hình 6.2: Toàn cảnh 11 hàm callback vòng đời của Fragment trong Android</div>
+                </div>
+              </div>
+
+              <div class="concept-card">
+                <h4 class="concept-title">2. Cạm Bẫy Bộ Nhớ: onDestroyView() vs onDestroy()</h4>
+                <div class="info-box danger">
+                  <div class="info-box-header">⚠️ Nguy Cơ Rò Rỉ Bộ Nhớ (Memory Leak) Thường Gặp Khi Thi</div>
+                  <p>
+                    Khi một Fragment được thêm vào Back Stack (<code>addToBackStack</code>) và bị thay thế (replace) bởi một Fragment khác:<br>
+                    • <strong>View của Fragment bị hủy hoàn toàn:</strong> Phương thức <code>onDestroyView()</code> được gọi để dọn dẹp các widget giao diện khỏi RAM.<br>
+                    • <strong>Nhưng Instance của Fragment thì KHÔNG BỊ HỦY:</strong> Phương thức <code>onDestroy()</code> không được gọi vì Fragment vẫn nằm chờ trong ngăn xếp Back Stack!<br>
+                    • <strong>Hậu quả:</strong> Nếu bạn gán biến tham chiếu đến View hoặc ViewBinding mà không set về <code>null</code> trong <code>onDestroyView()</code>, toàn bộ cây View khổng lồ sẽ bị neo lại trong bộ nhớ, dẫn đến hiện tượng Memory Leak nghiêm trọng!
+                  </p>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- Lesson 6.3 -->
+          <article id="lesson-6-3" class="lesson-card">
+            <div class="lesson-header">
+              <span class="lesson-id">Bài học 6.3</span>
+              <h3 class="lesson-title">Fragment Tĩnh (XML) vs Fragment Động (FragmentTransaction)</h3>
+            </div>
+
+            <div class="concept-grid">
+              <div class="concept-card">
+                <h4 class="concept-title">1. Fragment Tĩnh (Static XML Definition - Slide A05.b Trang 33-34)</h4>
+                <p class="step-desc">
+                  Fragment được khai báo trực tiếp bên trong file layout XML của Activity bằng thẻ <code>&lt;fragment&gt;</code>:
+                </p>
+                <div class="code-wrapper">
+                  <div class="code-header">
+                    <span class="code-filename">activity_main.xml (Fragment Tĩnh)</span>
+                    <button class="copy-code-btn">Copy</button>
+                  </div>
+                  <pre><code class="language-markup">&lt;fragment
+    android:id="@+id/listFragment"
+    android:name="com.dnd.fragmentexample.ListFragment"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    tools:layout="@layout/list_fragment" /&gt;</code></pre>
+                </div>
+                <p style="font-size:0.9rem; color:var(--text-muted); margin-top:0.5rem;">
+                  <em>Hạn chế:</em> Fragment tĩnh được tạo cứng cùng với Activity layout và <strong>KHÔNG THỂ gỡ bỏ hoặc thay thế động tại runtime</strong>.
+                </p>
+              </div>
+
+              <div class="concept-card">
+                <h4 class="concept-title">2. Fragment Động (Dynamic Transactions - Slide A05.b Trang 35-36)</h4>
+                <p class="step-desc">
+                  Sử dụng <code>FragmentManager</code> và <code>FragmentTransaction</code> để thêm, xóa hoặc hoán đổi Fragment tại thời điểm chạy:
+                </p>
+                <div class="code-wrapper">
+                  <div class="code-header">
+                    <span class="code-filename">MainActivity.kt (Thay thế Fragment động)</span>
+                    <button class="copy-code-btn">Copy</button>
+                  </div>
+                  <pre><code class="language-kotlin">// Bắt đầu một giao dịch hoán đổi Fragment
+val ft: FragmentTransaction = supportFragmentManager.beginTransaction()
+
+// Thay thế nội dung trong container placeholder bằng instance mới
+ft.replace(R.id.fragment_container, DetailFragment())
+
+// Đẩy giao dịch vào Back Stack để khi người dùng bấm nút Back sẽ quay lại Fragment trước
+ft.addToBackStack(null)
+
+// Xác nhận cam kết thực hiện giao dịch
+ft.commit()</code></pre>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- Lesson 6.4 -->
+          <article id="lesson-6-4" class="lesson-card">
+            <div class="lesson-header">
+              <span class="lesson-id">Bài học 6.4</span>
+              <h3 class="lesson-title">Kiến Trúc Giao Tiếp Giữa Các Fragment: Mẫu Callback Interface (Dự Án Example6)</h3>
+            </div>
+
+            <div class="concept-grid">
+              <div class="concept-card">
+                <h4 class="concept-title">1. Nguyên Tắc Vàng: Không Bao Giờ Cho 2 Fragment Trò Chuyện Trực Tiếp</h4>
+                <p class="step-desc">
+                  Nếu <code>ListFragment</code> trực tiếp tìm và gọi hàm của <code>DetailFragment</code>, hai Fragment này sẽ bị gắn chặt cứng vào nhau (Tight Coupling). Bạn sẽ không thể tái sử dụng <code>ListFragment</code> ở một Activity khác.<br>
+                  <strong>Giải pháp chuẩn mực của FIT-HCMUS (Example6):</strong> Sử dụng mẫu <strong>Interface Callback</strong> qua Activity chủ trung gian.
+                </p>
+                <div class="diagram-container">
+                  <div class="mermaid">
+sequenceDiagram
+    autonumber
+    participant List as ListFragment
+    participant Main as MainActivity (Host)
+    participant Detail as DetailFragment
+    
+    Note over List: 1. onAttach(Context):<br/>Kiểm tra Activity có implement<br/>OnItemSelectedListener hay không!
+    List->>List: Người dùng bấm nút updateBtn
+    List->>Main: listener.onRssItemSelected("Dữ liệu mới")
+    Main->>Detail: val f = supportFragmentManager.findFragmentById(R.id.detailFragment)<br/>f.setText("Dữ liệu mới")
+    Detail-->>Detail: Cập nhật TextView hiển thị!
+                  </div>
+                  <div class="diagram-caption">Hình 6.3: Luồng giao tiếp chuẩn mực thông qua Interface Callback trong Example6</div>
+                </div>
+              </div>
+
+              <!-- Code from Example6 -->
+              <div class="concept-card">
+                <h4 class="concept-title">2. Mã Nguồn Mẫu Hoàn Chỉnh Trích Xuất Từ Example6-Using Fragments</h4>
+                <div class="code-wrapper">
+                  <div class="code-header">
+                    <span class="code-filename">ListFragment.kt (Định nghĩa Interface & Ép Kiểu An Toàn)</span>
+                    <button class="copy-code-btn">Copy</button>
+                  </div>
+                  <pre><code class="language-kotlin">class ListFragment : Fragment() {
+    private var listener: OnItemSelectedListener? = null
+
+    // 1. Định nghĩa hợp đồng giao tiếp
+    interface OnItemSelectedListener {
+        fun onRssItemSelected(text: String?)
+    }
+
+    // 2. Ép kiểu an toàn ngay khi gắn kết vào Activity
+    override fun onAttach(context: Context) {
+        super.onAttach(context)
+        if (context is OnItemSelectedListener) {
+            listener = context
+        } else {
+            throw ClassCastException("$context bắt buộc phải implement ListFragment.OnItemSelectedListener!")
+        }
+    }
+
+    override fun onCreateView(
+        inflater: LayoutInflater, container: ViewGroup?,
+        savedInstanceState: Bundle?
+    ): View? {
+        val view = inflater.inflate(R.layout.list_fragment, container, false)
+        view.findViewById&lt;Button&gt;(R.id.updateBtn).setOnClickListener {
+            val formatter = SimpleDateFormat("dd MMM yyyy HH:mm:ss", Locale.getDefault())
+            val dateStr = formatter.format(Date())
+            // 3. Gửi thông điệp tới Activity chủ
+            listener?.onRssItemSelected("Cập nhật tin tức: $dateStr")
+        }
+        return view
+    }
+}</code></pre>
+                </div>
+
+                <div class="code-wrapper">
+                  <div class="code-header">
+                    <span class="code-filename">MainActivity.kt (Cầu Nối Điều Phối Giữa 2 Fragment)</span>
+                    <button class="copy-code-btn">Copy</button>
+                  </div>
+                  <pre><code class="language-kotlin">class MainActivity : AppCompatActivity(), ListFragment.OnItemSelectedListener {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setContentView(R.layout.activity_main)
+    }
+
+    // 4. Nhận dữ liệu từ ListFragment và chuyển phát sang DetailFragment
+    override fun onRssItemSelected(text: String?) {
+        val detailFrag = supportFragmentManager.findFragmentById(R.id.detailFragment) as? DetailFragment
+        detailFrag?.setText(text ?: "")
+    }
+}</code></pre>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- Lab 06 -->
+          <div id="lab-06" class="lab-card">
+            <div class="lab-header">
+              <div class="lab-meta">
+                <span class="lab-tag">Thực Hành Cấp Độ 4 • Nâng Cao (Architecture)</span>
+                <h3 class="lab-title">Lab 06: Hiện Thực Master-Detail Fragment System (Example6)</h3>
+              </div>
+              <span class="badge badge-purple">Đồ Án Tuần 2</span>
+            </div>
+
+            <div class="info-box objectives">
+              <div class="info-box-header">🎯 Mục tiêu Lab</div>
+              <p>Hiện thực trọn vẹn dự án <strong>Example6-Using Fragments</strong>: tạo <code>ListFragment</code> và <code>DetailFragment</code> nhúng vào <code>MainActivity</code>, thiết lập giao tiếp hai chiều bằng Interface Callback, và xử lý cập nhật dữ liệu thời gian thực.</p>
+            </div>
+
+            <div class="task-list">
+              <div class="task-item">
+                <input type="checkbox" class="task-checkbox" data-task-id="lab6-t1">
+                <div class="task-label"><strong>Nhiệm vụ 1:</strong> Tạo layout <code>list_fragment.xml</code> với nút bấm <code>updateBtn</code>.</div>
+              </div>
+              <div class="task-item">
+                <input type="checkbox" class="task-checkbox" data-task-id="lab6-t2">
+                <div class="task-label"><strong>Nhiệm vụ 2:</strong> Tạo layout <code>detail_fragment.xml</code> với <code>detailTv</code>.</div>
+              </div>
+              <div class="task-item">
+                <input type="checkbox" class="task-checkbox" data-task-id="lab6-t3">
+                <div class="task-label"><strong>Nhiệm vụ 3:</strong> Hiện thực <code>ListFragment</code> chứa interface <code>OnItemSelectedListener</code> và kiểm tra an toàn trong <code>onAttach()</code>.</div>
+              </div>
+              <div class="task-item">
+                <input type="checkbox" class="task-checkbox" data-task-id="lab6-t4">
+                <div class="task-label"><strong>Nhiệm vụ 4:</strong> Cho <code>MainActivity</code> implement interface và chuyển tiếp chuỗi định dạng ngày giờ sang <code>DetailFragment.setText()</code>.</div>
+              </div>
+            </div>
+
+            <!-- Solution -->
+            <div class="solution-container">
+              <button class="solution-toggle-btn">
+                <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+                Xem Phân Tích Kỹ Thuật Dự Án Mẫu Example6
+              </button>
+              <div class="solution-body">
+                <div class="solution-explanation">
+                  <strong>Tại Sao Kiểm Tra Ép Kiểu Trong onAttach Lại Cực Kỳ Quan Trọng?</strong><br>
+                  Đoạn mã:
+                  <code>listener = if (context is OnItemSelectedListener) context else throw ClassCastException(...)</code>
+                  giúp lập trình viên bắt lỗi ngay tại thời điểm khởi động nếu bất kỳ lập trình viên nào khác trong nhóm đưa <code>ListFragment</code> vào một Activity mà quên implement Interface giao tiếp, thay vì để xảy ra lỗi tiềm ẩn âm thầm lúc người dùng chạm vào nút bấm!
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Quiz 06 -->
+          <div id="quiz-06" class="quiz-card" data-correct="2" data-explanation="Khi Fragment được thay thế với lệnh addToBackStack(), View XML của nó bị phá hủy hoàn toàn (onDestroyView() được gọi) để tiết kiệm bộ nhớ, nhưng instance của Fragment thì vẫn còn tồn tại trong Back Stack (onDestroy() KHÔNG ĐƯỢC GỌI).">
+            <div class="quiz-header">
+              <span class="quiz-badge">Kiểm tra nhanh 06 • Fragment Lifecycle</span>
+              <h4 class="quiz-question">Điều gì xảy ra với Fragment A khi nó bị Fragment B thay thế trong FragmentTransaction có sử dụng addToBackStack(null)?</h4>
+            </div>
+            <div class="quiz-options">
+              <div class="quiz-option">A. Toàn bộ instance Fragment A và View của nó bị hủy hoàn toàn bằng hàm onDestroy().</div>
+              <div class="quiz-option">B. Fragment A tiếp tục chạy song song dưới nền và View vẫn hiển thị.</div>
+              <div class="quiz-option">C. Cây View của Fragment A bị hủy (gọi onDestroyView), nhưng instance của Fragment A vẫn được giữ lại trong bộ nhớ Back Stack.</div>
+              <div class="quiz-option">D. Hệ thống tự động chuyển đổi Fragment A thành một Service chạy nền.</div>
+            </div>
+            <button class="quiz-submit-btn">Kiểm Tra Câu Trả Lời</button>
+            <div class="quiz-feedback"></div>
+          </div>
+        </section>

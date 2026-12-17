@@ -1,0 +1,439 @@
+      <!-- ===================================================================
+           CHAPTER 2: ESSENTIAL UI CONTROLS & EVENT SYSTEM
+           =================================================================== -->
+      <section id="ch2-controls" class="chapter-wrapper">
+        <div class="chapter-header">
+          <div class="chapter-meta">
+            <span class="chapter-tag">CHƯƠNG 02</span>
+            <span class="chapter-reading-time">Thời lượng tự học: ~50 phút</span>
+          </div>
+          <h2 class="chapter-title">Các Điều Khiển Cơ Bản (UI Controls) &amp; Hệ Thống Bắt Sự Kiện</h2>
+          <p class="chapter-desc">
+            Làm chủ các widget giao diện căn bản nhất trong Android: TextView (định dạng văn bản đa sắc thái với Spannable), EditText (chế độ nhập liệu &amp; lắng nghe TextWatcher), 4 kiến trúc xử lý Click Button, cơ chế ScaleType của ImageView, RadioGroup loại trừ lẫn nhau, và thông báo Toast.
+          </p>
+        </div>
+
+        <!-- Lesson 2.1 -->
+        <article id="lesson-2-1" class="lesson-card">
+          <div class="lesson-header">
+            <span class="lesson-badge">BÀI 2.1</span>
+            <h3 class="lesson-title">TextView &amp; Text Styling: Từ Cơ Bản Đến Định Dạng Đa Sắc Thái (Spannable)</h3>
+          </div>
+
+          <div class="concept-box">
+            <h4>1. What is it?</h4>
+            <p>
+              <code>TextView</code> là widget hiển thị văn bản tĩnh hoặc động. Mặc dù trông đơn giản, TextView trong Android hỗ trợ một hệ thống rendering cực kỳ mạnh mẽ gồm phân đoạn chữ (ellipsize), marquee cuộn chữ, và các chuỗi văn bản đa kiểu cách (Spannable Strings).
+            </p>
+          </div>
+
+          <div class="concept-box">
+            <h4>2. Các thuộc tính cốt lõi trong XML</h4>
+            <ul>
+              <li><code>android:textSize="16sp"</code>: Kích thước phông chữ. <strong>Bắt buộc dùng đơn vị <code>sp</code> (scale-independent pixels)</strong> để tôn trọng kích cỡ chữ mà người dùng cài đặt trong phần Cài đặt trợ năng của hệ thống.</li>
+              <li><code>android:textColor="#1E293B"</code> hoặc <code>@color/primary_text</code>: Màu sắc chữ.</li>
+              <li><code>android:textStyle="bold|italic"</code>: Kiểu chữ đậm / nghiêng.</li>
+              <li><code>android:maxLines="2"</code> kết hợp <code>android:ellipsize="end"</code>: Nếu văn bản dài hơn 2 dòng, tự động cắt bỏ và thêm dấu ba chấm (<code>...</code>) ở cuối dòng thứ 2.</li>
+            </ul>
+          </div>
+
+          <div class="concept-box">
+            <h4>3. Nâng cao: Tạo chuỗi chữ đa định dạng với SpannableString</h4>
+            <p>
+              Thay vì phải ghép 3-4 TextView vào một LinearLayout chỉ để làm một từ in đậm hoặc đổi màu, hãy sử dụng <code>SpannableString</code>:
+            </p>
+            <div class="code-wrapper">
+              <button class="copy-code-btn" title="Copy code">Copy</button>
+              <pre><code class="language-kotlin">// Kotlin: Tô màu đỏ và in đậm từ khóa "ĐẶC BIỆT" trong câu
+val text = "Chào mừng bạn đến với chương trình ĐẶC BIỆT của chúng tôi!"
+val spannable = SpannableStringBuilder(text)
+
+// Tìm vị trí bắt đầu và kết thúc của từ khóa
+val start = text.indexOf("ĐẶC BIỆT")
+val end = start + "ĐẶC BIỆT".length
+
+// Áp dụng màu đỏ (ForegroundColorSpan)
+spannable.setSpan(
+    ForegroundColorSpan(Color.RED),
+    start, end,
+    Spannable.SPAN_EXCLUSIVE_EXCLUSIVE
+)
+
+// Áp dụng in đậm (StyleSpan)
+spannable.setSpan(
+    StyleSpan(Typeface.BOLD),
+    start, end,
+    Spannable.SPAN_EXCLUSIVE_EXCLUSIVE
+)
+
+tvMessage.text = spannable</code></pre>
+            </div>
+          </div>
+
+          <div class="task-item">
+            <input type="checkbox" id="task-2-1" class="task-checkbox" data-task-id="ch2-task-1">
+            <label for="task-2-1">Tôi đã hiểu các thuộc tính của TextView, đơn vị sp và kỹ thuật dùng SpannableString.</label>
+          </div>
+        </article>
+
+        <!-- Lesson 2.2 -->
+        <article id="lesson-2-2" class="lesson-card">
+          <div class="lesson-header">
+            <span class="lesson-badge">BÀI 2.2</span>
+            <h3 class="lesson-title">EditText, Input Types &amp; Bộ Lắng Nghe TextWatcher</h3>
+          </div>
+
+          <div class="concept-box">
+            <h4>1. What is it &amp; Input Types?</h4>
+            <p>
+              <code>EditText</code> (kế thừa từ <code>TextView</code>) cho phép người dùng nhập và chỉnh sửa văn bản. Thuộc tính quan trọng nhất là <code>android:inputType</code> vì nó ra lệnh cho bàn phím ảo (Soft Keyboard) hiển thị layout phù hợp:
+            </p>
+            <ul>
+              <li><code>textEmailAddress</code>: Bàn phím có sẵn ký tự <code>@</code> và <code>.com</code>.</li>
+              <li><code>textPassword</code>: Tự động che dấu chấm tròn đen <code>••••</code> bảo mật.</li>
+              <li><code>number</code> / <code>phone</code>: Bàn phím số numeric chuyên dụng.</li>
+              <li><code>textMultiLine</code>: Cho phép người dùng nhấn phím Enter để xuống dòng.</li>
+            </ul>
+          </div>
+
+          <div class="concept-box">
+            <h4>2. Bắt sự kiện gõ chữ thời gian thực với TextWatcher</h4>
+            <p>
+              Để kiểm tra mật khẩu mạnh/yếu hoặc lọc kết quả tìm kiếm ngay khi người dùng vừa gõ phím, ta triển khai <code>TextWatcher</code> gồm 3 phương thức:
+            </p>
+            <div class="mermaid">
+sequenceDiagram
+  autonumber
+  actor User as Người Dùng
+  participant ET as EditText
+  participant TW as TextWatcher
+
+  User->>ET: Nhập ký tự 'a'
+  ET->>TW: beforeTextChanged(s, start, count, after)
+  Note over TW: Gọi trước khi chuỗi s bị thay đổi
+  ET->>TW: onTextChanged(s, start, before, count)
+  Note over TW: Gọi ngay khi ký tự vừa được thêm
+  ET->>TW: afterTextChanged(editable)
+  Note over TW: Nơi lý tưởng để Validate dữ liệu hoặc đổi UI!
+            </div>
+          </div>
+
+          <div class="concept-box">
+            <h4>3. Ví dụ Code: Real-time Validation với afterTextChanged</h4>
+            <div class="code-wrapper">
+              <button class="copy-code-btn" title="Copy code">Copy</button>
+              <pre><code class="language-kotlin">edtEmail.addTextChangedListener(object : TextWatcher {
+    override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
+
+    override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {}
+
+    override fun afterTextChanged(s: Editable?) {
+        val input = s.toString().trim()
+        if (input.isNotEmpty() && !android.util.Patterns.EMAIL_ADDRESS.matcher(input).matches()) {
+            edtEmail.error = "Định dạng email không hợp lệ (vd: user@domain.com)!"
+        } else {
+            edtEmail.error = null // Xóa thông báo lỗi khi hợp lệ
+        }
+    }
+})</code></pre>
+            </div>
+          </div>
+
+          <div class="task-item">
+            <input type="checkbox" id="task-2-2" class="task-checkbox" data-task-id="ch2-task-2">
+            <label for="task-2-2">Tôi đã nắm vững cơ chế inputType và 3 giai đoạn của TextWatcher để xác thực dữ liệu.</label>
+          </div>
+        </article>
+
+        <!-- Lesson 2.3 -->
+        <article id="lesson-2-3" class="lesson-card">
+          <div class="lesson-header">
+            <span class="lesson-badge">BÀI 2.3</span>
+            <h3 class="lesson-title">Button: 4 Kiến Trúc Xử Lý Sự Kiện Click &amp; Đánh Giá Clean Code</h3>
+          </div>
+
+          <div class="concept-box">
+            <h4>1. Tổng quan 4 cách xử lý sự kiện bấm nút</h4>
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Phương pháp</th>
+                    <th>Cách viết</th>
+                    <th>Ưu điểm</th>
+                    <th>Nhược điểm &amp; Đánh giá</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>1. Anonymous Class / Kotlin Lambda</strong></td>
+                    <td><code>btn.setOnClickListener { ... }</code></td>
+                    <td>Trực tiếp, nhanh, code gắn liền với View tương ứng.</td>
+                    <td><strong>Khuyên dùng nhất</strong> trong lập trình hiện đại.</td>
+                  </tr>
+                  <tr>
+                    <td><strong>2. Activity implements OnClickListener</strong></td>
+                    <td><code>class MainActivity : AppCompatActivity(), View.OnClickListener</code> rồi dùng <code>when(v.id)</code></td>
+                    <td>Gộp tất cả sự kiện vào một hàm <code>onClick</code> duy nhất, tiết kiệm tạo object.</td>
+                    <td>Hàm <code>onClick()</code> dễ biến thành "hàm khổng lồ" (God Method) khó bảo trì khi màn hình có nhiều nút.</td>
+                  </tr>
+                  <tr>
+                    <td><strong>3. Listener Variable riêng biệt</strong></td>
+                    <td><code>val myListener = View.OnClickListener { ... }</code> rồi gán cho nhiều nút.</td>
+                    <td>Tái sử dụng logic cho nhiều nút có hành vi tương đồng.</td>
+                    <td>Thích hợp khi có một nhóm nút chia sẻ logic chung.</td>
+                  </tr>
+                  <tr>
+                    <td><strong>4. Thuộc tính XML <code>android:onClick</code></strong></td>
+                    <td>Ghi <code>android:onClick="handleLogin"</code> trong XML rồi viết hàm tương ứng trong Activity.</td>
+                    <td>Không cần viết <code>findViewById</code> hay gán listener trong code.</td>
+                    <td><strong style="color:var(--danger)">Antipattern! Không nên dùng!</strong> Dễ crash runtime nếu sai tên hàm, phá vỡ tính đóng gói, không kiểm tra được lúc compile.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="task-item">
+            <input type="checkbox" id="task-2-3" class="task-checkbox" data-task-id="ch2-task-3">
+            <label for="task-2-3">Tôi đã hiểu 4 phương pháp lắng nghe sự kiện Click và lý do không nên lạm dụng XML onClick.</label>
+          </div>
+        </article>
+
+        <!-- Lesson 2.4 -->
+        <article id="lesson-2-4" class="lesson-card">
+          <div class="lesson-header">
+            <span class="lesson-badge">BÀI 2.4</span>
+            <h3 class="lesson-title">ImageView: Cơ Chế Tỷ Lệ Ảnh ScaleType Hoàn Chỉnh</h3>
+          </div>
+
+          <div class="concept-box">
+            <h4>1. Phân biệt android:src vs android:background</h4>
+            <ul>
+              <li><code>android:src="@drawable/logo"</code>: Đặt hình ảnh làm <strong>nội dung tiền cảnh (Foreground Content)</strong> của View. Bị chi phối bởi thuộc tính <code>scaleType</code> để giữ đúng tỷ lệ góc (aspect ratio).</li>
+              <li><code>android:background="@drawable/bg"</code>: Đặt hình ảnh làm <strong>hình nền (Background)</strong>. Hình ảnh sẽ bị kéo giãn cưỡng bức để lấp đầy toàn bộ kích thước của ImageView mà không giữ tỷ lệ!</li>
+            </ul>
+          </div>
+
+          <div class="concept-box">
+            <h4>2. So sánh chi tiết các giá trị ScaleType</h4>
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Giá trị ScaleType</th>
+                    <th>Bảo toàn tỷ lệ gốc?</th>
+                    <th>Cơ chế co giãn &amp; Cắt ảnh</th>
+                    <th>Ứng dụng thực tế điển hình</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><code>centerCrop</code></td>
+                    <td><strong>CÓ</strong></td>
+                    <td>Phóng to đều 2 chiều sao cho ảnh phủ kín toàn bộ khung ImageView; phần ảnh thừa bị cắt bỏ (crop).</td>
+                    <td>Ảnh đại diện Avatar, ảnh bìa Header, hình nền toàn màn hình.</td>
+                  </tr>
+                  <tr>
+                    <td><code>centerInside</code></td>
+                    <td><strong>CÓ</strong></td>
+                    <td>Nếu ảnh lớn hơn khung, thu nhỏ đều cả 2 chiều sao cho TOÀN BỘ ảnh nằm gọn bên trong khung. Nếu ảnh nhỏ hơn khung thì giữ nguyên kích thước gốc.</td>
+                    <td>Ảnh chi tiết sản phẩm trong giỏ hàng, logo thương hiệu.</td>
+                  </tr>
+                  <tr>
+                    <td><code>fitCenter</code> (Mặc định)</td>
+                    <td><strong>CÓ</strong></td>
+                    <td>Co giãn đều sao cho toàn bộ ảnh vừa khít khung, đặt ở chính giữa.</td>
+                    <td>Trình xem ảnh trong thư viện (Gallery View).</td>
+                  </tr>
+                  <tr>
+                    <td><code>fitXY</code></td>
+                    <td><strong style="color:var(--danger)">KHÔNG</strong></td>
+                    <td>Kéo giãn độc lập chiều rộng và chiều cao cho vừa khít khung ImageView (gây méo hình, biến dạng).</td>
+                    <td>Chỉ dùng cho dải màu gradient, thanh tiến trình hoặc texture trang trí.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="task-item">
+            <input type="checkbox" id="task-2-4" class="task-checkbox" data-task-id="ch2-task-4">
+            <label for="task-2-4">Tôi đã phân biệt được src vs background và hiểu rõ khi nào dùng centerCrop vs centerInside.</label>
+          </div>
+        </article>
+
+        <!-- Lesson 2.5 -->
+        <article id="lesson-2-5" class="lesson-card">
+          <div class="lesson-header">
+            <span class="lesson-badge">BÀI 2.5</span>
+            <h3 class="lesson-title">Selection Controls: CheckBox, RadioGroup &amp; Switch</h3>
+          </div>
+
+          <div class="concept-box">
+            <h4>1. Phân biệt mục đích sử dụng</h4>
+            <ul>
+              <li><strong><code>CheckBox</code>:</strong> Cho phép chọn <em>nhiều tùy chọn đồng thời (Multiple Choice)</em> hoặc trạng thái độc lập (vd: Tôi đồng ý điều khoản, Đăng ký nhận tin tức).</li>
+              <li><strong><code>RadioButton</code> trong <code>RadioGroup</code>:</strong> Buộc chọn <em>duy nhất một tùy chọn loại trừ lẫn nhau (Mutually Exclusive)</em> (vd: Giới tính Nam/Nữ/Khác, Hình thức thanh toán Thẻ/Tiền mặt).</li>
+              <li><strong><code>Switch</code>:</strong> Bật/tắt một trạng thái tức thì (Instant Toggle) thường dùng trong màn hình Cài đặt (vd: Bật Dark Mode, Bật Bluetooth).</li>
+            </ul>
+          </div>
+
+          <div class="concept-box">
+            <h4>2. Cú pháp xử lý RadioGroup trong Kotlin</h4>
+            <div class="code-wrapper">
+              <button class="copy-code-btn" title="Copy code">Copy</button>
+              <pre><code class="language-kotlin">radioGroupGender.setOnCheckedChangeListener { group, checkedId ->
+    when (checkedId) {
+        R.id.rbMale -> {
+            Toast.makeText(this, "Đã chọn: Nam", Toast.LENGTH_SHORT).show()
+        }
+        R.id.rbFemale -> {
+            Toast.makeText(this, "Đã chọn: Nữ", Toast.LENGTH_SHORT).show()
+        }
+        R.id.rbOther -> {
+            Toast.makeText(this, "Đã chọn: Khác", Toast.LENGTH_SHORT).show()
+        }
+    }
+}
+
+// Lấy RadioButton đang được chọn tại thời điểm ấn nút Submit:
+val selectedId = radioGroupGender.checkedRadioButtonId
+if (selectedId != -1) {
+    val selectedRadio: RadioButton = findViewById(selectedId)
+    val genderValue = selectedRadio.text.toString()
+}</code></pre>
+            </div>
+          </div>
+
+          <div class="task-item">
+            <input type="checkbox" id="task-2-5" class="task-checkbox" data-task-id="ch2-task-5">
+            <label for="task-2-5">Tôi đã nắm rõ cách nhóm RadioButton vào RadioGroup và bắt sự kiện OnCheckedChangeListener.</label>
+          </div>
+        </article>
+
+        <!-- Lesson 2.6 -->
+        <article id="lesson-2-6" class="lesson-card">
+          <div class="lesson-header">
+            <span class="lesson-badge">BÀI 2.6</span>
+            <h3 class="lesson-title">Toast Notifications: Cơ Chế Hiển Thị Thông Báo Nhanh &amp; Anti-Patterns</h3>
+          </div>
+
+          <div class="concept-box">
+            <h4>1. What is Toast?</h4>
+            <p>
+              <code>Toast</code> là một thông báo tạm thời dạng popup nhỏ hiển thị nổi trên màn hình, không chiếm quyền focus của người dùng và tự động biến mất sau một khoảng thời gian:
+            </p>
+            <div class="code-wrapper">
+              <button class="copy-code-btn" title="Copy code">Copy</button>
+              <pre><code class="language-kotlin">// Hiển thị ngắn (~2 giây)
+Toast.makeText(this, "Đã lưu cài đặt thành công!", Toast.LENGTH_SHORT).show()
+
+// Hiển thị dài (~3.5 giây)
+Toast.makeText(applicationContext, "Đã mất kết nối mạng!", Toast.LENGTH_LONG).show()</code></pre>
+            </div>
+          </div>
+
+          <div class="concept-box">
+            <h4>2. Common Mistakes &amp; Gotchas</h4>
+            <div class="alert-box danger">
+              <strong>Lỗi hay quên nhất của sinh viên:</strong> Quên gọi <code>.show()</code> ở cuối lệnh! Lệnh <code>Toast.makeText(...)</code> chỉ mới <em>khởi tạo đối tượng</em> Toast trong RAM mà chưa ra lệnh cho Window Manager hiển thị. Nếu không có <code>.show()</code>, Toast sẽ hoàn toàn vô hình!
+            </div>
+          </div>
+
+          <div class="task-item">
+            <input type="checkbox" id="task-2-6" class="task-checkbox" data-task-id="ch2-task-6">
+            <label for="task-2-6">Tôi đã hiểu cách hoạt động của Toast và luôn nhớ gọi hàm .show() khi hiển thị.</label>
+          </div>
+        </article>
+
+        <!-- Lab 02 -->
+        <div id="lab-02" class="lab-card">
+          <div class="lab-header">
+            <span class="lab-badge">LAB THỰC HÀNH 02</span>
+            <h3 class="lab-title">Xây Dựng Form Đăng Ký Tài Khoản Kèm Kiểm Tra Lỗi Thời Gian Thực (Validation)</h3>
+          </div>
+
+          <div class="lab-section">
+            <h4>Mục tiêu bài lab:</h4>
+            <p>Xây dựng biểu mẫu đăng ký gồm Họ tên, Số điện thoại (InputType phone), Giới tính (RadioGroup), Sở thích (CheckBox), và nút "Đăng Ký". Khi nhấn Đăng ký, thực hiện xác thực tất cả trường dữ liệu và hiển thị Toast kết quả.</p>
+          </div>
+
+          <button class="solution-toggle-btn">
+            <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+            Xem Mã Nguồn Activity &amp; Giải Thích
+          </button>
+          
+          <div class="solution-body">
+            <h5>Mã nguồn Kotlin xử lý logic: <code>RegisterActivity.kt</code></h5>
+            <div class="code-wrapper">
+              <button class="copy-code-btn" title="Copy code">Copy</button>
+              <pre><code class="language-kotlin">class RegisterActivity : AppCompatActivity() {
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setContentView(R.layout.activity_register)
+
+        val edtName = findViewById&lt;EditText&gt;(R.id.edtFullName)
+        val edtPhone = findViewById&lt;EditText&gt;(R.id.edtPhone)
+        val rgGender = findViewById&lt;RadioGroup&gt;(R.id.rgGender)
+        val cbTerms = findViewById&lt;CheckBox&gt;(R.id.cbTerms)
+        val btnRegister = findViewById&lt;Button&gt;(R.id.btnRegister)
+
+        btnRegister.setOnClickListener {
+            val name = edtName.text.toString().trim()
+            val phone = edtPhone.text.toString().trim()
+            val selectedGenderId = rgGender.checkedRadioButtonId
+
+            // 1. Kiểm tra họ tên
+            if (name.isEmpty()) {
+                edtName.error = "Vui lòng nhập họ và tên!"
+                edtName.requestFocus()
+                return@setOnClickListener
+            }
+
+            // 2. Kiểm tra số điện thoại (tối thiểu 10 chữ số)
+            if (phone.length < 10) {
+                edtPhone.error = "Số điện thoại phải có ít nhất 10 số!"
+                edtPhone.requestFocus()
+                return@setOnClickListener
+            }
+
+            // 3. Kiểm tra giới tính
+            if (selectedGenderId == -1) {
+                Toast.makeText(this, "Vui lòng chọn giới tính!", Toast.LENGTH_SHORT).show()
+                return@setOnClickListener
+            }
+
+            // 4. Kiểm tra đồng ý điều khoản
+            if (!cbTerms.isChecked) {
+                Toast.makeText(this, "Bạn phải đồng ý với Điều khoản sử dụng!", Toast.LENGTH_SHORT).show()
+                return@setOnClickListener
+            }
+
+            val genderStr = findViewById&lt;RadioButton&gt;(selectedGenderId).text.toString()
+            Toast.makeText(this, "Đăng ký thành công cho $name ($genderStr)!", Toast.LENGTH_LONG).show()
+        }
+    }
+}</code></pre>
+            </div>
+          </div>
+        </div>
+
+        <!-- Quiz 02 -->
+        <div id="quiz-02" class="quiz-card" data-correct="1" data-explanation="Thuộc tính android:scaleType='centerCrop' sẽ phóng to đều ảnh theo cả chiều rộng và chiều cao sao cho phủ kín toàn bộ khung ImageView mà vẫn bảo toàn tỷ lệ gốc của ảnh (aspect ratio), phần ảnh thừa vượt ngoài khung sẽ được cắt bỏ.">
+          <div class="quiz-header">
+            <span class="badge-quiz">KIỂM TRA NHANH 02</span>
+            <h4 class="quiz-question">Giá trị android:scaleType nào dưới đây giúp phóng to ảnh phủ kín hoàn toàn khung ImageView mà VẪN GIỮ NGUYÊN TỶ LỆ KHUNG HÌNH (aspect ratio), đồng thời cắt bỏ phần thừa?</h4>
+          </div>
+          <div class="quiz-options">
+            <div class="quiz-option"><span class="opt-letter">A</span> fitXY</div>
+            <div class="quiz-option"><span class="opt-letter">B</span> centerCrop</div>
+            <div class="quiz-option"><span class="opt-letter">C</span> centerInside</div>
+            <div class="quiz-option"><span class="opt-letter">D</span> fitCenter</div>
+          </div>
+          <button class="quiz-submit-btn">Kiểm Tra Câu Trả Lời</button>
+          <div class="quiz-feedback" style="display: none;"></div>
+        </div>
+
+      </section>

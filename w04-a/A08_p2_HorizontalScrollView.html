@@ -1,0 +1,1039 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>A08 - UI: List-based Widgets (Part 2) | HorizontalScrollView & Luyện Tập Homework 1</title>
+    <style>
+        :root {
+            --primary: #8b5cf6;
+            --primary-dark: #6d28d9;
+            --primary-light: #ede9fe;
+            --secondary: #0f172a;
+            --accent: #059669;
+            --accent-light: #d1fae5;
+            --warning: #d97706;
+            --warning-light: #fef3c7;
+            --danger: #dc2626;
+            --bg-main: #f8fafc;
+            --bg-card: #ffffff;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --border: #e2e8f0;
+            --code-bg: #1e1e2e;
+            --radius-lg: 16px;
+            --radius-md: 10px;
+            --shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+            --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-main);
+            color: var(--text-main);
+            line-height: 1.65;
+            padding-bottom: 80px;
+        }
+
+        /* Header & Hero */
+        .hero {
+            background: linear-gradient(135deg, #4c1d95 0%, #7c3aed 50%, #2563eb 100%);
+            color: white;
+            padding: 50px 20px 40px;
+            text-align: center;
+            box-shadow: var(--shadow-lg);
+            position: relative;
+        }
+
+        .hero-badge {
+            display: inline-block;
+            background: rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(8px);
+            padding: 6px 16px;
+            border-radius: 9999px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+            margin-bottom: 16px;
+        }
+
+        .hero h1 {
+            font-size: 2.2rem;
+            font-weight: 800;
+            margin-bottom: 12px;
+            line-height: 1.25;
+        }
+
+        .hero p {
+            font-size: 1.1rem;
+            max-width: 800px;
+            margin: 0 auto;
+            opacity: 0.92;
+        }
+
+        .meta-bar {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            flex-wrap: wrap;
+            margin-top: 20px;
+            font-size: 0.9rem;
+            opacity: 0.85;
+        }
+
+        /* Container */
+        .container {
+            max-width: 1100px;
+            margin: -25px auto 0;
+            padding: 0 20px;
+            position: relative;
+            z-index: 10;
+        }
+
+        /* Navigation Quick Jump */
+        .nav-sticky {
+            background: var(--bg-card);
+            border-radius: var(--radius-md);
+            padding: 14px 20px;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border);
+            display: flex;
+            gap: 12px;
+            overflow-x: auto;
+            white-space: nowrap;
+            margin-bottom: 30px;
+            position: sticky;
+            top: 15px;
+            z-index: 100;
+        }
+
+        .nav-sticky a {
+            color: var(--text-main);
+            text-decoration: none;
+            font-size: 0.9rem;
+            font-weight: 600;
+            padding: 6px 14px;
+            border-radius: 6px;
+            transition: all 0.2s;
+        }
+
+        .nav-sticky a:hover {
+            background: var(--primary-light);
+            color: var(--primary-dark);
+        }
+
+        /* Sections and Cards */
+        .section-card {
+            background: var(--bg-card);
+            border-radius: var(--radius-lg);
+            padding: 35px 30px;
+            margin-bottom: 35px;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border);
+        }
+
+        .section-title {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--secondary);
+            margin-bottom: 20px;
+            border-bottom: 2px solid var(--primary-light);
+            padding-bottom: 12px;
+        }
+
+        .section-title .badge {
+            background: var(--primary);
+            color: white;
+            font-size: 0.85rem;
+            padding: 4px 10px;
+            border-radius: 6px;
+        }
+
+        h3 {
+            font-size: 1.25rem;
+            color: var(--secondary);
+            margin: 24px 0 12px;
+            font-weight: 700;
+        }
+
+        p {
+            margin-bottom: 14px;
+            color: #334155;
+        }
+
+        ul, ol {
+            margin-bottom: 18px;
+            padding-left: 24px;
+        }
+
+        li {
+            margin-bottom: 8px;
+            color: #334155;
+        }
+
+        /* Callout Boxes */
+        .callout {
+            border-left: 5px solid var(--primary);
+            background: var(--primary-light);
+            padding: 16px 20px;
+            border-radius: 0 var(--radius-md) var(--radius-md) 0;
+            margin: 20px 0;
+        }
+
+        .callout.tip {
+            border-color: var(--accent);
+            background: var(--accent-light);
+        }
+
+        .callout.warning {
+            border-color: var(--warning);
+            background: var(--warning-light);
+        }
+
+        /* Code Blocks */
+        pre {
+            background-color: var(--code-bg);
+            color: #e2e8f0;
+            padding: 18px 20px;
+            border-radius: var(--radius-md);
+            overflow-x: auto;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            font-size: 0.9rem;
+            line-height: 1.5;
+            margin: 16px 0 22px;
+            border: 1px solid #334155;
+        }
+
+        code {
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            font-size: 0.88em;
+            background: #e2e8f0;
+            color: #b91c1c;
+            padding: 2px 6px;
+            border-radius: 4px;
+        }
+
+        pre code {
+            background: transparent;
+            color: inherit;
+            padding: 0;
+        }
+
+        /* Syntax colors */
+        .kw { color: #f43f5e; font-weight: 600; }
+        .cls { color: #38bdf8; font-weight: 600; }
+        .fn { color: #a855f7; }
+        .str { color: #4ade80; }
+        .cmt { color: #94a3b8; font-style: italic; }
+        .prop { color: #fbbf24; }
+
+        /* Media & Grids */
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+            margin: 20px 0;
+        }
+
+        @media (max-width: 768px) {
+            .grid-2 {
+                grid-template-columns: 1fr;
+            }
+            .hero h1 {
+                font-size: 1.6rem;
+            }
+        }
+
+        .img-container {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            padding: 12px;
+            text-align: center;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+
+        .img-container img {
+            max-width: 100%;
+            height: auto;
+            border-radius: 6px;
+            object-fit: contain;
+        }
+
+        .img-caption {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin-top: 8px;
+            font-weight: 500;
+        }
+
+        /* SVG Diagram Boxes */
+        .diagram-box {
+            background: #ffffff;
+            border: 1px solid #cbd5e1;
+            border-radius: var(--radius-md);
+            padding: 20px;
+            margin: 22px 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.02);
+        }
+
+        .diagram-box svg {
+            max-width: 100%;
+            height: auto;
+        }
+
+        /* Comparison Table */
+        .custom-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            font-size: 0.95rem;
+        }
+
+        .custom-table th, .custom-table td {
+            border: 1px solid var(--border);
+            padding: 12px 16px;
+            text-align: left;
+        }
+
+        .custom-table th {
+            background-color: #f1f5f9;
+            color: var(--secondary);
+            font-weight: 700;
+        }
+
+        .custom-table tr:nth-child(even) {
+            background-color: #f8fafc;
+        }
+
+        /* Homework highlight */
+        .hw-blueprint {
+            background: linear-gradient(135deg, #fdf4ff 0%, #fae8ff 50%, #eff6ff 100%);
+            border: 2px solid #a855f7;
+            border-radius: var(--radius-lg);
+            padding: 30px;
+            margin: 35px 0;
+            box-shadow: var(--shadow-lg);
+        }
+
+        .hw-badge {
+            background: #a855f7;
+            color: white;
+            padding: 5px 14px;
+            border-radius: 9999px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            display: inline-block;
+            margin-bottom: 14px;
+        }
+
+        /* Phone Mockup Frame */
+        .phone-frame {
+            border: 8px solid #334155;
+            border-radius: 36px;
+            padding: 10px;
+            background: #000;
+            box-shadow: var(--shadow-lg);
+            display: inline-block;
+            max-width: 280px;
+            margin: 0 auto;
+        }
+
+        .phone-screen {
+            border-radius: 26px;
+            overflow: hidden;
+            background: #fff;
+        }
+
+        .phone-screen img {
+            width: 100%;
+            display: block;
+        }
+
+        .step-circle {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 28px;
+            height: 28px;
+            background: var(--primary);
+            color: white;
+            border-radius: 50%;
+            font-weight: bold;
+            font-size: 0.85rem;
+            margin-right: 8px;
+        }
+
+        .btn-top {
+            position: fixed;
+            bottom: 25px;
+            right: 25px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            width: 46px;
+            height: 46px;
+            border-radius: 50%;
+            cursor: pointer;
+            box-shadow: var(--shadow-lg);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            z-index: 1000;
+            transition: all 0.2s;
+        }
+        .btn-top:hover {
+            transform: translateY(-3px);
+            background: var(--primary-dark);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- HERO HEADER -->
+    <header class="hero">
+        <div class="hero-badge">Lập Trình Thiết Bị Di Động • FIT - HCMUS</div>
+        <h1>A08: UI - List-based Widgets (Phần 2)</h1>
+        <p>HorizontalScrollView, Lập trình Dynamic Views & Ràng buộc ConstraintSet, Kèm Hướng dẫn Giải Chi tiết Toàn diện Bài tập W4-Homework 1</p>
+        <div class="meta-bar">
+            <span>👨‍🏫 Giảng viên: ThS. Nguyễn Lê Hoàng Dũng</span>
+            <span>📅 Tuần 4 - Slide A08 p2</span>
+            <span>🎯 Đích đến: Làm trọn vẹn ứng dụng <b>Student Management App (W4-Homework 1)</b></span>
+        </div>
+    </header>
+
+    <!-- MAIN CONTENT CONTAINER -->
+    <main class="container">
+
+        <!-- QUICK NAV -->
+        <nav class="nav-sticky">
+            <a href="#concept">1. Khái Niệm HorizontalScrollView</a>
+            <a href="#color-picker-demo">2. Demo 8.7 (Bộ Chọn Màu)</a>
+            <a href="#dynamic-constraints">3. Lập Trình ConstraintSet</a>
+            <a href="#hw-analysis">4. Phân Tích W4-Homework 1</a>
+            <a href="#hw-file-io">5. Đọc/Ghi File Văn Bản</a>
+            <a href="#hw-complete-code">6. Giải Pháp & Mã Nguồn Mẫu</a>
+        </nav>
+
+        <!-- SECTION 1: KHÁI NIỆM HORIZONTAL SCROLL VIEW -->
+        <section id="concept" class="section-card">
+            <h2 class="section-title"><span class="badge">Phần 1</span> Khái niệm & Cơ chế HorizontalScrollView</h2>
+            <p><b>HorizontalScrollView</b> là một lớp chứa (ViewGroup) đặc biệt trong Android, cho phép người dùng cuộn ngang (trái ⟷ phải) một tập hợp các thành phần giao diện khi chiều rộng của chúng vượt quá bề rộng màn hình thiết bị.</p>
+
+            <!-- SVG MINH HỌA CƠ CHẾ CUỘN NGANG -->
+            <div class="diagram-box">
+                <svg viewBox="0 0 820 220" width="100%" height="220" xmlns="http://www.w3.org/2000/svg">
+                    <defs>
+                        <linearGradient id="screenGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                            <stop offset="0%" stop-color="#f8fafc"/>
+                            <stop offset="100%" stop-color="#e2e8f0"/>
+                        </linearGradient>
+                    </defs>
+
+                    <!-- KHUNG MÀN HÌNH THIẾT BỊ (VIEWPORT) -->
+                    <rect x="230" y="20" width="360" height="175" rx="14" fill="#ffffff" stroke="#334155" stroke-width="4" stroke-dasharray="6,4"/>
+                    <text x="410" y="45" fill="#334155" font-size="14" font-weight="bold" text-anchor="middle">MÀN HÌNH ĐIỆN THOẠI (VIEWPORT KHẢ DỤNG: 360dp)</text>
+
+                    <!-- NỘI DUNG NẰM BÊN TRONG HORIZONTALSCROLLVIEW VƯỢT QUÁ MÀN HÌNH -->
+                    <rect x="60" y="65" width="700" height="90" rx="10" fill="#ede9fe" stroke="#8b5cf6" stroke-width="2"/>
+                    
+                    <!-- CÁC ITEM CON -->
+                    <!-- Item 1 (Ẩn bên trái) -->
+                    <circle cx="110" cy="110" r="28" fill="#ef4444" opacity="0.6"/>
+                    <text x="110" y="115" fill="#fff" font-size="11" font-weight="bold" text-anchor="middle">Red</text>
+
+                    <!-- Item 2 -->
+                    <circle cx="190" cy="110" r="28" fill="#3b82f6"/>
+                    <text x="190" y="115" fill="#fff" font-size="11" font-weight="bold" text-anchor="middle">Blue</text>
+
+                    <!-- Item 3 -->
+                    <circle cx="270" cy="110" r="28" fill="#10b981"/>
+                    <text x="270" y="115" fill="#fff" font-size="11" font-weight="bold" text-anchor="middle">Green</text>
+
+                    <!-- Item 4 -->
+                    <circle cx="350" cy="110" r="28" fill="#f59e0b"/>
+                    <text x="350" y="115" fill="#fff" font-size="11" font-weight="bold" text-anchor="middle">Yellow</text>
+
+                    <!-- Item 5 -->
+                    <circle cx="430" cy="110" r="28" fill="#ec4899"/>
+                    <text x="430" y="115" fill="#fff" font-size="11" font-weight="bold" text-anchor="middle">Pink</text>
+
+                    <!-- Item 6 -->
+                    <circle cx="510" cy="110" r="28" fill="#06b6d4"/>
+                    <text x="510" y="115" fill="#fff" font-size="11" font-weight="bold" text-anchor="middle">Cyan</text>
+
+                    <!-- Item 7 (Bị khuất bên phải) -->
+                    <circle cx="590" cy="110" r="28" fill="#84cc16"/>
+                    <text x="590" y="115" fill="#fff" font-size="11" font-weight="bold" text-anchor="middle">Lime</text>
+
+                    <!-- Item 8 (Ẩn bên phải) -->
+                    <circle cx="670" cy="110" r="28" fill="#1e293b" opacity="0.6"/>
+                    <text x="670" y="115" fill="#fff" font-size="11" font-weight="bold" text-anchor="middle">Dark</text>
+
+                    <!-- MŨI TÊN CUỘN HAI CHIỀU -->
+                    <path d="M 330 185 L 490 185" stroke="#7c3aed" stroke-width="3" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+                    <text x="410" y="205" fill="#7c3aed" font-size="12" font-weight="bold" text-anchor="middle">Vuốt ngang: Cuộn Trái ⟷ Phải</text>
+                </svg>
+            </div>
+
+            <h3>Quy tắc kiến trúc cốt lõi của HorizontalScrollView:</h3>
+            <ul>
+                <li><b>Chỉ chứa DUY NHẤT một phần tử con trực tiếp:</b> Giống như <code>ScrollView</code> dọc, bạn không thể nhét trực tiếp 10 chiếc Button vào trong <code>HorizontalScrollView</code>. Thay vào đó, bạn phải bọc chúng trong một ViewGroup duy nhất (ví dụ: <code>ConstraintLayout</code> hoặc <code>LinearLayout</code> có hướng <code>android:orientation="horizontal"</code>).</li>
+                <li><b>Tương tác 2 hành động:</b>
+                    <ol>
+                        <li><b>Cuộn (Scroll)</b>: Người dùng vuốt màn hình để duyệt qua các lựa chọn.</li>
+                        <li><b>Chạm (Click)</b>: Nhấn vào một item để chọn hoặc thực thi chức năng tương ứng.</li>
+                    </ol>
+                </li>
+            </ul>
+        </section>
+
+        <!-- SECTION 2: DEMO 8.7 COLOR PICKER -->
+        <section id="color-picker-demo" class="section-card">
+            <h2 class="section-title"><span class="badge">Phần 2</span> Demo 8.7: Xây dựng Bộ Chọn Màu (Color Picker)</h2>
+            <p>Trong bài giảng mẫu từ Slide 75 đến Slide 84, thầy Dung hướng dẫn xây dựng một thanh chọn màu sắc nằm ở phần đầu màn hình. Khi người dùng cuộn ngang và chọn một màu bất kỳ, màu chữ của TextView <code>"Hello World"</code> ở phía dưới sẽ tự động thay đổi theo.</p>
+
+            <div class="grid-2">
+                <div>
+                    <h3>1. Bố cục màn hình chính (activity_main.xml)</h3>
+                    <p>HorizontalScrollView nằm trên cùng, bên trong chứa một <code>ConstraintLayout</code> với ID là <code>@+id/contents</code> để sẵn sàng nhận các nút màu động được thêm vào từ mã Kotlin.</p>
+                    <pre><code><span class="cmt">&lt;!-- res/layout/activity_main.xml --&gt;</span>
+&lt;<span class="cls">androidx.constraintlayout.widget.ConstraintLayout</span>
+    <span class="prop">xmlns:android</span>=<span class="str">"http://schemas.android.com/apk/res/android"</span>
+    <span class="prop">xmlns:app</span>=<span class="str">"http://schemas.android.com/apk/res-auto"</span>
+    <span class="prop">android:id</span>=<span class="str">"@+id/rootLayout"</span>
+    <span class="prop">android:layout_width</span>=<span class="str">"match_parent"</span>
+    <span class="prop">android:layout_height</span>=<span class="str">"match_parent"</span>&gt;
+
+    &lt;<span class="cmt">&lt;!-- Thanh cuộn ngang chiều cao 100dp --&gt;</span>
+    &lt;<span class="cls">HorizontalScrollView</span>
+        <span class="prop">android:id</span>=<span class="str">"@+id/colorsHScollView"</span>
+        <span class="prop">android:layout_width</span>=<span class="str">"0dp"</span>
+        <span class="prop">android:layout_height</span>=<span class="str">"100dp"</span>
+        <span class="prop">app:layout_constraintStart_toStartOf</span>=<span class="str">"parent"</span>
+        <span class="prop">app:layout_constraintEnd_toEndOf</span>=<span class="str">"parent"</span>
+        <span class="prop">app:layout_constraintTop_toTopOf</span>=<span class="str">"parent"</span>&gt;
+
+        &lt;<span class="cmt">&lt;!-- Container con duy nhất chứa các nút màu --&gt;</span>
+        &lt;<span class="cls">androidx.constraintlayout.widget.ConstraintLayout</span>
+            <span class="prop">android:id</span>=<span class="str">"@+id/contents"</span>
+            <span class="prop">android:layout_width</span>=<span class="str">"wrap_content"</span>
+            <span class="prop">android:layout_height</span>=<span class="str">"100dp"</span>&gt;
+        &lt;/<span class="cls">androidx.constraintlayout.widget.ConstraintLayout</span>&gt;
+    &lt;/<span class="cls">HorizontalScrollView</span>&gt;
+
+    &lt;<span class="cmt">&lt;!-- TextView hiển thị nội dung đổi màu --&gt;</span>
+    &lt;<span class="cls">TextView</span>
+        <span class="prop">android:id</span>=<span class="str">"@+id/helloWorldTV"</span>
+        <span class="prop">android:layout_width</span>=<span class="str">"0dp"</span>
+        <span class="prop">android:layout_height</span>=<span class="str">"wrap_content"</span>
+        <span class="prop">android:layout_marginTop</span>=<span class="str">"30dp"</span>
+        <span class="prop">android:text</span>=<span class="str">"Hello World"</span>
+        <span class="prop">android:textAlignment</span>=<span class="str">"center"</span>
+        <span class="prop">android:textSize</span>=<span class="str">"28sp"</span>
+        <span class="prop">android:textStyle</span>=<span class="str">"bold"</span>
+        <span class="prop">app:layout_constraintTop_toBottomOf</span>=<span class="str">"@+id/colorsHScollView"</span>
+        <span class="prop">app:layout_constraintStart_toStartOf</span>=<span class="str">"parent"</span>
+        <span class="prop">app:layout_constraintEnd_toEndOf</span>=<span class="str">"parent"</span> /&gt;
+
+&lt;/<span class="cls">androidx.constraintlayout.widget.ConstraintLayout</span>&gt;</code></pre>
+                </div>
+
+                <div style="text-align: center;">
+                    <h3>Giao diện Color Picker khi chạy</h3>
+                    <div class="phone-frame">
+                        <div class="phone-screen">
+                            <img src="images/p2_horizontal_scroll_phone.png" alt="Demo HorizontalScrollView Color Picker">
+                        </div>
+                    </div>
+                    <p class="img-caption">Vuốt ngang các nút màu, bấm để đổi màu chữ Hello World</p>
+                </div>
+            </div>
+
+            <div class="grid-2">
+                <div>
+                    <h3>2. Layout cho từng item màu (hd_list_item2.xml)</h3>
+                    <p>Mỗi phần tử có kích thước 100x100dp chứa một nút tròn 80x80dp ở giữa:</p>
+                    <pre><code><span class="cmt">&lt;!-- res/layout/hd_list_item2.xml --&gt;</span>
+&lt;<span class="cls">androidx.constraintlayout.widget.ConstraintLayout</span>
+    <span class="prop">xmlns:android</span>=<span class="str">"http://schemas.android.com/apk/res/android"</span>
+    <span class="prop">xmlns:app</span>=<span class="str">"http://schemas.android.com/apk/res-auto"</span>
+    <span class="prop">android:layout_width</span>=<span class="str">"100dp"</span>
+    <span class="prop">android:layout_height</span>=<span class="str">"100dp"</span>&gt;
+
+    &lt;<span class="cls">Button</span>
+        <span class="prop">android:id</span>=<span class="str">"@+id/colorBtn"</span>
+        <span class="prop">android:layout_width</span>=<span class="str">"80dp"</span>
+        <span class="prop">android:layout_height</span>=<span class="str">"80dp"</span>
+        <span class="prop">android:background</span>=<span class="str">"@drawable/btn_background"</span>
+        <span class="prop">app:layout_constraintTop_toTopOf</span>=<span class="str">"parent"</span>
+        <span class="prop">app:layout_constraintBottom_toBottomOf</span>=<span class="str">"parent"</span>
+        <span class="prop">app:layout_constraintStart_toStartOf</span>=<span class="str">"parent"</span>
+        <span class="prop">app:layout_constraintEnd_toEndOf</span>=<span class="str">"parent"</span> /&gt;
+
+&lt;/<span class="cls">androidx.constraintlayout.widget.ConstraintLayout</span>&gt;</code></pre>
+                </div>
+
+                <div>
+                    <h3>3. Tạo hình tròn bằng Drawable XML (btn_background.xml)</h3>
+                    <p>Sử dụng thẻ <code>&lt;shape&gt;</code> với bán kính bo góc <code>radius="40dp"</code> (bằng một nửa chiều rộng 80dp) để tạo hình tròn hoàn hảo:</p>
+                    <pre><code><span class="cmt">&lt;!-- res/drawable/btn_background.xml --&gt;</span>
+&lt;<span class="cls">shape</span> <span class="prop">xmlns:android</span>=<span class="str">"http://schemas.android.com/apk/res/android"</span>
+    <span class="prop">android:shape</span>=<span class="str">"rectangle"</span>&gt;
+    &lt;<span class="cls">corners</span> <span class="prop">android:radius</span>=<span class="str">"40dp"</span>/&gt;
+    &lt;<span class="cls">solid</span> <span class="prop">android:color</span>=<span class="str">"#6E6E6E"</span>/&gt;
+&lt;/<span class="cls">shape</span>&gt;</code></pre>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 3: DYNAMIC CONSTRAINTS -->
+        <section id="dynamic-constraints" class="section-card">
+            <h2 class="section-title"><span class="badge">Phần 3</span> Lập trình Dynamic Views & Ràng buộc bằng ConstraintSet</h2>
+            <p>Điểm tinh hoa trong bài giảng của thầy Dung ở phần này là: <b>Không khai báo cứng View trong XML mà sinh View tự động trong mã Kotlin, sau đó dùng <code>ConstraintSet</code> để thiết lập ràng buộc ngang (Chain) hoàn toàn bằng code</b>.</p>
+
+            <!-- SƠ ĐỒ KẾT NỐI CONSTRAINTSET -->
+            <div class="diagram-box">
+                <svg viewBox="0 0 820 180" width="100%" height="180" xmlns="http://www.w3.org/2000/svg">
+                    <defs>
+                        <marker id="arrow2" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                            <path d="M 0 0 L 10 5 L 0 10 z" fill="#8b5cf6" />
+                        </marker>
+                    </defs>
+
+                    <!-- PARENT START -->
+                    <rect x="20" y="30" width="100" height="120" rx="8" fill="#e2e8f0" stroke="#64748b" stroke-width="2"/>
+                    <text x="70" y="95" fill="#1e293b" font-size="13" font-weight="bold" text-anchor="middle">PARENT<br/>START</text>
+
+                    <!-- MŨI TÊN 1 -->
+                    <path d="M 120 90 L 175 90" stroke="#8b5cf6" stroke-width="3" marker-end="url(#arrow2)"/>
+                    <text x="147" y="80" fill="#6d28d9" font-size="10" font-weight="bold" text-anchor="middle">10dp</text>
+
+                    <!-- ITEM 0 -->
+                    <rect x="180" y="45" width="120" height="90" rx="8" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+                    <text x="240" y="85" fill="#1e3a8a" font-size="13" font-weight="bold" text-anchor="middle">colorViews[0]</text>
+                    <text x="240" y="105" fill="#2563eb" font-size="11" text-anchor="middle">Màu Đỏ (Red)</text>
+
+                    <!-- MŨI TÊN 2 -->
+                    <path d="M 300 90 L 355 90" stroke="#8b5cf6" stroke-width="3" marker-end="url(#arrow2)"/>
+                    <text x="327" y="80" fill="#6d28d9" font-size="10" font-weight="bold" text-anchor="middle">10dp</text>
+
+                    <!-- ITEM 1 -->
+                    <rect x="360" y="45" width="120" height="90" rx="8" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+                    <text x="420" y="85" fill="#1e3a8a" font-size="13" font-weight="bold" text-anchor="middle">colorViews[1]</text>
+                    <text x="420" y="105" fill="#2563eb" font-size="11" text-anchor="middle">Màu Đen (Black)</text>
+
+                    <!-- MŨI TÊN 3 (DOTS) -->
+                    <path d="M 480 90 L 535 90" stroke="#8b5cf6" stroke-width="3" stroke-dasharray="4,4" marker-end="url(#arrow2)"/>
+
+                    <!-- ITEM CUỐI -->
+                    <rect x="540" y="45" width="120" height="90" rx="8" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+                    <text x="600" y="85" fill="#1e3a8a" font-size="13" font-weight="bold" text-anchor="middle">colorViews[N-1]</text>
+                    <text x="600" y="105" fill="#2563eb" font-size="11" text-anchor="middle">Màu Vàng (Yellow)</text>
+
+                    <!-- MŨI TÊN CUỐI -->
+                    <path d="M 660 90 L 715 90" stroke="#8b5cf6" stroke-width="3" marker-end="url(#arrow2)"/>
+                    <text x="687" y="80" fill="#6d28d9" font-size="10" font-weight="bold" text-anchor="middle">10dp</text>
+
+                    <!-- PARENT END -->
+                    <rect x="720" y="30" width="80" height="120" rx="8" fill="#e2e8f0" stroke="#64748b" stroke-width="2"/>
+                    <text x="760" y="95" fill="#1e293b" font-size="13" font-weight="bold" text-anchor="middle">PARENT<br/>END</text>
+                </svg>
+            </div>
+
+            <h3>Toàn bộ mã nguồn Kotlin (MainActivity.kt)</h3>
+            <pre><code><span class="kw">class</span> <span class="cls">MainActivity</span> : <span class="cls">AppCompatActivity</span>() {
+    <span class="kw">private var</span> colorsHScollView: <span class="cls">HorizontalScrollView</span>? = <span class="kw">null</span>
+    <span class="kw">private var</span> helloWorldTV: <span class="cls">TextView</span>? = <span class="kw">null</span>
+    <span class="kw">private var</span> colors = <span class="fn">arrayListOf</span>&lt;<span class="cls">Int</span>&gt;()
+    <span class="kw">private var</span> colorViews = <span class="fn">arrayListOf</span>&lt;<span class="cls">View</span>&gt;() <span class="cmt">// Lưu các View đã nạp</span>
+
+    <span class="kw">override fun</span> <span class="fn">onCreate</span>(savedInstanceState: <span class="cls">Bundle</span>?) {
+        <span class="kw">super</span>.<span class="fn">onCreate</span>(savedInstanceState)
+        <span class="fn">setContentView</span>(R.layout.activity_main)
+
+        colorsHScollView = <span class="fn">findViewById</span>(R.id.colorsHScollView)
+        helloWorldTV = <span class="fn">findViewById</span>(R.id.helloWorldTV)
+
+        <span class="cmt">// 1. Khởi tạo danh sách các mã màu</span>
+        colors = <span class="fn">arrayListOf</span>(
+            Color.RED, Color.BLACK, Color.BLUE, Color.CYAN,
+            Color.DKGRAY, Color.GRAY, Color.GREEN, Color.MAGENTA, Color.YELLOW
+        )
+
+        <span class="cmt">// 2. Thêm các View vào ConstraintLayout bên trong HorizontalScrollView</span>
+        <span class="kw">val</span> content = <span class="fn">addColorItemViews</span>()
+
+        <span class="cmt">// 3. Thiết lập chuỗi ràng buộc bằng ConstraintSet</span>
+        <span class="fn">makeConstraintForContentView</span>(content)
+    }
+
+    <span class="cmt">/**
+     * Nạp động từng item từ XML hd_list_item2 và đổi màu nền cho nút bấm
+     */</span>
+    <span class="kw">private fun</span> <span class="fn">addColorItemViews</span>(): <span class="cls">ConstraintLayout</span>? {
+        <span class="kw">val</span> content = <span class="fn">findViewById</span>&lt;<span class="cls">ConstraintLayout</span>&gt;(R.id.contents)
+        content.<span class="fn">setBackgroundColor</span>(Color.LTGRAY) <span class="cmt">// Nền xám nhạt để phân biệt</span>
+
+        <span class="kw">for</span> (color <span class="kw">in</span> colors) {
+            <span class="cmt">// Nạp layout hd_list_item2</span>
+            <span class="kw">val</span> singleFrame: <span class="cls">View</span> = layoutInflater.<span class="fn">inflate</span>(R.layout.hd_list_item2, <span class="kw">null</span>)
+            singleFrame.id = View.<span class="fn">generateViewId</span>() <span class="cmt">// Tạo ID duy nhất cho View</span>
+
+            <span class="kw">val</span> btn = singleFrame.<span class="fn">findViewById</span>&lt;<span class="cls">Button</span>&gt;(R.id.colorBtn)
+            btn.<span class="fn">setOnClickListener</span> {
+                helloWorldTV?.<span class="fn">setTextColor</span>(color)
+            }
+
+            <span class="cmt">// Đổi màu nền nút bấm thông qua GradientDrawable</span>
+            <span class="kw">val</span> background = btn.background.<span class="fn">mutate</span>() <span class="kw">as</span> <span class="cls">GradientDrawable</span>
+            background.<span class="fn">setColor</span>(color)
+            background.<span class="fn">invalidateSelf</span>()
+
+            colorViews.<span class="fn">add</span>(singleFrame)
+            content.<span class="fn">addView</span>(singleFrame)
+        }
+        <span class="kw">return</span> content
+    }
+
+    <span class="cmt">/**
+     * Nối các View lại thành chuỗi ngang liên tiếp nhau trong ConstraintLayout
+     */</span>
+    <span class="kw">private fun</span> <span class="fn">makeConstraintForContentView</span>(content: <span class="cls">ConstraintLayout</span>?) {
+        <span class="kw">if</span> (content == <span class="kw">null</span> || colorViews.isEmpty()) <span class="kw">return</span>
+
+        <span class="kw">val</span> constraintSet = <span class="cls">ConstraintSet</span>()
+        constraintSet.<span class="fn">clone</span>(content)
+
+        <span class="cmt">// 1. Nối cạnh START của phần tử đầu tiên vào PARENT_ID START (khoảng cách 10dp)</span>
+        constraintSet.<span class="fn">connect</span>(
+            colorViews[0].id, ConstraintSet.START,
+            ConstraintSet.PARENT_ID, ConstraintSet.START, 10
+        )
+
+        <span class="cmt">// 2. Nối cạnh END của phần tử i vào cạnh START của phần tử i + 1</span>
+        <span class="kw">for</span> (i <span class="kw">in</span> 0..(colorViews.size - 2)) {
+            constraintSet.<span class="fn">centerVertically</span>(colorViews[i].id, ConstraintSet.PARENT_ID)
+            constraintSet.<span class="fn">connect</span>(
+                colorViews[i].id, ConstraintSet.END,
+                colorViews[i + 1].id, ConstraintSet.START, 10
+            )
+        }
+
+        <span class="cmt">// 3. Nối cạnh END của phần tử cuối cùng vào PARENT_ID END</span>
+        <span class="kw">val</span> lastView = colorViews.last()
+        constraintSet.<span class="fn">centerVertically</span>(lastView.id, ConstraintSet.PARENT_ID)
+        constraintSet.<span class="fn">connect</span>(
+            lastView.id, ConstraintSet.END,
+            ConstraintSet.PARENT_ID, ConstraintSet.END, 10
+        )
+
+        <span class="cmt">// Áp dụng toàn bộ tập ràng buộc vào ConstraintLayout</span>
+        constraintSet.<span class="fn">applyTo</span>(content)
+    }
+}</code></pre>
+        </section>
+
+        <!-- SECTION 4: PHÂN TÍCH W4-HOMEWORK 1 -->
+        <section id="hw-analysis" class="section-card hw-blueprint">
+            <span class="hw-badge">TRỌNG TÂM BÀI HỌC</span>
+            <h2 style="color: #6d28d9; margin-bottom: 12px; font-size: 1.6rem;">Phân Tích Thiết Kế Toàn Diện Bài Tập W4-Homework 1</h2>
+            <p>Sau khi học xong 2 bài A08 p1 và p2, bạn đã nắm đầy đủ tất cả các mảnh ghép để làm trọn vẹn <b>Student Management App</b>. Hãy quan sát 4 màn hình của ứng dụng trong đề bài:</p>
+
+            <div class="grid-2">
+                <div class="img-container">
+                    <img src="images/hw1_input_screen.png" alt="Màn hình nhập thông tin SV">
+                    <div class="img-caption">Màn hình 1: Nhập thông tin sinh viên & Nút Lưu</div>
+                </div>
+                <div class="img-container">
+                    <img src="images/hw1_class_picker.png" alt="Màn hình chọn lớp">
+                    <div class="img-caption">Màn hình 2: Chọn lớp (Choose Class)</div>
+                </div>
+            </div>
+
+            <div class="grid-2">
+                <div class="img-container">
+                    <img src="images/hw1_student_list.png" alt="Màn hình danh sách sinh viên">
+                    <div class="img-caption">Màn hình 3: Danh sách sinh viên (Custom ListView từ Part 1)</div>
+                </div>
+                <div class="img-container">
+                    <img src="images/hw1_student_edit_delete.png" alt="Màn hình sửa và xóa sinh viên">
+                    <div class="img-caption">Màn hình 4: Chỉnh sửa hoặc Xóa sinh viên đã chọn</div>
+                </div>
+            </div>
+
+            <h3 style="color: #5b21b6; margin-top: 25px;">Sơ đồ luồng hoạt động tổng thể của ứng dụng</h3>
+            
+            <div class="diagram-box">
+                <svg viewBox="0 0 840 260" width="100%" height="260" xmlns="http://www.w3.org/2000/svg">
+                    <defs>
+                        <linearGradient id="gradFlow" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" stop-color="#8b5cf6"/>
+                            <stop offset="100%" stop-color="#4f46e5"/>
+                        </linearGradient>
+                    </defs>
+
+                    <!-- STEP 1 -->
+                    <rect x="20" y="30" width="180" height="90" rx="10" fill="#ede9fe" stroke="#7c3aed" stroke-width="2"/>
+                    <text x="110" y="60" fill="#4c1d95" font-size="13" font-weight="bold" text-anchor="middle">1. FORM NHẬP LIỆU</text>
+                    <text x="110" y="80" fill="#6d28d9" font-size="11" text-anchor="middle">Tên, Ngày sinh,</text>
+                    <text x="110" y="98" fill="#6d28d9" font-size="11" text-anchor="middle">Lớp (Spinner), Giới tính</text>
+
+                    <!-- ARROW 1 -> 2 -->
+                    <path d="M 200 75 L 255 75" stroke="#475569" stroke-width="3" marker-end="url(#arrow2)"/>
+                    <text x="227" y="65" fill="#475569" font-size="10" font-weight="bold" text-anchor="middle">Bấm "Save"</text>
+
+                    <!-- STEP 2 -->
+                    <rect x="260" y="30" width="190" height="90" rx="10" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+                    <text x="355" y="60" fill="#78350f" font-size="13" font-weight="bold" text-anchor="middle">2. FILE VĂN BẢN</text>
+                    <text x="355" y="80" fill="#b45309" font-size="11" text-anchor="middle">Ghi vào internal file</text>
+                    <text x="355" y="98" fill="#b45309" font-size="11" text-anchor="middle">"students.txt"</text>
+
+                    <!-- ARROW 2 -> 3 -->
+                    <path d="M 450 75 L 505 75" stroke="#475569" stroke-width="3" marker-end="url(#arrow2)"/>
+                    <text x="477" y="65" fill="#475569" font-size="10" font-weight="bold" text-anchor="middle">Read File</text>
+
+                    <!-- STEP 3 -->
+                    <rect x="510" y="30" width="200" height="90" rx="10" fill="#d1fae5" stroke="#059669" stroke-width="2"/>
+                    <text x="610" y="60" fill="#064e3b" font-size="13" font-weight="bold" text-anchor="middle">3. CUSTOM LISTVIEW</text>
+                    <text x="610" y="80" fill="#047857" font-size="11" text-anchor="middle">Dùng StudentAdapter (p1)</text>
+                    <text x="610" y="98" fill="#047857" font-size="11" text-anchor="middle">Hiện Cờ VN, Tên, Lớp, NS</text>
+
+                    <!-- ARROW 3 -> 4 (XUỐNG) -->
+                    <path d="M 610 120 L 610 160" stroke="#475569" stroke-width="3" marker-end="url(#arrow2)"/>
+                    <text x="625" y="145" fill="#475569" font-size="11" font-weight="bold">Click chọn SV</text>
+
+                    <!-- STEP 4 -->
+                    <rect x="470" y="165" width="280" height="80" rx="10" fill="#fee2e2" stroke="#dc2626" stroke-width="2"/>
+                    <text x="610" y="195" fill="#7f1d1d" font-size="13" font-weight="bold" text-anchor="middle">4. CHẾ ĐỘ SỬA / XÓA (EDIT & DELETE)</text>
+                    <text x="610" y="215" fill="#991b1b" font-size="11" text-anchor="middle">Đổ lại form -> Sửa xong bấm "Save"</text>
+                    <text x="610" y="230" fill="#991b1b" font-size="11" text-anchor="middle">Hoặc bấm "Delete" để xóa khỏi file</text>
+
+                    <!-- ARROW 4 -> 2 (QUAY LẠI CẬP NHẬT FILE) -->
+                    <path d="M 470 205 L 355 205 L 355 125" stroke="#dc2626" stroke-width="2" stroke-dasharray="4,4" marker-end="url(#arrow2)"/>
+                    <text x="380" y="190" fill="#dc2626" font-size="11" font-weight="bold">Cập nhật lại file</text>
+                </svg>
+            </div>
+        </section>
+
+        <!-- SECTION 5: FILE IO -->
+        <section id="hw-file-io" class="section-card">
+            <h2 class="section-title"><span class="badge">Phần 5</span> Kỹ Thuật Đọc/Ghi File Văn Bản Cho Homework 1</h2>
+            <p>Theo tài liệu thực hành <code>W4-Practice01-Example 3.pdf</code> trong thư mục, Android cung cấp 2 phương thức tiện lợi trên Context để thao tác với bộ nhớ trong (Internal Storage):</p>
+            <ul>
+                <li><code>openFileOutput(fileName, Context.MODE_PRIVATE)</code>: Mở luồng ghi tập tin vào thư mục riêng của ứng dụng (<code>/data/data/&lt;package_name&gt;/files/</code>).</li>
+                <li><code>openFileInput(fileName)</code>: Mở luồng đọc tập tin.</li>
+            </ul>
+
+            <h3>1. Định dạng dòng dữ liệu lưu trữ (Self-defined Format)</h3>
+            <p>Để đơn giản và dễ parse, chúng ta sử dụng dấu gạch đứng <code>"|"</code> để phân cách các thuộc tính của một sinh viên trên 1 dòng:</p>
+            <div class="callout tip">
+                <div class="callout-title">📄 Ví dụ nội dung tập tin <code>students.txt</code></div>
+                <pre style="margin: 6px 0; background: #0f172a; color: #38bdf8;"><code>Dung Nguyen|01/01/2000|19KTPM1|Male
+Victoria niego|01/01/2000|19KTPM1|Female
+Tran Van An|15/05/2001|19KTPM2|Male</code></pre>
+            </div>
+
+            <h3>2. Lớp quản lý File văn bản (StudentFileManager.kt)</h3>
+            <pre><code><span class="kw">class</span> <span class="cls">StudentFileManager</span>(<span class="kw">private val</span> context: <span class="cls">Context</span>) {
+    <span class="kw">private val</span> fileName = <span class="str">"students.txt"</span>
+
+    <span class="cmt">/**
+     * Đọc toàn bộ danh sách sinh viên từ file text
+     */</span>
+    <span class="kw">fun</span> <span class="fn">readStudents</span>(): <span class="cls">ArrayList</span>&lt;<span class="cls">Student</span>&gt; {
+        <span class="kw">val</span> list = <span class="fn">arrayListOf</span>&lt;<span class="cls">Student</span>&gt;()
+        <span class="kw">try</span> {
+            <span class="kw">val</span> fis = context.<span class="fn">openFileInput</span>(fileName)
+            <span class="kw">val</span> isr = <span class="cls">InputStreamReader</span>(fis)
+            <span class="kw">val</span> reader = <span class="cls">BufferedReader</span>(isr)
+
+            <span class="kw">var</span> line = reader.<span class="fn">readLine</span>()
+            <span class="kw">var</span> idCounter = 1
+            <span class="kw">while</span> (line != <span class="kw">null</span>) {
+                <span class="kw">val</span> parts = line.<span class="fn">split</span>(<span class="str">"|"</span>)
+                <span class="kw">if</span> (parts.size &gt;= 4) {
+                    list.<span class="fn">add</span>(
+                        <span class="cls">Student</span>(
+                            id = idCounter.<span class="fn">toString</span>(),
+                            fullName = parts[0],
+                            birthday = parts[1],
+                            className = parts[2],
+                            gender = parts[3],
+                            flagResId = R.drawable.flag_vn
+                        )
+                    )
+                    idCounter++
+                }
+                line = reader.<span class="fn">readLine</span>()
+            }
+            reader.<span class="fn">close</span>()
+            fis.<span class="fn">close</span>()
+        } <span class="kw">catch</span> (e: <span class="cls">FileNotFoundException</span>) {
+            <span class="cmt">// Chưa có file lần đầu chạy app -> tạo danh sách mặc định</span>
+        }
+        <span class="kw">return</span> list
+    }
+
+    <span class="cmt">/**
+     * Ghi đè toàn bộ danh sách sinh viên vào file text
+     */</span>
+    <span class="kw">fun</span> <span class="fn">saveStudents</span>(students: <span class="cls">List</span>&lt;<span class="cls">Student</span>&gt;) {
+        <span class="kw">val</span> fos = context.<span class="fn">openFileOutput</span>(fileName, Context.MODE_PRIVATE)
+        <span class="kw">val</span> writer = <span class="cls">OutputStreamWriter</span>(fos)
+        <span class="kw">for</span> (s <span class="kw">in</span> students) {
+            writer.<span class="fn">write</span>(<span class="str">"${s.fullName}|${s.birthday}|${s.className}|${s.gender}
+"</span>)
+        }
+        writer.<span class="fn">close</span>()
+        fos.<span class="fn">close</span>()
+    }
+}</code></pre>
+        </section>
+
+        <!-- SECTION 6: COMPLETE BLUEPRINT CODE -->
+        <section id="hw-complete-code" class="section-card">
+            <h2 class="section-title"><span class="badge">Phần 6</span> Lắp Ghép Hoàn Chỉnh: Mã Nguồn Mẫu Cho Homework 1</h2>
+            <p>Dưới đây là cấu trúc hoàn chỉnh giúp bạn xử lý các thao tác Thêm, Hiển thị danh sách, Sửa và Xóa sinh viên trong <code>MainActivity.kt</code>:</p>
+
+            <pre><code><span class="kw">class</span> <span class="cls">StudentActivity</span> : <span class="cls">AppCompatActivity</span>() {
+
+    <span class="kw">private lateinit var</span> etFullName: <span class="cls">EditText</span>
+    <span class="kw">private lateinit var</span> etBirthday: <span class="cls">EditText</span>
+    <span class="kw">private lateinit var</span> spClass: <span class="cls">Spinner</span>
+    <span class="kw">private lateinit var</span> rgGender: <span class="cls">RadioGroup</span>
+    <span class="kw">private lateinit var</span> rbMale: <span class="cls">RadioButton</span>
+    <span class="kw">private lateinit var</span> rbFemale: <span class="cls">RadioButton</span>
+    <span class="kw">private lateinit var</span> rbOther: <span class="cls">RadioButton</span>
+    <span class="kw">private lateinit var</span> btnSave: <span class="cls">Button</span>
+    <span class="kw">private lateinit var</span> btnDelete: <span class="cls">Button</span>
+    <span class="kw">private lateinit var</span> lvStudents: <span class="cls">ListView</span>
+
+    <span class="kw">private val</span> classList = <span class="fn">listOf</span>(<span class="str">"19KTPM1"</span>, <span class="str">"19KTPM2"</span>, <span class="str">"19KTPM3"</span>)
+    <span class="kw">private var</span> studentList = <span class="fn">arrayListOf</span>&lt;<span class="cls">Student</span>&gt;()
+    <span class="kw">private lateinit var</span> adapter: <span class="cls">StudentAdapter</span>
+    <span class="kw">private lateinit var</span> fileManager: <span class="cls">StudentFileManager</span>
+    <span class="kw">private var</span> selectedIndex: <span class="cls">Int</span> = -1 <span class="cmt">// -1 nghĩa là đang ở chế độ Thêm mới</span>
+
+    <span class="kw">override fun</span> <span class="fn">onCreate</span>(savedInstanceState: <span class="cls">Bundle</span>?) {
+        <span class="kw">super</span>.<span class="fn">onCreate</span>(savedInstanceState)
+        <span class="fn">setContentView</span>(R.layout.activity_student)
+
+        <span class="fn">initViews</span>()
+        fileManager = <span class="cls">StudentFileManager</span>(<span class="kw">this</span>)
+
+        <span class="cmt">// 1. Cấu hình Spinner Lớp</span>
+        <span class="kw">val</span> spinnerAdapter = <span class="cls">ArrayAdapter</span>(<span class="kw">this</span>, android.R.layout.simple_spinner_item, classList)
+        spinnerAdapter.<span class="fn">setDropDownViewResource</span>(android.R.layout.simple_spinner_dropdown_item)
+        spClass.adapter = spinnerAdapter
+
+        <span class="cmt">// 2. Nạp dữ liệu từ file và gắn vào Custom ListView (Part 1)</span>
+        studentList = fileManager.<span class="fn">readStudents</span>()
+        adapter = <span class="cls">StudentAdapter</span>(<span class="kw">this</span>, studentList)
+        lvStudents.adapter = adapter
+
+        <span class="cmt">// 3. Khi click vào 1 sinh viên trong danh sách -> Chuyển sang chế độ Sửa/Xóa</span>
+        lvStudents.<span class="fn">setOnItemClickListener</span> { _, _, position, _ -&gt;
+            selectedIndex = position
+            <span class="kw">val</span> s = studentList[position]
+            etFullName.<span class="fn">setText</span>(s.fullName)
+            etBirthday.<span class="fn">setText</span>(s.birthday)
+            
+            <span class="kw">val</span> classPos = classList.<span class="fn">indexOf</span>(s.className)
+            <span class="kw">if</span> (classPos &gt;= 0) spClass.<span class="fn">setSelection</span>(classPos)
+
+            <span class="kw">when</span> (s.gender) {
+                <span class="str">"Male"</span> -&gt; rbMale.isChecked = <span class="kw">true</span>
+                <span class="str">"Female"</span> -&gt; rbFemale.isChecked = <span class="kw">true</span>
+                <span class="kw">else</span> -&gt; rbOther.isChecked = <span class="kw">true</span>
+            }
+
+            btnDelete.visibility = View.VISIBLE <span class="cmt">// Hiện nút Delete</span>
+        }
+
+        <span class="cmt">// 4. Xử lý nút SAVE (Thêm mới hoặc Cập nhật)</span>
+        btnSave.<span class="fn">setOnClickListener</span> {
+            <span class="kw">val</span> name = etFullName.text.<span class="fn">toString</span>()
+            <span class="kw">val</span> birthday = etBirthday.text.<span class="fn">toString</span>()
+            <span class="kw">val</span> className = spClass.selectedItem.<span class="fn">toString</span>()
+            <span class="kw">val</span> gender = <span class="kw">when</span> (rgGender.checkedRadioButtonId) {
+                R.id.rbMale -&gt; <span class="str">"Male"</span>
+                R.id.rbFemale -&gt; <span class="str">"Female"</span>
+                <span class="kw">else</span> -&gt; <span class="str">"Other"</span>
+            }
+
+            <span class="kw">if</span> (selectedIndex == -1) {
+                <span class="cmt">// Thêm mới sinh viên</span>
+                <span class="kw">val</span> newStudent = <span class="cls">Student</span>((studentList.size + 1).<span class="fn">toString</span>(), name, birthday, className, gender)
+                studentList.<span class="fn">add</span>(newStudent)
+                Toast.<span class="fn">makeText</span>(<span class="kw">this</span>, <span class="str">"Đã thêm sinh viên!"</span>, Toast.LENGTH_SHORT).<span class="fn">show</span>()
+            } <span class="kw">else</span> {
+                <span class="cmt">// Cập nhật thông tin sinh viên</span>
+                studentList[selectedIndex].fullName = name
+                studentList[selectedIndex].birthday = birthday
+                studentList[selectedIndex].className = className
+                studentList[selectedIndex].gender = gender
+                Toast.<span class="fn">makeText</span>(<span class="kw">this</span>, <span class="str">"Đã cập nhật sinh viên!"</span>, Toast.LENGTH_SHORT).<span class="fn">show</span>()
+            }
+
+            fileManager.<span class="fn">saveStudents</span>(studentList)
+            adapter.<span class="fn">notifyDataSetChanged</span>()
+            <span class="fn">resetForm</span>()
+        }
+
+        <span class="cmt">// 5. Xử lý nút DELETE (Xóa sinh viên đã chọn)</span>
+        btnDelete.<span class="fn">setOnClickListener</span> {
+            <span class="kw">if</span> (selectedIndex &gt;= 0 && selectedIndex &lt; studentList.size) {
+                studentList.<span class="fn">removeAt</span>(selectedIndex)
+                fileManager.<span class="fn">saveStudents</span>(studentList)
+                adapter.<span class="fn">notifyDataSetChanged</span>()
+                Toast.<span class="fn">makeText</span>(<span class="kw">this</span>, <span class="str">"Đã xóa sinh viên thành công!"</span>, Toast.LENGTH_SHORT).<span class="fn">show</span>()
+                <span class="fn">resetForm</span>()
+            }
+        }
+    }
+
+    <span class="kw">private fun</span> <span class="fn">resetForm</span>() {
+        selectedIndex = -1
+        etFullName.<span class="fn">text</span>.<span class="fn">clear</span>()
+        etBirthday.<span class="fn">text</span>.<span class="fn">clear</span>()
+        rbMale.isChecked = <span class="kw">true</span>
+        btnDelete.visibility = View.GONE
+    }
+
+    <span class="kw">private fun</span> <span class="fn">initViews</span>() {
+        etFullName = <span class="fn">findViewById</span>(R.id.etFullName)
+        etBirthday = <span class="fn">findViewById</span>(R.id.etBirthday)
+        spClass = <span class="fn">findViewById</span>(R.id.spClass)
+        rgGender = <span class="fn">findViewById</span>(R.id.rgGender)
+        rbMale = <span class="fn">findViewById</span>(R.id.rbMale)
+        rbFemale = <span class="fn">findViewById</span>(R.id.rbFemale)
+        rbOther = <span class="fn">findViewById</span>(R.id.rbOther)
+        btnSave = <span class="fn">findViewById</span>(R.id.btnSave)
+        btnDelete = <span class="fn">findViewById</span>(R.id.btnDelete)
+        lvStudents = <span class="fn">findViewById</span>(R.id.lvStudents)
+    }
+}</code></pre>
+        </section>
+
+    </main>
+
+    <button class="btn-top" onclick="window.scrollTo({top: 0, behavior: 'smooth'})" title="Về đầu trang">↑</button>
+
+</body>
+</html>

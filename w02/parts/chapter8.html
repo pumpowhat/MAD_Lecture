@@ -1,0 +1,282 @@
+        <!-- ==========================================
+             CHƯƠNG 08: ÔN TẬP TỔNG HỢP, 15 ĐỀ THI & CAPSTONE CHALLENGE
+             ========================================== -->
+        <section id="chapter-08" class="chapter-container">
+          <div class="chapter-header">
+            <div class="chapter-badge">Chương 08 • Final Review & Exam Prep</div>
+            <h2 class="chapter-title">Ôn Tập Toàn Diện, 15 Câu Hỏi Thi & Bài Tập Thách Thức Cuối Khóa</h2>
+            <p class="chapter-lead">Hệ thống hóa toàn bộ kiến thức qua Bản đồ khái niệm (Concept Map), 15 câu hỏi phỏng vấn/thi cử chuyên sâu kèm đáp án, bài kiểm tra trắc nghiệm tổng hợp và dự án Capstone tích hợp.</p>
+          </div>
+
+          <!-- Concept Map -->
+          <div id="concept-map-section" class="lesson-card">
+            <h3 class="lesson-title" style="margin-bottom:1.5rem;">🗺️ Bản Đồ Khái Niệm Toàn Khóa Học (Global Concept Map)</h3>
+            <div class="diagram-container">
+              <div class="mermaid">
+flowchart TD
+    Android["Hệ Điều Hành Android"] --> Linux["Linux Multi-User & Sandbox (UID riêng)"]
+    Android --> VM["Runtime: ART (Hybrid JIT/AOT) & Bytecode DEX"]
+    Android --> Comp["4 Trụ Cột Thành Phần (Anatomy)"]
+    
+    Comp --> Act["Activity (GUI)"]
+    Comp --> Srv["Service (Background)"]
+    Comp --> Br["BroadcastReceiver (System Events)"]
+    Comp --> Cp["ContentProvider (Data Sharing)"]
+    
+    Act --> LC["Activity Lifecycle (7 Callbacks)"]
+    LC --> LMK["Memory Management: LMK Kill Priority (Resumed > Paused > Stopped)"]
+    LC --> BS["Task & Activity Back Stack (LIFO)"]
+    LC --> Rot["Configuration Change (Destroy & Recreate on Rotate)"]
+    
+    Act --> Intent["Giao Tiếp: Intent (Explicit vs Implicit)"]
+    Intent --> IF["Intent Filters (Action, Data, Category)"]
+    Intent --> Res["startActivityForResult() & onActivityResult()"]
+    
+    Act --> Arch["Kiến Trúc UI"]
+    Arch --> MVC["MVC (Model-View-Controller)"]
+    Arch --> MVVM["MVVM + ViewModel (Sống sót qua Rotation) + StateFlow"]
+    Arch --> Compose["Jetpack Compose (Declarative UI & State Hoisting)"]
+    
+    Act --> Frag["Fragment (Module Hóa Giao Diện)"]
+    Frag --> FLC["Fragment Lifecycle (11 Giai đoạn, onDestroyView)"]
+    Frag --> Comm["Giao Tiếp Qua Interface Callback Hoặc Shared ViewModel"]
+
+    style Android fill:#e0f2fe,stroke:#0284c7,stroke-width:2px
+    style Act fill:#fef3c7,stroke:#d97706,stroke-width:2px
+    style Arch fill:#dcfce7,stroke:#16a34a,stroke-width:2px
+    style Frag fill:#f3e8ff,stroke:#7c3aed,stroke-width:2px
+              </div>
+              <div class="diagram-caption">Hình 8.1: Sơ đồ liên kết toàn bộ các khái niệm cốt lõi của môn học</div>
+            </div>
+          </div>
+
+          <!-- 15 Exam & Interview Q&A -->
+          <div id="exam-prep-section" class="lesson-card">
+            <h3 class="lesson-title" style="margin-bottom:1.5rem;">🎓 15 Câu Hỏi Thi & Phỏng Vấn Tuyển Dụng Android Hay Nhất</h3>
+
+            <div class="concept-grid">
+              <!-- Q1 -->
+              <div class="think-first-box">
+                <div class="think-first-header">Câu 1: Điều gì xảy ra chính xác khi người dùng xoay điện thoại từ Dọc sang Ngang?</div>
+                <p class="think-first-prompt">Tại sao Android lại chọn cách hủy bỏ Activity thay vì chỉ đơn giản co giãn lại màn hình?</p>
+                <div class="reveal-actions">
+                  <button class="reveal-btn" data-target="exam-ans-1">Xem Đáp Án Chuyên Sâu</button>
+                </div>
+                <div class="reveal-content" id="exam-ans-1">
+                  <strong>Đáp án:</strong> Khi xoay màn hình (Configuration Change), hệ thống gọi tuần tự: <code>onPause()</code> ➔ <code>onStop()</code> ➔ <code>onDestroy()</code> để giải phóng toàn bộ đối tượng Activity cũ. Sau đó, hệ thống khởi tạo một Activity mới với <code>onCreate()</code> ➔ <code>onStart()</code> ➔ <code>onResume()</code>. Lý do cốt lõi là cấu hình màn hình thay đổi có thể đòi hỏi nạp các bộ tài nguyên hoàn toàn mới (ví dụ từ thư mục <code>res/layout-land/</code> hoặc các kích thước <code>dimens</code> khác). Để giữ lại dữ liệu, lập trình viên phải sử dụng <strong>Jetpack ViewModel</strong> hoặc lưu vào Bundle thông qua <code>onSaveInstanceState()</code>.
+                </div>
+              </div>
+
+              <!-- Q2 -->
+              <div class="think-first-box">
+                <div class="think-first-header">Câu 2: Phân biệt rõ sự khác nhau giữa onPause() và onStop().</div>
+                <p class="think-first-prompt">Khi nào Activity chỉ dừng ở onPause() mà không rơi vào onStop()?</p>
+                <div class="reveal-actions">
+                  <button class="reveal-btn" data-target="exam-ans-2">Xem Đáp Án Chuyên Sâu</button>
+                </div>
+                <div class="reveal-content" id="exam-ans-2">
+                  <strong>Đáp án:</strong><br>
+                  • <code>onPause()</code>: Activity bị mất focus tương tác nhưng <em>vẫn còn nhìn thấy một phần</em> trên màn hình (ví dụ: bị che bởi một Dialog không toàn màn hình, thanh thông báo cuộc gọi đến Heads-up, hoặc chế độ Multi-window).<br>
+                  • <code>onStop()</code>: Activity <em>hoàn toàn bị che khuất 100%</em> (người dùng bấm nút HOME hoặc Activity khác toàn màn hình chèn lên đỉnh Back Stack).
+                </div>
+              </div>
+
+              <!-- Q3 -->
+              <div class="think-first-box">
+                <div class="think-first-header">Câu 3: Tại sao phương thức onDestroyView() của Fragment lại quan trọng đối với rò rỉ bộ nhớ (Memory Leak)?</div>
+                <p class="think-first-prompt">Tại sao instance của Fragment vẫn còn sống khi View đã bị hủy?</p>
+                <div class="reveal-actions">
+                  <button class="reveal-btn" data-target="exam-ans-3">Xem Đáp Án Chuyên Sâu</button>
+                </div>
+                <div class="reveal-content" id="exam-ans-3">
+                  <strong>Đáp án:</strong> Khi một Fragment giao dịch với <code>addToBackStack()</code> bị thay thế, hệ điều hành sẽ hủy toàn bộ hệ thống View cây XML của nó (gọi <code>onDestroyView()</code>) để tiết kiệm RAM, nhưng instance của lớp Fragment thì vẫn được giữ trong Back Stack. Nếu trong Fragment ta gán ViewBinding hoặc biến widget vào biến thành viên mà không set về <code>null</code> trong <code>onDestroyView()</code>, toàn bộ cây View cũ sẽ không thể được Garbage Collector dọn dẹp, gây ra hiện tượng rò rỉ bộ nhớ (Memory Leak).
+                </div>
+              </div>
+
+              <!-- Q4 -->
+              <div class="think-first-box">
+                <div class="think-first-header">Câu 4: Phân biệt Explicit Intent và Implicit Intent. Khi nào dùng loại nào?</div>
+                <p class="think-first-prompt">Điều gì xảy ra nếu gọi một Implicit Intent mà trên máy không có app nào xử lý được?</p>
+                <div class="reveal-actions">
+                  <button class="reveal-btn" data-target="exam-ans-4">Xem Đáp Án Chuyên Sâu</button>
+                </div>
+                <div class="reveal-content" id="exam-ans-4">
+                  <strong>Đáp án:</strong><br>
+                  • <em>Explicit Intent:</em> Chỉ định rõ lớp component đích (ví dụ: <code>SecondActivity::class.java</code>). Dùng để điều hướng nội bộ trong cùng một app.<br>
+                  • <em>Implicit Intent:</em> Chỉ chỉ định Action (ví dụ: <code>ACTION_VIEW</code>) và URI dữ liệu, không chỉ định tên lớp. Dùng để ủy thác cho các app bên ngoài (mở bản đồ, gửi email, gọi điện).<br>
+                  • <em>Cảnh báo nguy hiểm:</em> Nếu gọi <code>startActivity()</code> với một Implicit Intent mà không có app nào trên thiết bị hỗ trợ, ứng dụng sẽ bị crash ngay lập tức với ngoại lệ <code>ActivityNotFoundException</code>! Do đó luôn phải kiểm tra <code>intent.resolveActivity(packageManager) != null</code> hoặc bọc trong <code>try-catch</code>.
+                </div>
+              </div>
+
+              <!-- Q5 -->
+              <div class="think-first-box">
+                <div class="think-first-header">Câu 5: Tại sao ViewModel lại không bị hủy khi xoay màn hình trong khi Activity bị hủy?</div>
+                <p class="think-first-prompt">Cơ chế nào bên dưới của Android Jetpack đảm bảo điều này?</p>
+                <div class="reveal-actions">
+                  <button class="reveal-btn" data-target="exam-ans-5">Xem Đáp Án Chuyên Sâu</button>
+                </div>
+                <div class="reveal-content" id="exam-ans-5">
+                  <strong>Đáp án:</strong> ViewModel được lưu trữ bên trong một thực thể đặc biệt độc lập với chu kỳ sống của Activity gọi là <strong>ViewModelStore</strong>. Khi Activity bị hủy do xoay màn hình (Configuration Change), hệ điều hành giữ lại <code>ViewModelStore</code> này và chuyển giao trực tiếp sang cho instance Activity mới vừa được sinh ra. ViewModel chỉ thực sự bị tiêu diệt (gọi hàm <code>onCleared()</code>) khi Activity kết thúc vĩnh viễn (người dùng bấm nút Back hoặc gọi <code>finish()</code>).
+                </div>
+              </div>
+
+              <!-- Q6 -->
+              <div class="think-first-box">
+                <div class="think-first-header">Câu 6: Phân biệt cơ chế thực thi của máy ảo Dalvik VM và Android Runtime (ART).</div>
+                <p class="think-first-prompt">PGO (Profile-Guided Optimization) trong ART hoạt động như thế nào?</p>
+                <div class="reveal-actions">
+                  <button class="reveal-btn" data-target="exam-ans-6">Xem Đáp Án Chuyên Sâu</button>
+                </div>
+                <div class="reveal-content" id="exam-ans-6">
+                  <strong>Đáp án:</strong> Dalvik VM dựa hoàn toàn vào trình thông dịch JIT (Just-In-Time), biên dịch bytecode sang mã máy mỗi lần ứng dụng chạy, gây tốn CPU và pin. ART (từ Android 5.0+) ban đầu dùng AOT (Ahead-Of-Time), biên dịch toàn bộ app khi cài đặt, khiến cài đặt chậm và tốn bộ nhớ. Từ Android 7.0+, ART chuyển sang mô hình lai: dùng JIT để khởi động nhanh, ghi nhận hồ sơ sử dụng (Profile), và dùng cơ chế PGO biên dịch AOT các đoạn code thường dùng nhất khi điện thoại cắm sạc qua đêm.
+                </div>
+              </div>
+
+              <!-- Q7 -->
+              <div class="think-first-box">
+                <div class="think-first-header">Câu 7: AAB khác APK như thế nào và tại sao Google Play bắt buộc dùng AAB?</div>
+                <p class="think-first-prompt">Có thể cài đặt trực tiếp AAB lên điện thoại không?</p>
+                <div class="reveal-actions">
+                  <button class="reveal-btn" data-target="exam-ans-7">Xem Đáp Án Chuyên Sâu</button>
+                </div>
+                <div class="reveal-content" id="exam-ans-7">
+                  <strong>Đáp án:</strong> AAB (Android App Bundle) là định dạng xuất bản dành cho Google Play Store, chứa toàn bộ tài nguyên mọi ngôn ngữ, mật độ màn hình và mã CPU. <em>AAB không thể cài đặt trực tiếp lên thiết bị!</em> Google Play dùng AAB để sinh ra các tệp Split APK tối ưu cho từng cấu hình máy của người dùng, giúp giảm 35-50% dung lượng tải xuống và tiết kiệm bộ nhớ cho người dùng.
+                </div>
+              </div>
+
+              <!-- Q8 -->
+              <div class="think-first-box">
+                <div class="think-first-header">Câu 8: Linux Sandbox trong Android hoạt động như thế nào? Hai app có thể chung User ID không?</div>
+                <p class="think-first-prompt">Điều kiện để 2 app chạy chung một tiến trình Linux là gì?</p>
+                <div class="reveal-actions">
+                  <button class="reveal-btn" data-target="exam-ans-8">Xem Đáp Án Chuyên Sâu</button>
+                </div>
+                <div class="reveal-content" id="exam-ans-8">
+                  <strong>Đáp án:</strong> Mỗi app Android được gán một Linux UID duy nhất khi cài đặt, tạo thành sandbox cách ly hoàn toàn hệ thống tệp và tiến trình. Hai app chỉ có thể dùng chung UID và tiến trình nếu thỏa mãn đồng thời 2 điều kiện: (1) Cùng khai báo thuộc tính <code>android:sharedUserId</code> giống nhau trong <code>AndroidManifest.xml</code>; (2) Được ký bởi cùng một chứng chỉ số nhà phát triển (Keystore certificate).
+                </div>
+              </div>
+
+              <!-- Q9 -->
+              <div class="think-first-box">
+                <div class="think-first-header">Câu 9: 4 Thành phần cốt lõi (Core Components) của Android là gì và được kích hoạt bằng gì?</div>
+                <p class="think-first-prompt">Thành phần nào không dùng Intent để kích hoạt?</p>
+                <div class="reveal-actions">
+                  <button class="reveal-btn" data-target="exam-ans-9">Xem Đáp Án Chuyên Sâu</button>
+                </div>
+                <div class="reveal-content" id="exam-ans-9">
+                  <strong>Đáp án:</strong> 4 thành phần gồm: <em>Activity</em> (kích hoạt bằng <code>startActivity()</code>), <em>Service</em> (kích hoạt bằng <code>startService()</code> hoặc <code>bindService()</code>), <em>BroadcastReceiver</em> (kích hoạt bằng <code>sendBroadcast()</code>). Cả 3 thành phần này đều kích hoạt thông qua thông điệp <strong>Intent</strong>. Riêng <em>ContentProvider</em> được kích hoạt và truy vấn thông qua đối tượng <strong>ContentResolver</strong> với địa chỉ URI (<code>content://</code>).
+                </div>
+              </div>
+
+              <!-- Q10 -->
+              <div class="think-first-box">
+                <div class="think-first-header">Câu 10: Trình hủy Low-Memory Killer (LMK) dựa trên những yếu tố nào để tiêu diệt tiến trình?</div>
+                <p class="think-first-prompt">Xếp loại thứ tự ưu tiên bị kill từ ít đến nhiều nhất.</p>
+                <div class="reveal-actions">
+                  <button class="reveal-btn" data-target="exam-ans-10">Xem Đáp Án Chuyên Sâu</button>
+                </div>
+                <div class="reveal-content" id="exam-ans-10">
+                  <strong>Đáp án:</strong> LMK quyết định dựa trên: Số lượng và thời gian thành phần đang chạy, mức độ quan trọng với người dùng, và dung lượng RAM còn trống. Thứ tự khả năng bị kill: <em>Least (Foreground: Created, Started, Resumed)</em> ➔ <em>More (Visible/Lost focus: Paused)</em> ➔ <em>Most (Background: Stopped)</em> ➔ <em>Immediate (Empty/Destroyed)</em>.
+                </div>
+              </div>
+
+              <!-- Q11 -->
+              <div class="think-first-box">
+                <div class="think-first-header">Câu 11: Tại sao trong ứng dụng Android bắt buộc phải có file res/values/strings.xml mặc định?</div>
+                <p class="think-first-prompt">Cơ chế Fallback xảy ra khi nào?</p>
+                <div class="reveal-actions">
+                  <button class="reveal-btn" data-target="exam-ans-11">Xem Đáp Án Chuyên Sâu</button>
+                </div>
+                <div class="reveal-content" id="exam-ans-11">
+                  <strong>Đáp án:</strong> Tệp <code>res/values/strings.xml</code> đóng vai trò là nguồn dự phòng mặc định (Default fallback). Khi người dùng sử dụng thiết bị ở một ngôn ngữ mà ứng dụng chưa dịch (ví dụ tiếng Đức, Nhật), hệ thống sẽ tìm kiếm khóa chuỗi trong thư mục mặc định này. Nếu tệp mặc định không tồn tại hoặc bị thiếu khóa, ứng dụng sẽ bị crash ngay lập tức với lỗi <code>Resources$NotFoundException</code>.
+                </div>
+              </div>
+
+              <!-- Q12 -->
+              <div class="think-first-box">
+                <div class="think-first-header">Câu 12: Nhược điểm chí mạng của mô hình MVC truyền thống trong Android là gì?</div>
+                <p class="think-first-prompt">Tại sao Activity không nên đóng vai trò là Controller?</p>
+                <div class="reveal-actions">
+                  <button class="reveal-btn" data-target="exam-ans-12">Xem Đáp Án Chuyên Sâu</button>
+                </div>
+                <div class="reveal-content" id="exam-ans-12">
+                  <strong>Đáp án:</strong> Trong Android MVC, Activity vừa nạp layout View, vừa xử lý sự kiện, vừa làm Controller. Điều này dẫn đến hiện tượng "God Activity" phình to hàng ngàn dòng code, phụ thuộc chặt vào Android SDK làm việc viết Unit Test trở nên bất khả thi. Hơn nữa, do Model nằm trong Activity, khi xoay màn hình Activity bị hủy làm toàn bộ trạng thái Model bị mất sạch.
+                </div>
+              </div>
+
+              <!-- Q13 -->
+              <div class="think-first-box">
+                <div class="think-first-header">Câu 13: StateFlow trong MVVM mang lại lợi thế gì so với biến thông thường và LiveData?</div>
+                <p class="think-first-prompt">Tại sao phải dùng repeatOnLifecycle khi lắng nghe StateFlow?</p>
+                <div class="reveal-actions">
+                  <button class="reveal-btn" data-target="exam-ans-13">Xem Đáp Án Chuyên Sâu</button>
+                </div>
+                <div class="reveal-content" id="exam-ans-13">
+                  <strong>Đáp án:</strong> StateFlow là luồng trạng thái bất biến chuẩn của Kotlin Coroutines, hỗ trợ các toán tử biến đổi luồng mạnh mẽ và chạy được trên Kotlin Multiplatform (không dính Android SDK như LiveData). Việc kết hợp với <code>repeatOnLifecycle(Lifecycle.State.STARTED)</code> đảm bảo việc thu thập dữ liệu tự động dừng khi Activity vào background, ngăn ngừa lãng phí CPU và rò rỉ bộ nhớ.
+                </div>
+              </div>
+
+              <!-- Q14 -->
+              <div class="think-first-box">
+                <div class="think-first-header">Câu 14: Tại sao Fragment không nên gọi trực tiếp phương thức của nhau mà phải qua Interface Callback?</div>
+                <p class="think-first-prompt">Mẫu thiết kế này giải quyết vấn đề gì?</p>
+                <div class="reveal-actions">
+                  <button class="reveal-btn" data-target="exam-ans-14">Xem Đáp Án Chuyên Sâu</button>
+                </div>
+                <div class="reveal-content" id="exam-ans-14">
+                  <strong>Đáp án:</strong> Nếu Fragment A trực tiếp tìm và gọi hàm của Fragment B, hai Fragment này sẽ bị gắn chặt (Tight Coupling), làm mất đi tính độc lập và khả năng tái sử dụng của Fragment trên các màn hình khác. Sử dụng Interface Callback giúp Fragment A hoàn toàn độc lập: nó chỉ phát sự kiện ra hợp đồng (Interface), còn việc điều phối sang Fragment B hay mở một Activity mới hoàn toàn do Host Activity quyết định.
+                </div>
+              </div>
+
+              <!-- Q15 -->
+              <div class="think-first-box">
+                <div class="think-first-header">Câu 15: State Hoisting trong Jetpack Compose là gì và có lợi ích gì?</div>
+                <p class="think-first-prompt">Nguyên tắc luồng dữ liệu đơn hướng (UDF) trong Compose thể hiện như thế nào?</p>
+                <div class="reveal-actions">
+                  <button class="reveal-btn" data-target="exam-ans-15">Xem Đáp Án Chuyên Sâu</button>
+                </div>
+                <div class="reveal-content" id="exam-ans-15">
+                  <strong>Đáp án:</strong> State Hoisting là kỹ thuật chuyển trạng thái nội bộ của một Composable lên thành phần cha (caller), biến Composable đó trở thành phi trạng thái (Stateless). Composable chỉ nhận trạng thái từ trên truyền xuống (State ↓) và phát ra các sự kiện bắn ngược lên (Events ↑). Điều này giúp Composable trở nên thuần khiết, cực kỳ dễ tái sử dụng, dễ preview trực quan và dễ dàng viết các bài kiểm thử tự động.
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Final Quiz -->
+          <div id="final-quiz-section" class="quiz-card" data-correct="2" data-explanation="Trong mô hình kiến trúc chuẩn Android, 2 Fragment tuyệt đối không nên tham chiếu trực tiếp đến nhau vì làm tăng độ phụ thuộc chặt (Tight Coupling). Chuẩn nhất là định nghĩa Interface Callback trong Fragment gửi, để Activity chủ implement và điều phối sang Fragment nhận, hoặc sử dụng chung một Activity-scoped ViewModel.">
+            <div class="quiz-header">
+              <span class="quiz-badge">Đánh Giá Tổng Hợp • Final Comprehensive Quiz</span>
+              <h4 class="quiz-question">Cách tiếp cận nào sau đây là CHUẨN KIẾN TRÚC NHẤT để truyền dữ liệu giữa 2 Fragment trong cùng một Activity (như trong bài lab Example6)?</h4>
+            </div>
+            <div class="quiz-options">
+              <div class="quiz-option">A. Fragment A gọi (activity as MainActivity).findViewById&lt;TextView&gt;(...) của Fragment B và ghi đè trực tiếp.</div>
+              <div class="quiz-option">B. Tạo một biến toàn cục tĩnh (static global variable) để cả 2 Fragment cùng đọc ghi.</div>
+              <div class="quiz-option">C. Fragment A khai báo một Interface callback; Host Activity implement Interface đó và điều phối dữ liệu sang cho Fragment B.</div>
+              <div class="quiz-option">D. Fragment A gọi startActivityForResult() nhắm vào Fragment B.</div>
+            </div>
+            <button class="quiz-submit-btn">Nộp Bài Kiểm Tra Cuối Khóa</button>
+            <div class="quiz-feedback"></div>
+          </div>
+
+          <!-- Final Capstone Challenge -->
+          <div id="final-challenge-section" class="lab-card" style="border-color: var(--purple-border);">
+            <div class="lab-header">
+              <div class="lab-meta">
+                <span class="lab-tag" style="color:var(--purple);">Thách Thức Cuối Khóa • Capstone Project</span>
+                <h3 class="lab-title">Dự Án Tích Hợp: Ứng Dụng Sổ Tay Tỷ Giá Đa Màn Hình (Master-Detail Multi-Tool)</h3>
+              </div>
+              <span class="badge badge-purple">Boss Challenge</span>
+            </div>
+
+            <div class="info-box big-picture">
+              <div class="info-box-header">🏆 Yêu Cầu Tích Hợp Toàn Bộ Khóa Học</div>
+              <p>Hãy kết hợp toàn bộ kiến trúc tuần 2 vào một sản phẩm ứng dụng hoàn chỉnh:</p>
+              <ul>
+                <li><strong>Giao diện:</strong> Sử dụng Tablet Master-Detail Layout với <code>ListFragment</code> chứa danh sách các loại tiền tệ (USD, EUR, JPY, GBP) và <code>DetailFragment</code> tính toán quy đổi.</li>
+                <li><strong>Kiến trúc:</strong> Áp dụng mô hình MVVM với <code>CurrencyViewModel</code> và <code>StateFlow</code> để dữ liệu không bị mất khi xoay màn hình.</li>
+                <li><strong>Đa ngôn ngữ (Localization):</strong> Hỗ trợ tiếng Việt và tiếng Anh kèm hình ảnh cờ quốc gia từ thư mục <code>drawable-vi/</code>.</li>
+                <li><strong>Intent:</strong> Cung cấp nút "Chia sẻ kết quả quy đổi" sử dụng <code>ShareCompat.IntentBuilder</code> để gửi văn bản sang ứng dụng khác (Zalo, Tin nhắn, Gmail).</li>
+              </ul>
+            </div>
+          </div>
+        </section>

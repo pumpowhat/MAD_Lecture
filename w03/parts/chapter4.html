@@ -1,0 +1,396 @@
+      <!-- ===================================================================
+           CHAPTER 4: RESOURCES, ANIMATIONS & CUSTOM FONTS
+           =================================================================== -->
+      <section id="ch4-resources" class="chapter-wrapper">
+        <div class="chapter-header">
+          <div class="chapter-meta">
+            <span class="chapter-tag">CHƯƠNG 04</span>
+            <span class="chapter-reading-time">Thời lượng tự học: ~45 phút</span>
+          </div>
+          <h2 class="chapter-title">Hệ Thống Tài Nguyên (Resources), Hoạt Ảnh (Animations) &amp; Phông Chữ</h2>
+          <p class="chapter-desc">
+            Khám phá kiến trúc cây thư mục res/, quy trình biên dịch AAPT sinh mã số định danh 32-bit trong R.java, cơ chế lọc tài nguyên tự động theo cấu hình thiết bị (Resource Qualifiers), hệ thống hoạt ảnh Tween (alpha, scale, translate, rotate), và hai phương pháp tích hợp phông chữ tùy biến (Bundled TTF vs Downloadable Fonts).
+          </p>
+        </div>
+
+        <!-- Lesson 4.1 -->
+        <article id="lesson-4-1" class="lesson-card">
+          <div class="lesson-header">
+            <span class="lesson-badge">BÀI 4.1</span>
+            <h3 class="lesson-title">Cây Thư Mục res/ &amp; Cơ Chế Biên Dịch Mã Số Định Danh R.java</h3>
+          </div>
+
+          <div class="concept-box">
+            <h4>1. Phân loại cấu trúc thư mục bên trong res/</h4>
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Tên thư mục</th>
+                    <th>Loại nội dung lưu trữ</th>
+                    <th>Định dạng tệp</th>
+                    <th>Cách gọi trong code</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><code>res/anim/</code></td>
+                    <td>Định nghĩa các hoạt ảnh Tween hoặc Frame-by-Frame.</td>
+                    <td><code>.xml</code></td>
+                    <td><code>R.anim.fade_in</code></td>
+                  </tr>
+                  <tr>
+                    <td><code>res/drawable/</code></td>
+                    <td>Hình ảnh bitmap hoặc vector đồ họa, hình khối XML (Shape, Ripple, Selector).</td>
+                    <td><code>.png, .jpg, .webp, .xml</code></td>
+                    <td><code>R.drawable.ic_logo</code></td>
+                  </tr>
+                  <tr>
+                    <td><code>res/font/</code></td>
+                    <td>Các tệp phông chữ tùy biến hoặc tệp định nghĩa bộ phông (Font Family).</td>
+                    <td><code>.ttf, .otf, .xml</code></td>
+                    <td><code>R.font.inter_bold</code></td>
+                  </tr>
+                  <tr>
+                    <td><code>res/layout/</code></td>
+                    <td>Định nghĩa cấu trúc giao diện màn hình hoặc danh sách item.</td>
+                    <td><code>.xml</code></td>
+                    <td><code>R.layout.activity_main</code></td>
+                  </tr>
+                  <tr>
+                    <td><code>res/menu/</code></td>
+                    <td>Định nghĩa thanh menu tùy chọn (Option Menu, Popup Menu, Navigation Drawer).</td>
+                    <td><code>.xml</code></td>
+                    <td><code>R.menu.main_menu</code></td>
+                  </tr>
+                  <tr>
+                    <td><code>res/mipmap/</code></td>
+                    <td><strong>Chỉ dùng riêng cho icon ứng dụng (Launcher Icon)</strong> để tối ưu độ phân giải hiển thị ở màn hình chính.</td>
+                    <td><code>.png, .webp, .xml</code></td>
+                    <td><code>R.mipmap.ic_launcher</code></td>
+                  </tr>
+                  <tr>
+                    <td><code>res/raw/</code></td>
+                    <td>Tệp dữ liệu tùy ý (âm thanh .mp3, video .mp4, json tĩnh). Được hệ thống giữ nguyên định dạng nhị phân gốc và cấp một ID trong R.java.</td>
+                    <td>Tất cả định dạng</td>
+                    <td><code>R.raw.beep_sound</code></td>
+                  </tr>
+                  <tr>
+                    <td><code>res/values/</code></td>
+                    <td>Chứa các tệp XML giá trị đơn: <code>strings.xml</code>, <code>colors.xml</code>, <code>dimens.xml</code>, <code>themes.xml</code>.</td>
+                    <td><code>.xml</code></td>
+                    <td><code>R.string.app_name</code></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="concept-box">
+            <h4>2. Pipeline biên dịch tài nguyên: Từ file thô đến mã số định danh 32-bit R.java</h4>
+            <p>
+              Khi bạn nhấn Build ứng dụng, công cụ <strong>AAPT2 (Android Asset Packaging Tool)</strong> của Gradle sẽ quét toàn bộ thư mục <code>res/</code> và tự động sinh ra một tệp Java đặc biệt tên là <code>R.java</code>:
+            </p>
+            <div class="mermaid">
+flowchart LR
+  A["res/ Thư Mục Tài Nguyên\n(layout, strings, drawable)"] --> AAPT["Trình Biên Dịch AAPT2\nQuét và lập chỉ mục"]
+  AAPT --> B["R.java (Tự động sinh)\nMã số 32-bit Hex (vd: 0x7f040001)"]
+  AAPT --> C["resources.arsc\nBảng bảng tra cứu nhị phân trong file APK"]
+  style A fill:#e0e7ff,stroke:#6366f1,stroke-width:2px
+  style AAPT fill:#fef3c7,stroke:#f59e0b,stroke-width:2px
+  style B fill:#ecfdf5,stroke:#10b981,stroke-width:2px
+  style C fill:#fce7f3,stroke:#ec4899,stroke-width:2px
+            </div>
+            <div class="alert-box info">
+              <strong>Bản chất của R.java:</strong> <code>R.id.btnSubmit</code> không chứa bản thân chiếc nút bấm hay chuỗi text, mà nó thực chất chỉ là một hằng số nguyên (Integer Constant), ví dụ: <code>public static final int btnSubmit = 0x7f08005b;</code>. Khi bạn gọi <code>findViewById(R.id.btnSubmit)</code> hoặc <code>getString(R.string.title)</code>, Android dựa vào số hex này để tra cứu đối tượng tương ứng từ file nhị phân <code>resources.arsc</code>!
+            </div>
+          </div>
+
+          <div class="task-item">
+            <input type="checkbox" id="task-4-1" class="task-checkbox" data-task-id="ch4-task-1">
+            <label for="task-4-1">Tôi đã hiểu cấu trúc các thư mục res/ và bản chất mã số Hex trong file R.java.</label>
+          </div>
+        </article>
+
+        <!-- Lesson 4.2 -->
+        <article id="lesson-4-2" class="lesson-card">
+          <div class="lesson-header">
+            <span class="lesson-badge">BÀI 4.2</span>
+            <h3 class="lesson-title">Resource Qualifiers: Cơ Chế Thích Ứng Cấu Hình (Đa Ngôn Ngữ, Dark Mode, Màn Hình)</h3>
+          </div>
+
+          <div class="concept-box">
+            <h4>1. Resource Qualifiers là gì?</h4>
+            <p>
+              Android cho phép bạn cung cấp nhiều phiên bản khác nhau của cùng một tài nguyên bằng cách gắn thêm các <strong>Hậu tố (Qualifiers)</strong> vào tên thư mục con của <code>res/</code>:
+            </p>
+            <ul>
+              <li><strong>Đa ngôn ngữ:</strong> <code>res/values-vi/strings.xml</code> (Tiếng Việt) song song với <code>res/values/strings.xml</code> (Mặc định - Tiếng Anh).</li>
+              <li><strong>Giao diện Tối (Dark Theme):</strong> <code>res/values-night/themes.xml</code>. Khi người dùng bật Chế độ tối trên điện thoại, hệ thống sẽ tự động nạp màu sắc từ thư mục này!</li>
+              <li><strong>Màn hình xoay ngang:</strong> <code>res/layout-land/activity_main.xml</code> (Áp dụng khi thiết bị nằm ngang) và <code>res/layout/activity_main.xml</code> (Áp dụng khi đứng dọc).</li>
+              <li><strong>Máy tính bảng (Tablets):</strong> <code>res/layout-sw600dp/</code> (Chỉ nạp cho các thiết bị có chiều rộng màn hình tối thiểu &ge; 600dp).</li>
+            </ul>
+          </div>
+
+          <div class="concept-box">
+            <h4>2. Configuration Changes &amp; Vòng đời Activity</h4>
+            <div class="alert-box warning">
+              <strong>Hiện tượng cốt tử:</strong> Khi một sự kiện thay đổi cấu hình xảy ra (ví dụ: người dùng Xoay màn hình, Đổi ngôn ngữ máy, hoặc Cắm bàn phím rời), Android sẽ <strong>HỦY HOÀN TOÀN Activity hiện tại (onDestroy) và TẠO MỚI LẠI TỪ ĐẦU (onCreate)</strong> để nạp lại đúng tài nguyên tương thích! Nếu lập trình viên không lưu trạng thái (qua SavedInstanceState hoặc ViewModel), toàn bộ dữ liệu đang nhập dở sẽ bị mất sạch!
+            </div>
+          </div>
+
+          <div class="task-item">
+            <input type="checkbox" id="task-4-2" class="task-checkbox" data-task-id="ch4-task-2">
+            <label for="task-4-2">Tôi đã nắm rõ cơ chế Resource Qualifiers và hiện tượng Activity bị hủy tạo lại khi xoay màn hình.</label>
+          </div>
+        </article>
+
+        <!-- Lesson 4.3 -->
+        <article id="lesson-4-3" class="lesson-card">
+          <div class="lesson-header">
+            <span class="lesson-badge">BÀI 4.3</span>
+            <h3 class="lesson-title">View Animations: Hoạt Ảnh Tween &amp; Bộ Thuật Toán Nội Suy Interpolators</h3>
+          </div>
+
+          <div class="concept-box">
+            <h4>1. Bốn phép biến đổi cơ bản trong Tween Animation (res/anim/)</h4>
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Thẻ XML</th>
+                    <th>Phép biến đổi</th>
+                    <th>Các thuộc tính chính</th>
+                    <th>Ý nghĩa</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><code>&lt;alpha&gt;</code></td>
+                    <td>Độ trong suốt (Mờ / Rõ dần)</td>
+                    <td><code>android:fromAlpha="0.0"</code><br><code>android:toAlpha="1.0"</code></td>
+                    <td>Biến hình ảnh từ vô hình (0.0) sang hiển thị rõ 100% (1.0). Thường dùng làm Fade In / Fade Out.</td>
+                  </tr>
+                  <tr>
+                    <td><code>&lt;scale&gt;</code></td>
+                    <td>Thu phóng kích thước</td>
+                    <td><code>fromXScale, toXScale</code><br><code>pivotX, pivotY="50%"</code></td>
+                    <td>Phóng to hoặc thu nhỏ đối tượng từ tâm (pivot 50%).</td>
+                  </tr>
+                  <tr>
+                    <td><code>&lt;translate&gt;</code></td>
+                    <td>Dịch chuyển vị trí</td>
+                    <td><code>fromYDelta="100%"</code><br><code>toYDelta="0%"</code></td>
+                    <td>Trượt View từ ngoài mép màn hình vào vị trí chính thức.</td>
+                  </tr>
+                  <tr>
+                    <td><code>&lt;rotate&gt;</code></td>
+                    <td>Quay góc</td>
+                    <td><code>fromDegrees="0"</code><br><code>toDegrees="360"</code></td>
+                    <td>Xoay tròn đối tượng quanh trục tâm (thường dùng làm icon loading xoay vòng).</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <p>
+              Thuộc tính cực kỳ quan trọng: <code>android:fillAfter="true"</code> giúp View <strong>giữ nguyên trạng thái cuối cùng</strong> của animation sau khi chạy xong thay vì bị giật bật trở lại trạng thái ban đầu!
+            </p>
+          </div>
+
+          <div class="concept-box">
+            <h4>2. Ví dụ XML Animation kết hợp và kích hoạt trong Kotlin</h4>
+            <div class="code-wrapper">
+              <button class="copy-code-btn" title="Copy code">Copy</button>
+              <pre><code class="language-xml">&lt;!-- res/anim/bounce_fade_in.xml --&gt;
+&lt;set xmlns:android="http://schemas.android.com/apk/res/android"
+    android:interpolator="@android:anim/bounce_interpolator"
+    android:fillAfter="true"&gt;
+
+    &lt;alpha
+        android:fromAlpha="0.0"
+        android:toAlpha="1.0"
+        android:duration="800" /&gt;
+
+    &lt;scale
+        android:fromXScale="0.3"
+        android:toXScale="1.0"
+        android:fromYScale="0.3"
+        android:toYScale="1.0"
+        android:pivotX="50%"
+        android:pivotY="50%"
+        android:duration="800" /&gt;
+&lt;/set&gt;</code></pre>
+            </div>
+            <div class="code-wrapper">
+              <button class="copy-code-btn" title="Copy code">Copy</button>
+              <pre><code class="language-kotlin">// Kích hoạt Animation trong Activity
+val anim = AnimationUtils.loadAnimation(this, R.anim.bounce_fade_in)
+ivLogo.startAnimation(anim)</code></pre>
+            </div>
+          </div>
+
+          <div class="task-item">
+            <input type="checkbox" id="task-4-3" class="task-checkbox" data-task-id="ch4-task-3">
+            <label for="task-4-3">Tôi đã hiểu 4 thẻ Tween Animation, tác dụng của fillAfter và cách nạp AnimationUtils.</label>
+          </div>
+        </article>
+
+        <!-- Lesson 4.4 -->
+        <article id="lesson-4-4" class="lesson-card">
+          <div class="lesson-header">
+            <span class="lesson-badge">BÀI 4.4</span>
+            <h3 class="lesson-title">Custom Typography: Phông Chữ Đóng Gói (Bundled) vs Downloadable Fonts</h3>
+          </div>
+
+          <div class="concept-box">
+            <h4>1. Hai phương pháp sử dụng Phông Chữ Tùy Biến trong Android</h4>
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Tiêu chí</th>
+                    <th>1. Phông Đóng Gói (Bundled TTF / OTF)</th>
+                    <th>2. Phông Tải Về (Downloadable Google Fonts)</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>Vị trí lưu</strong></td>
+                    <td>Đặt tệp <code>.ttf</code> hoặc <code>.otf</code> trực tiếp vào thư mục <code>res/font/</code>.</td>
+                    <td>Chỉ lưu chứng chỉ cấu hình XML; tệp font do Google Play Services tải về thiết bị lúc chạy.</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Tác động đến dung lượng APK</strong></td>
+                    <td><strong>Làm tăng dung lượng file APK</strong> (Mỗi font mất khoảng 200KB - 2MB).</td>
+                    <td><strong>Kích thước APK siêu nhẹ</strong> vì không phải nhúng font vào ứng dụng.</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Hoạt động khi Offline?</strong></td>
+                    <td><strong>100% Offline</strong>, hoạt động ngay lập tức không cần internet.</td>
+                    <td>Cần internet trong lần chạy đầu tiên để tải font về bộ nhớ đệm dùng chung của máy.</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Quy tắc đặt tên file</strong></td>
+                    <td><strong>BẮT BUỘC chỉ dùng chữ thường, số và dấu gạch dưới</strong> (vd: <code>roboto_bold.ttf</code>). Chữ in hoa sẽ báo lỗi biên dịch!</td>
+                    <td>Cấu hình tên qua truy vấn provider (vd: <code>name=Open+Sans&amp;weight=700</code>).</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="concept-box">
+            <h4>2. Khai báo Font Family trong XML để tự động chọn kiểu chữ (Bold/Regular)</h4>
+            <div class="code-wrapper">
+              <button class="copy-code-btn" title="Copy code">Copy</button>
+              <pre><code class="language-xml">&lt;!-- res/font/app_custom_font.xml --&gt;
+&lt;font-family xmlns:app="http://schemas.android.com/apk/res-auto"&gt;
+    &lt;!-- Kiểu chữ thường --&gt;
+    &lt;font
+        app:fontStyle="normal"
+        app:fontWeight="400"
+        app:font="@font/inter_regular" /&gt;
+
+    &lt;!-- Kiểu chữ in đậm --&gt;
+    &lt;font
+        app:fontStyle="normal"
+        app:fontWeight="700"
+        app:font="@font/inter_bold" /&gt;
+&lt;/font-family&gt;</code></pre>
+            </div>
+            <p>
+              Khi áp dụng vào TextView: <code>app:fontFamily="@font/app_custom_font"</code>. Nếu bạn thêm <code>android:textStyle="bold"</code>, hệ thống sẽ tự động chuyển sang tệp <code>inter_bold</code> mà không cần bạn đổi fontFamily thủ công!
+            </p>
+          </div>
+
+          <div class="task-item">
+            <input type="checkbox" id="task-4-4" class="task-checkbox" data-task-id="ch4-task-4">
+            <label for="task-4-4">Tôi đã nắm vững cách dùng Bundled Fonts vs Downloadable Fonts và quy tắc đặt tên chữ thường.</label>
+          </div>
+        </article>
+
+        <!-- Lab 04 -->
+        <div id="lab-04" class="lab-card">
+          <div class="lab-header">
+            <span class="lab-badge">LAB THỰC HÀNH 04</span>
+            <h3 class="lab-title">Xây Dựng Màn Hình Chào (Splash / Onboarding Screen) Kèm Hoạt Ảnh &amp; Custom Font</h3>
+          </div>
+
+          <div class="lab-section">
+            <h4>Mục tiêu bài lab:</h4>
+            <p>Tạo màn hình Onboarding hiển thị Logo công ty có hiệu ứng thu nhỏ - phóng to nhảy nhót (Bounce Scale) và chuỗi chữ Slogan mờ dần hiện rõ (Fade-in) sử dụng font chữ tùy biến.</p>
+          </div>
+
+          <button class="solution-toggle-btn">
+            <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+            Xem Mã Nguồn Hoạt Ảnh &amp; Logic Activity
+          </button>
+          
+          <div class="solution-body">
+            <h5>Mã nguồn tệp hoạt ảnh: <code>res/anim/splash_animation.xml</code></h5>
+            <div class="code-wrapper">
+              <button class="copy-code-btn" title="Copy code">Copy</button>
+              <pre><code class="language-xml">&lt;?xml version="1.0" encoding="utf-8"?&gt;
+&lt;set xmlns:android="http://schemas.android.com/apk/res/android"
+    android:fillAfter="true"&gt;
+
+    &lt;!-- Xuất hiện từ mờ đến rõ trong 1 giây --&gt;
+    &lt;alpha
+        android:fromAlpha="0.0"
+        android:toAlpha="1.0"
+        android:duration="1000" /&gt;
+
+    &lt;!-- Trượt từ dưới lên vị trí chính thức --&gt;
+    &lt;translate
+        android:fromYDelta="50dp"
+        android:toYDelta="0dp"
+        android:duration="1000"
+        android:interpolator="@android:anim/decelerate_interpolator" /&gt;
+&lt;/set&gt;</code></pre>
+            </div>
+
+            <h5>Mã nguồn Kotlin kích hoạt: <code>SplashActivity.kt</code></h5>
+            <div class="code-wrapper">
+              <button class="copy-code-btn" title="Copy code">Copy</button>
+              <pre><code class="language-kotlin">class SplashActivity : AppCompatActivity() {
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setContentView(R.layout.activity_splash)
+
+        val ivLogo = findViewById&lt;ImageView&gt;(R.id.ivBrandLogo)
+        val tvSlogan = findViewById&lt;TextView&gt;(R.id.tvBrandSlogan)
+
+        // Nạp và chạy Animation
+        val anim = AnimationUtils.loadAnimation(this, R.anim.splash_animation)
+        ivLogo.startAnimation(anim)
+        tvSlogan.startAnimation(anim)
+
+        // Sau 2.5 giây tự động chuyển sang LoginActivity
+        Handler(Looper.getMainLooper()).postDelayed({
+            startActivity(Intent(this, LoginActivity::class.java))
+            finish() // Đóng SplashActivity để người dùng không Back lại được
+        }, 2500)
+    }
+}</code></pre>
+            </div>
+          </div>
+        </div>
+
+        <!-- Quiz 04 -->
+        <div id="quiz-04" class="quiz-card" data-correct="1" data-explanation="AAPT2 (Android Asset Packaging Tool) quét toàn bộ thư mục res/ và tự động biên dịch sinh ra tệp R.java chứa các hằng số nguyên 32-bit làm mã số định danh cho từng tài nguyên.">
+          <div class="quiz-header">
+            <span class="badge-quiz">KIỂM TRA NHANH 04</span>
+            <h4 class="quiz-question">Tệp nào dưới đây được hệ thống build của Android tự động sinh ra trong quá trình biên dịch để ánh xạ tài nguyên thành các hằng số nguyên (Integer IDs)?</h4>
+          </div>
+          <div class="quiz-options">
+            <div class="quiz-option"><span class="opt-letter">A</span> AndroidManifest.xml</div>
+            <div class="quiz-option"><span class="opt-letter">B</span> R.java (hoặc R class)</div>
+            <div class="quiz-option"><span class="opt-letter">C</span> build.gradle</div>
+            <div class="quiz-option"><span class="opt-letter">D</span> strings.xml</div>
+          </div>
+          <button class="quiz-submit-btn">Kiểm Tra Câu Trả Lời</button>
+          <div class="quiz-feedback" style="display: none;"></div>
+        </div>
+
+      </section>

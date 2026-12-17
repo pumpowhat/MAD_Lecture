@@ -1,0 +1,1717 @@
+====================================================================
+FILE: A03-Android Development Introduction (cont).pdf (Total pages: 11)
+====================================================================
+
+--- [Page 1] ---
+Software Development for 
+Mobile Devices
+Nguyen Le Hoang Dung 
+nlhdung@fit.hcmus.edu.vn
+
+--- [Page 2] ---
+Mobile Application Development - N.L.H. Dung
+Jan 14, 2022
+Content
+» Android OS 
+» Hardware and software 
+» IDEs 
+» Android Virtual Device Manager (AVD) 
+» Manifest file 
+» Currency converter app 
+» Mobile market
+2
+
+--- [Page 3] ---
+Mobile Application Development - N.L.H. Dung
+Jan 14, 2022
+Demo
+31
+
+--- [Page 4] ---
+Mobile Application Development - N.L.H. Dung
+Jan 14, 2022
+Example1: Currency converter
+Implementing a currency converter: 
+USD ⟶ Euro ⟶ Colon (CR) 
+Note. 
+Naive implementation using a ﬁxed exchange rate: 
+1 Costa Rican Colon = 0.0019 U.S. dollars 1 Euro = 1.35 
+U.S. dollars 
+»
+32
+
+--- [Page 5] ---
+Mobile Application Development - N.L.H. Dung
+Jan 14, 2022
+Example1: Currency converter 
+(cont.)
+» Implementing a currency 
+converter:  
+USD ⟶ VND ⟶ CAD 
+» Note: we should use the 
+fixed exchange rate: 
+– 1 usd = 23172.5 Vietnamese 
+Dong 
+– 1 usd = 1.31 Canadian Dollar
+33
+
+--- [Page 6] ---
+Mobile Application Development - N.L.H. Dung
+Jan 14, 2022
+Example1: Currency converter 
+(cont.)
+34
+package com.dnd.a02_kotlin
+import android.content.Intent
+import android.net.Uri
+import android.os.Bundle
+import android.widget.Button
+import android.widget.EditText
+import android.widget.Toast
+import androidx.appcompat.app.AppCompatActivity
+import java.text.DecimalFormat
+class MainActivity : AppCompatActivity() {
+    val usaDf = DecimalFormat("###,###,###,###.##");
+    val usd2cad = 1.32
+    val usd2vnd = 23172.50
+    var convertBtn : Button? = null
+    var clearBtn : Button? = null
+    var usdET : EditText? = null
+    var cadET : EditText? = null
+    var vndET : EditText? = null
+
+--- [Page 7] ---
+Mobile Application Development - N.L.H. Dung
+Jan 14, 2022
+Example1: Currency converter 
+(cont.)
+35
+override fun onCreate(savedInstanceState: Bundle?) {
+    super.onCreate(savedInstanceState)
+    setContentView(R.layout.activity_main)
+    convertBtn = ﬁndViewById(R.id.btnConvert) as Button
+    clearBtn = ﬁndViewById(R.id.btnClear) as Button
+    usdET = ﬁndViewById(R.id.etUSD) as EditText
+    cadET = ﬁndViewById(R.id.etCAD) as EditText
+    vndET = ﬁndViewById(R.id.etVND) as EditText
+
+--- [Page 8] ---
+Mobile Application Development - N.L.H. Dung
+Jan 14, 2022
+Example1: Currency converter 
+(cont.)
+36
+   convertBtn!!.setOnClickListener {
+        val usdVal = usdET!!.text.toString().toDouble()
+        val cadVal = usdVal * usd2cad
+        val vndVal = usdVal * usd2vnd
+        cadET!!.setText(usaDf.format(cadVal))
+        vndET!!.setText(usaDf.format(vndVal))
+    }
+    clearBtn!!.setOnClickListener {
+        cadET!!.setText("")
+        cadET!!.setText("")
+        vndET!!.setText("")
+    }
+}
+
+--- [Page 9] ---
+Mobile Application Development - N.L.H. Dung
+Jan 14, 2022
+Example1: Currency converter 
+(cont.)
+37
+   convertBtn!!.setOnClickListener {
+        val usdVal = usdET!!.text.toString().toDouble()
+        val cadVal = usdVal * usd2cad
+        val vndVal = usdVal * usd2vnd
+        cadET!!.setText(usaDf.format(cadVal))
+        vndET!!.setText(usaDf.format(vndVal))
+    }
+    clearBtn!!.setOnClickListener {
+        cadET!!.setText("")
+        cadET!!.setText("")
+        vndET!!.setText("")
+    }
+}
+
+--- [Page 10] ---
+Mobile Application Development - N.L.H. Dung
+Jan 14, 2022
+Q&A
+47
+
+--- [Page 11] ---
+Mobile Application Development - N.L.H. Dung
+Jan 14, 2022
+Reference
+» https://kotlinlang.org/docs/reference/ 
+» Peter Späth, Learn Kotlin for Android Development, 2019 
+» Ted Hagos, Learn Android Studio 3 with Kotlin, 2018 
+» Peter Späth, Pro Android with Kotlin, 2019 
+» Milos Vasic, Mastering Android Development with Kotlin, 
+2017 
+» https://developer.android.com/guide/components/intents-
+filters 
+» https://www.tutorialkart.com/kotlin-android-tutorial/ 
+» https://datareportal.com/reports/digital-2019-global-
+digital-overview
+48
+
+====================================================================
+FILE: A04-Life Cycle and Basic App_v2_1.pdf (Total pages: 45)
+====================================================================
+
+--- [Page 1] ---
+Software Development for 
+Mobile Devices
+Nguyen Le Hoang Dung 
+nlhdung@fit.hcmus.edu.vn
+
+--- [Page 2] ---
+Mobile Application Development - N.L.H. Dung
+Oct 1, 2026
+Content
+» Android app’s fundamentals 
+» Anatomy of Android applications 
+» Component’s life cycle 
+» Activity life cycle
+» Localization
+2
+
+--- [Page 3] ---
+Mobile Application Development - N.L.H. Dung
+Oct 1, 2026
+Android App’s Fundamentals
+Language
+Kotlin is the 
+recommended starting 
+language for Android. 
+Java and C++ remain 
+supported.
+UI toolkit
+Jetpack Compose is the 
+recommended modern 
+UI toolkit. Views/XML 
+remain supported for 
+existing apps.
+Project anatomy
+Kotlin/Java source + 
+resources + Manifest; 
+Gradle manages the build 
+process and resolves 
+project dependencies.
+• Modern Android apps Android apps are composed of  
+• application code, Android framework and AndroidX/Jetpack 
+libraries, third-party dependencies, 
+• UI definitions (XML or Jetpack Compose), 
+• resources and assets, persistent data, and 
+• an AndroidManifest.xml describing components, permissions, and 
+app configuration.
+
+--- [Page 4] ---
+Mobile Application Development - N.L.H. Dung
+Oct 1, 2026
+Android App’s Fundamentals (cont.)
+» AAB is a publishing format; it is not installed or executed directly 
+on a device. 
+» APK is the installable Android package. Google Play can 
+generate device-optimized APKs from an AAB. 
+» ART executes DEX using a hybrid of interpretation, JIT, AOT, 
+and profile-guided compilation
+Source 
+Kotlin / Java
+DEX + 
+resources
+AAB 
+publishing
+Optimized 
+APK(s)
+ART
+
+--- [Page 5] ---
+Mobile Application Development - N.L.H. Dung
+Oct 1, 2026
+Android App’s Fundamentals (cont.)
+» Each Android app lives in its own security sandbox, 
+protected by the following Android security features: 
+» The Android operating system is a multi-user Linux 
+system in which each app is a different user
+» By default, the system assigns each app a unique 
+Linux user ID. The system sets permissions for 
+all the files in an app so that only the user ID 
+assigned to that app can access them. 
+» Each process has its own virtual machine (VM), so 
+an app's code runs in isolation from other apps.
+
+--- [Page 6] ---
+Mobile Application Development - N.L.H. Dung
+Oct 1, 2026
+Android App’s Fundamentals (cont.)
+» App to share data with other apps and for an 
+app to access system services: 
+» Apps with the same user ID can also 
+arrange to run in the same Linux process 
+and share the same VM. The apps must also 
+be signed with the same certificate. 
+» An app can request permission to access 
+device data such as the device's location, 
+camera, and Bluetooth connection. The user 
+has to explicitly grant these permissions.
+
+--- [Page 7] ---
+Mobile Application Development - N.L.H. Dung
+Oct 1, 2026
+Android App’s Anatomy 
+Core Components
+» Core components are the primordial classes or building 
+blocks from which apps are made.  
+» Each core component provides a particular type of 
+functionality and has a distinct lifecycle. A lifecycle 
+defines how the component is created, transitioned, and 
+destroyed.  
+» There are four type of core components  
+» An Activity  
+» A Service  
+» A broadcast receiver  
+» A content provider
+
+--- [Page 8] ---
+Mobile Application Development - N.L.H. Dung
+Oct 1, 2026
+Android App’s Anatomy 
+Core Components (cont.)
+» Activity Class 
+» An Activity object is similar to a WindowsForm. It usually 
+presents a single graphical visual interface (GUI) which in 
+addition to the displaying/collecting of data, provides some 
+kind of ‘code-behind‘ functionality.  
+» A typical Android application contains one or more Activity 
+objects. 
+» Applications must designate one activity as their main task or 
+entry point. That activity is the first to be executed when the 
+app is launched.  
+» An activity may transfer control and data to another activity 
+through an interprocess communication protocol called 
+intents.
+
+--- [Page 9] ---
+Mobile Application Development - N.L.H. Dung
+Oct 1, 2026
+Android App’s Anatomy 
+Core Components (cont.)
+» Activity Class 
+» Example of an app containing 2 
+Activities
+
+--- [Page 10] ---
+Mobile Application Development - N.L.H. Dung
+Oct 1, 2026
+Android App’s Anatomy 
+Core Components (cont.)
+» Service Class 
+» Unlike an Activity, a Service does not provide a user 
+interface and is designed to perform work in the 
+background or expose functionality to other components 
+» Applications start their own services or connect to 
+services already active. 
+» Foreground service: used for an ongoing task that 
+the user should be aware of and able to monitor. 
+» Bound service: used when another component 
+needs to connect to the service and directly call its 
+functionality. It acts like a server that exposes 
+functionality to 1 or more client components.
+
+--- [Page 11] ---
+Mobile Application Development - N.L.H. Dung
+Oct 1, 2026
+Android App’s Anatomy 
+Core Components (cont.)
+» Broadcast Receiver Class  
+» A BroadcastReceiver is a dedicated listener that waits for a 
+triggering system-wide message to do some work. 
+» The message could be something like: low-battery, wi-fi 
+connection available, earth-quakes in California, speed-
+camera nearby…. 
+» They do not display a user interface.  
+» They typically register with the system by means of a filter 
+acting as a key. When the broadcasted message matches the 
+key the receiver is activated.  
+» They could respond by either executing a specific activity or 
+use the notification mechanism to request the user‘s attention.
+
+--- [Page 12] ---
+Mobile Application Development - N.L.H. Dung
+Oct 1, 2026
+Android App’s Anatomy 
+Core Components (cont.)
+» Broadcast Receiver Class
+
+--- [Page 13] ---
+Mobile Application Development - N.L.H. Dung
+Oct 1, 2026
+Android App’s Anatomy 
+Core Components (cont.)
+» Content Provider Class 
+» A content provider is a data-centric service that makes 
+persistent datasets available to any number of 
+applications.  
+» Common global datasets include: contacts, pictures, 
+messages, audio files, emails.  
+» The global datasets are usually stored in a SQLite 
+database (however the developer does not need to be 
+an SQL expert) 
+» The content provider class offers a standard set of 
+parametric methods to enable other applications to 
+retrieve, delete, update, and insert data items.
+
+--- [Page 14] ---
+Mobile Application Development - N.L.H. Dung
+Oct 1, 2026
+Android App’s Anatomy 
+Core Components (cont.)
+» Content Provider Class
+
+--- [Page 15] ---
+Mobile Application Development - N.L.H. Dung
+Oct 1, 2026
+Android App’s Anatomy 
+Core Components (cont.)
+» Activities, services, and broadcast receivers are activated by an 
+asynchronous message called an intent. 
+» An intent is created with an Intent object. 
+» There are separate methods for activating each type of 
+component: 
+» An Intent to startActivity() or startActivityForResult() / 
+onActivityResult() 
+» An Intent to startService() or bindService() 
+» An Intent to sendBroadcast(), sendOrderedBroadcast(), or 
+sendStickyBroadcast() 
+» Perform a query (+insert/update/delete) to a content provider 
+by calling query() on a ContentResolver
+
+--- [Page 16] ---
+Mobile Application Development - N.L.H. Dung
+Oct 1, 2026
+Component’s Life Cycle 
+Life and Death in Android
+» Each Android application runs inside its own instance of a 
+Dalvik Virtual Machine (DVM). 
+» Unlike a common Windows or Unix process, an Android app 
+does not completely control the completion of its lifecycle 
+» Sometimes hardware resources may become critically low and 
+the OS could order early termination of any process. The 
+decision considers factors such as: 
+» Number of the application’s components currently running. 
+» How long the application’s components currently running. 
+» Relative importance of those components to the user. 
+» How much free memory is available in the system.
+
+--- [Page 17] ---
+Mobile Application Development - N.L.H. Dung
+Oct 1, 2026
+Component’s Life Cycle 
+Life and Death in Android
+» Main plan
+Active / Inactive 
+Visible / Invisible
+Start
+End
+
+--- [Page 18] ---
+Mobile Application Development - N.L.H. Dung
+Oct 1, 2026
+Component’s Life Cycle 
+The Activity Stack
+•  
+   
+   
+Removed to free resources
+
+--- [Page 19] ---
+Mobile Application Development - N.L.H. Dung
+Oct 1, 2026
+Component’s Life Cycle 
+Life Cycle Callbacks
+
+--- [Page 20] ---
+Mobile Application Development - N.L.H. Dung
+Oct 1, 2026
+Component’s Life Cycle 
+Life Cycle Callbacks
+
+--- [Page 21] ---
+Mobile Application Development - N.L.H. Dung
+Oct 1, 2026
+Component’s Life Cycle 
+Life Cycle Callbacks
+
+--- [Page 22] ---
+Mobile Application Development - N.L.H. Dung
+Oct 1, 2026
+Component’s Life Cycle 
+Life Cycle Callbacks
+
+--- [Page 23] ---
+Mobile Application Development - N.L.H. Dung
+Oct 1, 2026
+Activity states
+Likelihood of 
+being killed
+Process state
+Activity state
+Least
+Foreground (having 
+or about to get   
+focus)
+Created 
+Started 
+Resumed
+More
+Background (lost 
+focus)
+Paused
+Most
+Background (not 
+visible)
+Stopped
+Most
+Empty
+Destroyed
+
+--- [Page 24] ---
+Mobile Application Development - N.L.H. Dung
+Oct 1, 2026
+Lab 4.1
+24
+
+--- [Page 25] ---
+Mobile Application Development - N.L.H. Dung
+Oct 1, 2026
+Lab 4.1: Transitioning States
+» Create ‘TransitioningStates’ app and do the following 
+scenerios: 
+» The activity_main.xml layout should include an 
+EditText box (msgET), a button (exitBtn), and a 
+TextView (contentTV) 
+» Use the onCreate method to connect the button 
+and textbox to the program. Add the following line 
+of code:  
+Log.i("d", "onCreate") 
+» The onClick method has only one command: 
+finish(); called to terminate the application.  
+» Add log commands (as the one above) to each of 
+the remaining six main events: onStart, 
+onResume, onPause, onStop, onDestry, onRestart 
+» Run the application and see the result.
+
+--- [Page 26] ---
+Mobile Application Development - N.L.H. Dung
+Oct 1, 2026
+Lab 4.1: Transitioning States
+» Press the EXIT button. Observe the sequence of 
+states displayed. 
+» Re-execute the application 
+» Press emulator’s HOME button. What happens? 
+» Click on launch pad, look for the app’s icon and return 
+to the app. What sequence of messages is displayed? 
+» Make emulator’s CALL. Is the app paused or stopped? 
+» Click on the BACK button to return to the application. 
+» Return the phone call. What happens? 
+» Send a text-message to the emulator.  What happens?
+
+--- [Page 27] ---
+Mobile Application Development - N.L.H. Dung
+Oct 1, 2026
+Demo
+27
+
+--- [Page 28] ---
+Mobile Application Development - N.L.H. Dung
+Oct 1, 2026
+Demo 01: Detecting Device Rotation
+0 - North
+1 - West
+3 - East
+2 - South
+
+--- [Page 29] ---
+Mobile Application Development - N.L.H. Dung
+Oct 1, 2026
+Demo 01: Detecting Device Rotation
+Example code:
+//AndroidManifest.xml
+android:configChanges="orientation|screenSize"
+//Activity
+val screenOrientation = ((application.getSystemService(Context.WINDOW_SERVICE)) as 
+WindowManager).defaultDisplay.rotation
+val context: Context = this
+val screenOrientation = (context.getSystemService(Context.WINDOW_SERVICE) as 
+WindowManager).defaultDisplay.orientation
+
+--- [Page 30] ---
+Mobile Application Development - N.L.H. Dung
+Oct 1, 2026
+Demo 02: Localization
+» Android apps can run on many devices in many 
+regions. 
+» App should handle text, audio files, numbers,  
+currency, and graphics in ways appropriate to the 
+locales. 
+» It is good practice to use the Android resource  
+framework: 
+» Put most or all of the contents of your app's user 
+interface into resource files 
+» The behavior of the user interface, on the other 
+hand, is driven by your Java/Kotlin-based code
+
+--- [Page 31] ---
+Mobile Application Development - N.L.H. Dung
+Oct 1, 2026
+Demo 02: Localization (cont)
+» Android will load the default locale if you have not provided locale for specific 
+text, resources… 
+» The text strings in res/values/strings.xml 
+» If this default file is absent, or if it's missing a string that your app needs, 
+then your app doesn't run and shows an error. 
+» The default resource set must also include any default drawables and layouts: 
+» res/drawable/(required directory holding at least one graphic file, for the 
+app's icon on Google Play) 
+» res/layout/ (required directory holding an XML file that defines the default 
+layout) 
+» res/anim/ (res/anim-<qualifiers> folders) 
+» res/xml/ (res/xml-<qualifiers> folders) 
+» res/raw/ (res/raw-<qualifiers> folders) 
+…
+
+--- [Page 32] ---
+Mobile Application Development - N.L.H. Dung
+Oct 1, 2026
+Demo 02: Localization (cont)
+» Create default resources:
+
+--- [Page 33] ---
+Mobile Application Development - N.L.H. Dung
+Oct 1, 2026
+» Use Translations Editor
+Demo 02: Localization (cont)
+
+--- [Page 34] ---
+Mobile Application Development - N.L.H. Dung
+Oct 1, 2026
+Demo 02: Localization (cont)
+» Use Translations Editor
+
+--- [Page 35] ---
+Mobile Application Development - N.L.H. Dung
+Oct 1, 2026
+Demo 02: Localization (cont)
+» Design UI using 
+‘@string/description’ 
+for text attribute  
+» changeLangBtn 
+» contentTv 
+» Run app 
+» Chang language in 
+Settings and check 
+your screen
+
+--- [Page 36] ---
+Mobile Application Development - N.L.H. Dung
+Oct 1, 2026
+Demo 02: Localization (cont)
+» Design UI using ‘@string/description’ for text 
+attribute  
+» changeLangBtn 
+» contentTv 
+» Run app 
+» Chang language in Settings and check your 
+screen
+
+--- [Page 37] ---
+Mobile Application Development - N.L.H. Dung
+Oct 1, 2026
+Demo 02: Localization (cont)
+» 1st improvement: change language at runtime 
+» ‘LocalizationApp01-
+OnlyChangeLangAndText.zip’
+
+--- [Page 38] ---
+Mobile Application Development - N.L.H. Dung
+Oct 1, 2026
+Demo 02: Localization (cont)
+» 2nd improvement: change drawable (images) 
+» Right click on the res package and select 
+New ▸ Android resource directory.  
+» You need to create a new drawable folder for 
+the vi locale:  
+» drawable as the resource type 
+» locale as the qualifier 
+» vi as the language 
+» Any region as the region
+
+--- [Page 39] ---
+Mobile Application Development - N.L.H. Dung
+Oct 1, 2026
+Demo 02: Localization (cont)
+» 2nd improvement: change drawable (images)
+
+--- [Page 40] ---
+Mobile Application Development - N.L.H. Dung
+Oct 1, 2026
+Demo 02: Localization (cont)
+» 2nd improvement: change drawable (images)
+
+--- [Page 41] ---
+Mobile Application Development - N.L.H. Dung
+Oct 1, 2026
+Demo 02: Localization (cont)
+» 2nd improvement: change drawable (images)
+
+--- [Page 42] ---
+Mobile Application Development - N.L.H. Dung
+Oct 1, 2026
+Demo 02: Localization (cont)
+» 2nd improvement: change drawable (images)
+
+--- [Page 43] ---
+Mobile Application Development - N.L.H. Dung
+Oct 1, 2026
+Demo 02: Localization (cont)
+» 2nd improvement: change drawable (images) 
+» ‘LocalizationApp02-
+BothTextAndDrawable.zip’
+
+--- [Page 44] ---
+Mobile Application Development - N.L.H. Dung
+Oct 1, 2026
+Q&A
+44
+
+--- [Page 45] ---
+Mobile Application Development - N.L.H. Dung
+Oct 1, 2026
+Reference
+» https://kotlinlang.org/docs/reference/ 
+» Peter Späth, Learn Kotlin for Android Development, 2019 
+» Ted Hagos, Learn Android Studio 3 with Kotlin, 2018 
+» Peter Späth, Pro Android with Kotlin, 2019 
+» Milos Vasic, Mastering Android Development with Kotlin, 
+2017 
+» Victor Matos,, Mobile Application Development course, 
+Cleveland State University 
+» https://developer.android.com/guide/  
+» https://www.raywenderlich.com/4878024-android-
+localization-getting-started
+45
+
+====================================================================
+FILE: A05.a-User Interfaces (UI) - MVC_v2.pdf (Total pages: 18)
+====================================================================
+
+--- [Page 1] ---
+Software Development for 
+Mobile Devices
+Nguyen Le Hoang Dung
+nlhdung@fit.hcmus.edu.vn
+
+--- [Page 2] ---
+Mobile Application Development - N.L.H. Dung
+Sep 24, 2026
+Content
+2
+MVC
+Pattern overview · Complete Kotlin/XML example
+MVVM
+ViewModel · UI state · XML example
+Jetpack Compose
+Declarative UI · State hoisting · ViewModel 
+integration
+
+--- [Page 3] ---
+Mobile Application Development - N.L.H. Dung
+Sep 24, 2026
+The Model-View-Controller Pattern 
+(MVC)
+» The Model-View-Controller (MVC) is an 
+important software design pattern whose 
+main goal is to separate the (1) user 
+interface, (2) business, and (3) input logic.
+3
+Model
+View
+Controller
+displays
+
+--- [Page 4] ---
+Mobile Application Development - N.L.H. Dung
+Sep 24, 2026
+The MVC Pattern (cont.)
+4
+Model
+Kotlin classes that 
+represent application 
+data and business 
+behavior.
+No direct dependency 
+on screen widgets.
+View
+XML layout + Android 
+widgets.
+Displays the model state 
+and forwards user 
+actions.
+Controller
+Activity / Fragment
+Receives callbacks, 
+updates Model, 
+refreshes View.
+Typical flow
+User action  →  Controller  →  Model  →  Controller  →  View
+In real Android apps, the exact mapping can vary; keep 
+responsibilities clear rather than forcing every class into a label.
+
+--- [Page 5] ---
+Mobile Application Development - N.L.H. Dung
+Sep 24, 2026
+The MVC Pattern (cont.)
+We should be aware of 
+» Inputs could be sent to the application from various physical/logical 
+components. Reacting to those signals is typically handled by 
+callback methods.
+» Moving to states in the lifecycle is tied to logic in the model. For 
+example, if forced to Pause you may want to save uncommitted data. 
+» A notification mechanism is used to inform the user of important 
+events happening outside the current application (such as arrival of a 
+text message or email, low battery, fluctuations of the stock market, 
+etc) and consequently choose how to proceed. 
+» Views (Android graphical interfaces) are usually implemented as XML 
+files (although they could also be dynamically created from Java 
+code).
+5
+
+--- [Page 6] ---
+Mobile Application Development - N.L.H. Dung
+Sep 24, 2026
+MVC Example: Simple Counter App
+6
+Files
+CounterModel. kt
+Model
+activity_ counter.xml
+View (layout)
+CounterActivity.kt
+Controller
+Model
+CounterModel.kt
+Stores count and business 
+operations
+View
+activity_counter.xml
+TextView + two Buttons
+Controller
+CounterActivity.kt
+Click callbacks + render()
+
+--- [Page 7] ---
+Mobile Application Development - N.L.H. Dung
+Sep 24, 2026
+MVC Example: Simple Counter App
+7
+CounterModel.kt
+class CounterModel {
+var count: Int = 0
+private set
+fun increment() {
+count++
+}
+fun reset() {
+count = 0
+}
+}
+Responsibilities
+• Owns application state
+• Implements state-
+changing operations
+• Has no TextView, 
+Button, Activity, or 
+Context reference
+The Model can later be 
+replaced by a repository, 
+database, or network-
+backed data source.
+
+--- [Page 8] ---
+Mobile Application Development - N.L.H. Dung
+Sep 24, 2026
+MVC Example: Simple Counter App
+8
+activity_counter.xml
+<LinearLayout
+xmlns:android="http://schemas.android.com/apk/res/a
+es/android"
+android: layout_ width="match_ parent"
+android:layout_height="match_parent"
+android: gravity="center"
+android:orientation="vertical">
+<TextView
+android:id="@+id/tvCount"
+android: text="0" />
+<Button
+android: id="@+id/btnAdd"
+android:text="+1" />
+<Button
+android:id="@+id/btnReset"
+android: text="Reset" />
+</LinearLayout>
+MVC 
+Counter
+Count: 0
++1
+Reset
+View = layout + widgets
+No business rule in XML
+
+--- [Page 9] ---
+Mobile Application Development - N.L.H. Dung
+Sep 24, 2026
+MVC Example: Simple Counter App
+9
+CounterActivity.kt
+class CounterActivity :  AppCompatActivity( )  {
+private val model = CounterModel()
+override fun onCreate( savedInstanceState:  Bundle?)  {
+super.onCreate(savedInstanceState)
+setContentView(R.layout.activity_ counter)
+val tvCount = findViewById<TextView>(R.id.tvCount)
+fun render()  {  tvCount.text = model.count.toString( )  }
+findViewById<Button>(R.id.btnAdd).setOnClickListener {
+model.increment( ) ;  render( )
+}
+findViewById<Button>( R.id.btnReset) . setOnClickListener
+{
+model.reset(); render()
+}
+render()
+}
+}
+Controller 
+coordinates:
+• input callbacks
+• Model operations
+• View refresh via 
+render()
+
+--- [Page 10] ---
+Mobile Application Development - N.L.H. Dung
+Sep 24, 2026
+MVC Example: Simple Counter App
+10
+MVC Counter
+Count: 0
++1
+Reset
+1. User taps +1
+View generates a
+click event
+2. Controller
+calls model.increment()
+3. Model
+count changes from
+0 → 1
+4. Controller renders
+tvCount.text = "1"
+MVC makes the event → state → 
+render sequence explicit.
+
+--- [Page 11] ---
+Mobile Application Development - N.L.H. Dung
+Sep 24, 2026
+The Model-View-ViewModel Pattern 
+(MVVM)
+11
+Model
+Data + business/data 
+operations
+ViewModel
+Exposes UI state
+Handles user actions
+View
+XML / Compose
+Renders state, sends 
+events
+State flows to the UI; 
+user events flow back to the ViewModel.
+Android ViewModel is designed to expose screen state 
+and preserve it across configuration changes.
+
+--- [Page 12] ---
+Mobile Application Development - N.L.H. Dung
+Sep 24, 2026
+MVVM Example: Simple Counter App
+12
+Files
+CounterMvvmActivity.kt
+View (Activity)
+activity_ counter_ mvvm.xml
+View (layout)
+CounterViewModel.kt
+ViewModel
+CounterRepository.kt
+Model
+View
+XML + Activity
+collects count state
+events
+ViewModel
+StateFlow<Int>
+increment() / reset()
+data
+Model
+CounterRepository
+owns the counter operations
+
+--- [Page 13] ---
+Mobile Application Development - N.L.H. Dung
+Sep 24, 2026
+MVVM Example: Simple Counter App
+13
+CounterRepository.kt
+class CounterRepository {
+private var count = 0
+fun current( ):  Int = count
+fun increment(): Int = ++count
+fun reset() {  count = 0 }
+}
+CounterViewModel.kt
+class CounterViewModel :  ViewModel( ) {
+private val repo = CounterRepository()
+private val _ count = 
+MutableStateFlow(repo. current( ))
+val count: StateFlow<Int> = 
+_count.asStateFlow()
+fun increment()  {
+_count.value = repo.increment()
+}
+fun reset() {
+repo. reset()
+_count.value = repo.current()
+}
+}
+ViewModel exposes observable state;
+View does not mutate Model directly.
+
+--- [Page 14] ---
+Mobile Application Development - N.L.H. Dung
+Sep 24, 2026
+MVVM Example: Simple Counter App
+14
+CounterMvvmActivity.kt
+class CounterMvvmActivity : AppCompatActivity() {
+private val vm:  CounterViewModel by viewModels( )
+override fun onCreate(savedInstanceState: Bundle?) {
+super.onCreate( savedInstanceState)
+setContentView(R.layout.activity_counter_mvvm)
+val tvCount = findViewById<TextView>(R.id.tvCount)
+findViewById<Button>(R.id.btnAdd).setOnClickListener { 
+vm.increment()
+}
+findViewById<Button>( R.id.btnReset) . setOnClickListener
+{  vm. reset( )  }
+lifecycleScope.launch {
+repeatOnLifecycle( Lifecycle.State.STARTED)  {
+vm.count.collect { tvCount.text = it.toString() }
+}
+}
+}
+}
+MVVM 
+Counter
+Count: 0
++1
+Reset
+The XML layout can 
+reuse the same 
+TextView and Buttons 
+from the MVC example.
+
+--- [Page 15] ---
+Mobile Application Development - N.L.H. Dung
+Sep 24, 2026
+AppJetpack Compose
+Composable View
+15
+MainActivity.kt
+class MainActivity : ComponentActivity() {
+override fun onCreate(savedInstanceState: Bundle?) {
+Bundle?) {
+super.onCreate(savedInstanceState)
+setContent {
+val vm: CounterViewModel = viewM odel()
+val count by 
+vm.count.collectAsStateWithLifecycle()
+CounterScreen(
+count = count,
+onAdd = vm::increment,
+onReset = vm::reset
+)
+}
+}
+}
+Compose 
+Counter
+Count: 0
++1
+Reset
+ViewModel stays the 
+same; only the View 
+technology changes.
+
+--- [Page 16] ---
+Mobile Application Development - N.L.H. Dung
+Sep 24, 2026
+AppJetpack Compose
+Activity + ViewModel
+16
+CounterScreen.kt
+@Composable
+fun CounterScreen(
+count:  Int,
+onAdd: () -> Unit,
+onReset:  () -> Unit
+) {
+Column(
+horizontalAlignment = Alignment.CenterHorizontally
+) {
+Text("Count: $count")
+Button(onClick = onAdd) {  Text("+1")  }
+OutlinedButton(onClick = onReset) {
+Text("Reset")
+}
+}
+}
+State ↓
+count: Int
+Events ↑
+onAdd / onReset
+The composable 
+receives state and 
+callbacks; it does not 
+know how the data is 
+stored.
+
+--- [Page 17] ---
+Mobile Application Development - N.L.H. Dung
+Sep 24, 2026
+Q&A
+17
+
+--- [Page 18] ---
+Mobile Application Development - N.L.H. Dung
+Sep 24, 2026
+Reference
+» https://kotlinlang.org/docs/reference/
+» Peter Späth, Learn Kotlin for Android 
+Development, 2019
+» Ted Hagos, Learn Android Studio 3 with 
+Kotlin, 2018
+» Peter Späth, Pro Android with Kotlin, 2019
+» Milos Vasic, Mastering Android Development 
+with Kotlin, 2017
+» https://developer.android.com/guide/
+18
+
+====================================================================
+FILE: A05.b-Activity and Fragment_v2_0.key.pdf (Total pages: 40)
+====================================================================
+
+--- [Page 1] ---
+Software Development for 
+Mobile Devices
+Nguyen Le Hoang Dung 
+nlhdung@fit.hcmus.edu.vn
+
+--- [Page 2] ---
+Mobile Application Development - N.L.H. Dung
+Oct 16, 2025
+Content
+» Activity 
+» Intent 
+» Fragments
+2
+
+--- [Page 3] ---
+Mobile Application Development - N.L.H. Dung
+Oct 16, 2025
+About Activity
+» Most apps contain multiple screens (multiple 
+activities).  
+» main activity is a specific activity in an app.
+3
+
+--- [Page 4] ---
+Mobile Application Development - N.L.H. Dung
+Oct 16, 2025
+About Activity
+» Most apps contain multiple screens (multiple 
+activities).  
+» main activity is a specific activity in an app.
+4
+
+--- [Page 5] ---
+Mobile Application Development - N.L.H. Dung
+Oct 16, 2025
+About Activity
+» Activity must be registered information about 
+them in the app’s manifest 
+– Manifest file: add <activity> as a child of the 
+<application> 
+– Attribute: name, label, icon, UI theme, …
+5
+
+--- [Page 6] ---
+Mobile Application Development - N.L.H. Dung
+Oct 16, 2025
+Android Intents
+» An Intent is a messaging object you can 
+use to request an action from another app 
+component. 
+– Starting an activity 
+•
+Start a new instance of an Activity by passing an Intent to 
+startActivity(). It also carries any necessary data. 
+•
+Receive a result from the activity when it finishes, call 
+startActivityForResult() and onActivityResult() callback.
+6
+
+--- [Page 7] ---
+Mobile Application Development - N.L.H. Dung
+Oct 16, 2025
+Android Intents (cont.)
+» There are two types of intents: 
+– Explicit intents specify which application will 
+satisfy the intent 
+•
+Supply the target app's package name  
+•
+or supply a fully-qualified component class name. 
+– Implicit intents 
+•
+Do not name a specific component. 
+•
+Declare a general action to perform, which allows a 
+component from another app to handle it.
+7
+
+--- [Page 8] ---
+Mobile Application Development - N.L.H. Dung
+Oct 16, 2025
+Android Intents (cont.)
+» Building an intent 
+– An Intent object carries information that the 
+Android system uses to determine which 
+component to start 
+» The primary information in an intent 
+– name: the name of the component to start 
+– action: a string that specifies the generic action to 
+perform (such as view or edit)
+8
+
+--- [Page 9] ---
+Mobile Application Development - N.L.H. Dung
+Oct 16, 2025
+Android Intents (cont.)
+» The primary information in an intent 
+– category gives additional information about the 
+action to execute 
+– type specifies an explicit type (a MIME type) of 
+the intent data. 
+– extras: this is a Bundle of any additional information.
+9
+
+--- [Page 10] ---
+Mobile Application Development - N.L.H. Dung
+Oct 16, 2025
+Android Intents (cont.)
+» Some examples of Intent’s action/data pairs: 
+– ACTION_VIEW content://contacts/people/1 -- Display 
+information about the person whose identifier is “1". 
+– ACTION_DIAL content://contacts/people/1 -- Display 
+the phone dialer with the person filled in. 
+– ACTION_VIEW tel:123 -- Display the phone dialer with 
+the given number filled in. Note how the VIEW action 
+does what is considered the most reasonable thing for a 
+particular URI. 
+– ACTION_DIAL tel:123 -- Display the phone dialer with 
+the given number filled in.
+10
+
+--- [Page 11] ---
+Mobile Application Development - N.L.H. Dung
+Oct 16, 2025
+Android Intents (cont.)
+» Some examples of Intent’s action/data pairs: 
+– ACTION_EDIT content://contacts/people/1 -- Edit 
+information about the person whose identifier is “1". 
+– ACTION_VIEW content://contacts/people/ -- Display 
+a list of people, which the user can browse through.  
+– This example is a typical top-level entry into the 
+Contacts application, showing you the list of people. 
+Selecting a particular person to view would result in a 
+new intent { ACTION_VIEW content://contacts/
+people/N } being used to start an activity to display 
+that person.
+11
+
+--- [Page 12] ---
+Mobile Application Development - N.L.H. Dung
+Oct 16, 2025
+Intent Filter
+» This is an expression in an app's manifest 
+file that specifies the type of intents that the 
+component would like to receive 
+– <action> Declares the intent action accepted 
+– <data> Declares the type of data accepted, 
+– <category> Declares the intent category accepted
+12
+
+--- [Page 13] ---
+Mobile Application Development - N.L.H. Dung
+Oct 16, 2025
+Intent Filter
+» Example, here's an activity declaration with 
+an intent filter to receive an 
+ACTION_SEND intent when the data type 
+is text
+13
+<activity android:name=".ShareActivity">
+    <intent-filter>
+        <action android:name="android.intent.action.SEND"/>
+        <category android:name="android.intent.category.DEFAULT"/>
+        <data android:mimeType="text/plain"/>
+    </intent-filter>
+</activity>
+
+--- [Page 14] ---
+Mobile Application Development - N.L.H. Dung
+Oct 16, 2025
+Intent Filter
+14
+<activity android:name="MainActivity">
+    <!-- This activity is the main entry, should appear in app launcher -->
+    <intent-filter>
+        <action android:name="android.intent.action.MAIN" />
+        <category android:name="android.intent.category.LAUNCHER" />
+    </intent-filter>
+</activity>
+<activity android:name="ShareActivity">
+    <!-- This activity handles "SEND" actions with text data -->
+    <intent-filter>
+        <action android:name="android.intent.action.SEND"/>
+        <category android:name="android.intent.category.DEFAULT"/>
+        <data android:mimeType="text/plain"/>
+    </intent-filter>
+    <!-- This activity also handles "SEND" and "SEND_MULTIPLE" with media data -->
+    <intent-filter>
+        <action android:name="android.intent.action.SEND"/>
+        <action android:name="android.intent.action.SEND_MULTIPLE"/>
+        <category android:name="android.intent.category.DEFAULT"/>
+        <data android:mimeType="application/vnd.google.panorama360+jpg"/>
+        <data android:mimeType="image/*"/>
+        <data android:mimeType="video/*"/>
+    </intent-filter>
+</activity>
+
+--- [Page 15] ---
+Mobile Application Development - N.L.H. Dung
+Oct 16, 2025
+Demo
+15
+
+--- [Page 16] ---
+Mobile Application Development - N.L.H. Dung
+Oct 16, 2025
+Example1: Start a second activity
+Steps 
+» File > New > Activity > Empty Views Activity. 
+» Name the new Activity SecondActivity.  
+» Make sure Generate Layout File is checked.  
+» The layout name is filled in as activity_second.  
+» Do not check the Launcher Activity option. 
+» Finish.  
+» New activity layout (activity_second.xml) 
+» New Java file (SecondActivity.kt) 
+» The AndroidManifest.xml file is updated to include the new 
+Activity.
+16
+
+--- [Page 17] ---
+Mobile Application Development - N.L.H. Dung
+Oct 16, 2025
+Example1: Start a second activity 
+(cont.)
+» Modify the AndroidManifest.xml file 
+» Design UI 
+17
+<activity android:name=".SecondActivity"
+    android:label="@string/secondActivity"
+    android:parentActivityName=".MainActivity">
+</activity>
+
+--- [Page 18] ---
+Mobile Application Development - N.L.H. Dung
+Oct 16, 2025
+Example1: Start a second activity 
+(cont.)
+» Start 2nd activity 
+» Start with data 
+18
+findViewById<Button>(R.id.gotoSecondBtn).setOnClickLi
+stener {
+    val intent = Intent(this, SecondActivity::class.java)
+    startActivity(intent);
+}
+findViewById<Button>(R.id.gotoSecondBtn).setOnClickListener {
+    val intent = Intent(this, SecondActivity::class.java)
+intent.putExtra(CONSTANTS.MESSAGE1, "This is value")
+    startActivity(intent);
+}
+
+--- [Page 19] ---
+Mobile Application Development - N.L.H. Dung
+Oct 16, 2025
+Example1: Start a second activity 
+(cont.)
+» Read data in 2nd activity 
+19
+class SecondActivity : AppCompatActivity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setContentView(R.layout.activity_second)
+        val intent = intent
+        val message = intent.getStringExtra(CONSTANTS.MESSAGE1)
+        val textView: TextView = findViewById(R.id.contentTv)
+        textView.text = message
+    }
+}
+
+--- [Page 20] ---
+Mobile Application Development - N.L.H. Dung
+Oct 16, 2025
+Example2: Return data back to the 
+main Activity
+» Modify UI
+20
+
+--- [Page 21] ---
+Mobile Application Development - N.L.H. Dung
+Oct 16, 2025
+Example2: Return data back to the 
+main Activity (cont.)
+» Modify code in MainActivity
+21
+…
+    findViewById<Button>(R.id.gotoSecondBtn).setOnClickListener {
+        val intent = Intent(this, SecondActivity::class.java)
+        intent.putExtra(CONSTANTS.MESSAGE1, "This is value from Main activity")
+        startActivityForResult(intent, REQUEST_CODE)
+    }
+…
+val REQUEST_CODE = 1111
+override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+    super.onActivityResult(requestCode, resultCode, data)
+    if (requestCode === REQUEST_CODE) {
+        if (resultCode === Activity.RESULT_OK) {
+            val reply = data!!.getStringExtra(CONSTANTS.MESSAGE2)
+            val textView: TextView = findViewById(R.id.contentTv)
+            textView.text = reply
+        }
+    }
+}
+
+--- [Page 22] ---
+Mobile Application Development - N.L.H. Dung
+Oct 16, 2025
+Example2: Return data back to the 
+main Activity (cont.)
+» Modify code in SecondActivity
+22
+val intent = intent
+val message = intent.getStringExtra(CONSTANTS.MESSAGE1)
+val textView: TextView = findViewById(R.id.contentTv)
+textView.text = message
+findViewById<Button>(R.id.backBtn).setOnClickListener {
+    val reply: String = "This is value from 2nd activity"
+    val replyIntent = Intent()
+    replyIntent.putExtra(CONSTANTS.MESSAGE2, reply)
+    setResult(Activity.RESULT_OK, replyIntent)
+    finish()
+}
+
+--- [Page 23] ---
+Mobile Application Development - N.L.H. Dung
+Oct 16, 2025
+Example3: Built-in Intent
+» The following code fragment calls 
+an Intent whose job is to invoke a 
+built-in task (ACTION_VIEW) and 
+explore the Contacts available in 
+the phone
+23
+val myIntent: Intent = Intent(Intent.ACTION_VIEW,  
+      Uri.parse("content://contacts/people")) 
+startActivity(myIntent)
+
+--- [Page 24] ---
+Mobile Application Development - N.L.H. Dung
+Oct 16, 2025
+Example3: Built-in Intent
+» The class including invocation to an 
+Intent to display Contacts.
+24
+class MainActivity : AppCompatActivity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setContentView(R.layout.activity_main)
+        val myIntent: Intent = Intent(Intent.ACTION_VIEW,
+            Uri.parse("content://contacts/people"))
+        startActivity(myIntent)
+    }
+}
+
+--- [Page 25] ---
+Mobile Application Development - N.L.H. Dung
+Oct 16, 2025
+Example4: implicit Intent
+» Open url
+25
+var contentEt: EditText? = null
+override fun onCreate(savedInstanceState: Bundle?) {
+    super.onCreate(savedInstanceState)
+    setContentView(R.layout.activity_main)
+    contentEt = findViewById(R.id.urlEt)
+    findViewById<Button>(R.id.openWebsiteBtn).setOnClickListener {
+    try {
+        // Get the URL text.
+        val url = contentEt!!.text.toString()
+        // Parse the URI and create the intent.
+        val webpage: Uri = Uri.parse(url)
+        val intent = Intent(Intent.ACTION_VIEW, webpage)
+        startActivity(intent)
+    }
+    catch (e: Exception) {
+        Log.i("ImplicitIntents", "Can't handle this intent!")
+    }
+  }
+}
+
+--- [Page 26] ---
+Mobile Application Development - N.L.H. Dung
+Oct 16, 2025
+Example5: implicit Intent
+» Share text
+26
+private fun shareText() {
+    findViewById<Button>(R.id.shareTextBtn).setOnClickListener {
+        val txt: String = contentEt!!.text.toString()
+        val mimeType = "text/plain"
+        ShareCompat.IntentBuilder
+            .from(this)
+            .setType(mimeType)
+            .setChooserTitle("Choose your apps")
+            .setText(txt)
+            .startChooser()
+    }
+}
+
+--- [Page 27] ---
+Mobile Application Development - N.L.H. Dung
+Oct 16, 2025
+Fragments
+» A Fragment represents a behavior or a portion of 
+user interface in a FragmentActivity.
+27
+
+--- [Page 28] ---
+Mobile Application Development - N.L.H. Dung
+Oct 16, 2025
+Fragments
+» Fragment is an independent android component, used by an activity (like a 
+sub-activity). 
+» Fragment has its own life cycle and interface. 
+» Fragments usually have a code file associated with the xml interface file. 
+» Fragments without an xml interface file are often referred to as headless 
+fragments. 
+» The fragment life cycle is directly affected by the life cycle of the host activity. 
+For example, when the activity is paused, so are all segments within it, and 
+when the activity is canceled, so are all segments. 
+» A fragment can be used in many activitiy. 
+» We use the getActivity() method to retrieve the parent Activity 
+» The fragment is defined in the activity (static definition) xml file or the 
+fragment can be modified at runtime (dynamic definition) 
+» Fragment added to API 11 (android 3.0) and above.
+28
+
+--- [Page 29] ---
+Mobile Application Development - N.L.H. Dung
+Oct 16, 2025
+Lifecycle
+1) 
+» User navigates 
+backward or fragment 
+is removed/replaced 
+» The fragment is added 
+to the back stack, then 
+removed/replaced 
+2) 
+» The fragment returns 
+to the layout from the 
+back stack
+29
+1
+2
+
+--- [Page 30] ---
+Mobile Application Development - N.L.H. Dung
+Oct 16, 2025
+Common Lifecycle methods
+» onCreate() 
+» Creating the fragment 
+» We should initialize essential components of the fragment that you want to 
+retain when the fragment is paused or stopped, then resumed. 
+» onCreateView() 
+» Drawing its user interface for the first time.  
+» We must return a View from this method that is the root of your fragment's 
+layout.  
+» We can return null if the fragment does not provide a UI. 
+» onPause() 
+» The system calls this method as the first indication that the user is leaving the 
+fragment (though it doesn't always mean the fragment is being destroyed).  
+» This is usually where you should commit any changes that should be persisted 
+beyond the current user session (because the user might not come back)
+30
+
+--- [Page 31] ---
+Mobile Application Development - N.L.H. Dung
+Oct 16, 2025
+Creating Fragments 
+xml
+» New / Fragment / Fragment (Blank)…
+31
+
+--- [Page 32] ---
+Mobile Application Development - N.L.H. Dung
+Oct 16, 2025
+Creating Fragments 
+xml
+» New / Fragment / Fragment (Blank)…
+32
+class Fragment1 : Fragment() { 
+    override fun onCreate(savedInstanceState: Bundle?) { 
+        super.onCreate(savedInstanceState) 
+    } 
+    override fun onCreateView( 
+        inflater: LayoutInflater, container: ViewGroup?, 
+        savedInstanceState: Bundle? 
+    ): View? { 
+        // Inflate the layout for this fragment 
+        return inflater.inflate(R.layout.fragment_1, container, false) 
+    }
+
+--- [Page 33] ---
+Mobile Application Development - N.L.H. Dung
+Oct 16, 2025
+Creating Fragments (cont.) 
+xml
+» Adding a fragment to an activity
+33
+1
+2
+
+--- [Page 34] ---
+Mobile Application Development - N.L.H. Dung
+Oct 16, 2025
+Creating Fragments (cont.) 
+xml
+» Adding a fragment to an activity (2) and Run
+34
+
+--- [Page 35] ---
+Mobile Application Development - N.L.H. Dung
+Oct 16, 2025
+Creating Fragments 
+Dynamic
+» Adding the fragment dynamically in Java using the 
+FragmentManager 
+» The FragmentManager class and the 
+FragmentTransaction class allow us to add, remove and 
+replace fragments in the layout of your activity at runtime
+35
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android=“…”
+…
+     tools:context=".MainActivity">
+    <fragment
+        android:id="@+id/your_placeholder"
+        android:name=“com.dnd.fragmentexample.Fragment1"
+       …
+        app:layout_constraintTop_toBottomOf="@+id/textView"
+        tools:layout="@layout/fragment_1" />
+</androidx.constraintlayout.widget.ConstraintLayout>
+
+--- [Page 36] ---
+Mobile Application Development - N.L.H. Dung
+Oct 16, 2025
+Creating Fragments 
+Dynamic
+36
+class MainActivity : AppCompatActivity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setContentView(R.layout.activity_main)
+        
+        // Begin the transaction
+        val ft: FragmentTransaction = supportFragmentManager.beginTransaction()
+        // Replace the contents of the container with the new fragment
+        ft.replace(R.id.your_placeholder, NewFragment())
+        // or ft.add(R.id.your_placeholder, new FooFragment());
+        ft.commit()
+    }
+}
+
+--- [Page 37] ---
+Mobile Application Development - N.L.H. Dung
+Oct 16, 2025
+Demo
+37
+
+--- [Page 38] ---
+Mobile Application Development - N.L.H. Dung
+Oct 16, 2025
+Example6: Using Fragments
+» Example6-Using Fragments.zip
+38
+
+--- [Page 39] ---
+Mobile Application Development - N.L.H. Dung
+Oct 16, 2025
+Q&A
+39
+
+--- [Page 40] ---
+Mobile Application Development - N.L.H. Dung
+Oct 16, 2025
+Reference
+» https://kotlinlang.org/docs/reference/ 
+» Peter Späth, Learn Kotlin for Android Development, 
+2019 
+» Ted Hagos, Learn Android Studio 3 with Kotlin, 2018 
+» Peter Späth, Pro Android with Kotlin, 2019 
+» Milos Vasic, Mastering Android Development with 
+Kotlin, 2017 
+» Victor Matos,, Mobile Application Development 
+course, Cleveland State University 
+» https://developer.android.com/guide/ 
+40
+

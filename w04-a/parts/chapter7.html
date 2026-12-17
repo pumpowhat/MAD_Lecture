@@ -1,0 +1,217 @@
+      <!-- ===================================================================
+           CHAPTER 7: CHEAT SHEETS & QUICK REFERENCES
+           =================================================================== -->
+      <section id="ch7-cheatsheets" class="chapter-wrapper">
+        <div class="chapter-header">
+          <div class="chapter-meta">
+            <span class="chapter-tag">CHƯƠNG 07</span>
+            <span class="chapter-reading-time">Bảng tra cứu nhanh &amp; Cẩm nang thi cử</span>
+          </div>
+          <h2 class="chapter-title">Cheat Sheets &amp; Ma Trận So Sánh Nhanh</h2>
+          <p class="chapter-desc">
+            Tổng hợp 4 bảng tra cứu cô đọng giúp bạn tra cứu siêu tốc khi thực hiện đồ án môn học hoặc chuẩn bị bước vào phòng thi trắc nghiệm và phỏng vấn kỹ thuật Mobile Developer về AdapterView, Adapter Pattern, File IO và ConstraintSet.
+          </p>
+        </div>
+
+        <!-- Cheat Sheet 1 -->
+        <article id="cs-adapter-methods" class="cheatsheet-card">
+          <div class="cheatsheet-header">
+            <span class="badge-cs">CHEAT SHEET 01</span>
+            <h3 class="cheatsheet-title">Bảng Tra Cứu Các Phương Thức Cốt Lõi Của Adapter</h3>
+          </div>
+          <div class="table-responsive">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Tên phương thức</th>
+                  <th>Kiểu trả về</th>
+                  <th>Khi nào được gọi?</th>
+                  <th>Nhiệm vụ &amp; Quy tắc triển khai</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><code>getCount()</code></td>
+                  <td><code>Int</code></td>
+                  <td>Hệ thống gọi đầu tiên khi gắn Adapter.</td>
+                  <td>Trả về tổng số phần tử (thường là <code>items.size</code>). Quyết định phạm vi cuộn của danh sách.</td>
+                </tr>
+                <tr>
+                  <td><code>getItem(position)</code></td>
+                  <td><code>Any / T</code></td>
+                  <td>Khi cần lấy dữ liệu tại chỉ số position.</td>
+                  <td>Trả về đối tượng dữ liệu tương ứng: <code>return items[position]</code>.</td>
+                </tr>
+                <tr>
+                  <td><code>getItemId(position)</code></td>
+                  <td><code>Long</code></td>
+                  <td>Khi hệ thống cần định danh dòng duy nhất.</td>
+                  <td>Thường trả về <code>position.toLong()</code> hoặc ID khóa chính trong Database.</td>
+                </tr>
+                <tr>
+                  <td><code>getView(...)</code></td>
+                  <td><code>View</code></td>
+                  <td>Mỗi khi một dòng chuẩn bị lọt vào khung nhìn màn hình.</td>
+                  <td>Bơm XML hoặc tái sử dụng <code>convertView</code>, áp dụng <code>ViewHolder</code> để bind dữ liệu và trả về View.</td>
+                </tr>
+                <tr>
+                  <td><code>notifyDataSetChanged()</code></td>
+                  <td><code>Unit</code></td>
+                  <td>Lập trình viên gọi chủ động sau khi sửa đổi dữ liệu.</td>
+                  <td>Thông báo cho AdapterView biết mảng dữ liệu đã bị thay đổi để nó tự động đo và vẽ lại toàn bộ giao diện!</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </article>
+
+        <!-- Cheat Sheet 2 -->
+        <article id="cs-adapterview-matrix" class="cheatsheet-card">
+          <div class="cheatsheet-header">
+            <span class="badge-cs">CHEAT SHEET 02</span>
+            <h3 class="cheatsheet-title">Ma Trận So Sánh Các Điều Khiển Thuộc Họ AdapterView</h3>
+          </div>
+          <div class="table-responsive">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Điều khiển (Widget)</th>
+                  <th>Hướng cuộn / Hiển thị</th>
+                  <th>Số cột</th>
+                  <th>Kế thừa AdapterView?</th>
+                  <th>Bắt buộc dùng ViewHolder?</th>
+                  <th>Trường hợp sử dụng tối ưu</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>ListView</strong></td>
+                  <td>Cuộn dọc (Vertical)</td>
+                  <td>1 cột duy nhất</td>
+                  <td><strong>CÓ</strong></td>
+                  <td>Khuyến khích (Không bắt buộc)</td>
+                  <td>Danh sách đơn giản, danh bạ, danh sách sinh viên.</td>
+                </tr>
+                <tr>
+                  <td><strong>GridView</strong></td>
+                  <td>Cuộn dọc dạng ô lưới</td>
+                  <td>Nhiều cột (numColumns)</td>
+                  <td><strong>CÓ</strong></td>
+                  <td>Khuyến khích (Không bắt buộc)</td>
+                  <td>Bộ sưu tập ảnh, danh mục sản phẩm thương mại điện tử.</td>
+                </tr>
+                <tr>
+                  <td><strong>Spinner</strong></td>
+                  <td>Hộp thả chọn (Dropdown)</td>
+                  <td>1 cột trong popup</td>
+                  <td><strong>CÓ</strong></td>
+                  <td>Không cần</td>
+                  <td>Chọn Tỉnh/Thành phố, chọn giới tính, chọn năm học.</td>
+                </tr>
+                <tr>
+                  <td><strong>AutoCompleteTextView</strong></td>
+                  <td>Gợi ý xổ xuống khi gõ</td>
+                  <td>1 cột gợi ý</td>
+                  <td><strong>KHÔNG</strong> (Kế thừa EditText)</td>
+                  <td>Không cần</td>
+                  <td>Tìm kiếm địa điểm, từ khóa, email.</td>
+                </tr>
+                <tr>
+                  <td><strong>HorizontalScrollView</strong></td>
+                  <td>Cuộn ngang (Horizontal)</td>
+                  <td>Tự do theo layout</td>
+                  <td><strong>KHÔNG</strong> (Kế thừa FrameLayout)</td>
+                  <td>Không cần</td>
+                  <td>Dải chọn màu sắc, chọn size giày, dải filter ảnh.</td>
+                </tr>
+                <tr>
+                  <td><strong>RecyclerView (Hiện đại)</strong></td>
+                  <td>Dọc, Ngang, Lưới, Thác nước</td>
+                  <td>Tự do qua LayoutManager</td>
+                  <td><strong>KHÔNG</strong> (AndroidX ViewGroup riêng)</td>
+                  <td><strong>BẮT BUỘC 100%</strong></td>
+                  <td>Tiêu chuẩn công nghiệp hiện đại cho mọi danh sách lớn.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </article>
+
+        <!-- Cheat Sheet 3 -->
+        <article id="cs-storage-options" class="cheatsheet-card">
+          <div class="cheatsheet-header">
+            <span class="badge-cs">CHEAT SHEET 03</span>
+            <h3 class="cheatsheet-title">So Sánh Các Phương Pháp Lưu Trữ Dữ Liệu Danh Sách</h3>
+          </div>
+          <div class="table-responsive">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Vị trí lưu trữ</th>
+                  <th>Đường dẫn vật lý</th>
+                  <th>Quyền hạn đọc/ghi</th>
+                  <th>Cần xin quyền lúc chạy?</th>
+                  <th>Ứng dụng phù hợp cho danh sách</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>res/raw/</strong></td>
+                  <td>Đóng gói bên trong file APK</td>
+                  <td><strong>Chỉ đọc (Read-Only)</strong></td>
+                  <td><strong>KHÔNG</strong></td>
+                  <td>Dữ liệu danh sách mặc định khởi tạo sẵn (Default Seeding Data).</td>
+                </tr>
+                <tr>
+                  <td><strong>Internal Storage (files/)</strong></td>
+                  <td><code>/data/data/&lt;pkg&gt;/files/</code></td>
+                  <td><strong>Đọc và Ghi (Read/Write)</strong></td>
+                  <td><strong>KHÔNG</strong></td>
+                  <td>Lưu danh sách sinh viên cá nhân, ghi chú, lịch sử giao dịch (Homework 01).</td>
+                </tr>
+                <tr>
+                  <td><strong>External Storage (SD Card)</strong></td>
+                  <td><code>/mnt/sdcard/</code></td>
+                  <td><strong>Đọc và Ghi (Read/Write)</strong></td>
+                  <td><strong style="color:var(--danger)">CÓ</strong> (READ/WRITE_EXTERNAL_STORAGE)</td>
+                  <td>Xuất báo cáo danh sách sinh viên ra tệp Excel/CSV cho người dùng chia sẻ.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </article>
+
+        <!-- Cheat Sheet 4 -->
+        <article id="cs-constraintset-api" class="cheatsheet-card">
+          <div class="cheatsheet-header">
+            <span class="badge-cs">CHEAT SHEET 04</span>
+            <h3 class="cheatsheet-title">Bảng Tra Cứu Các Phương Thức ConstraintSet Bằng Code</h3>
+          </div>
+          <div class="code-wrapper">
+            <button class="copy-code-btn" title="Copy code">Copy</button>
+            <pre><code class="language-kotlin">val set = ConstraintSet()
+
+// 1. Sao chép toàn bộ ràng buộc hiện có của ConstraintLayout
+set.clone(myConstraintLayout)
+
+// 2. Tạo neo Start của view1 nối vào Start của Parent với lề margin 16dp
+set.connect(view1.id, ConstraintSet.START, ConstraintSet.PARENT_ID, ConstraintSet.START, 16)
+
+// 3. Tạo chuỗi xích: End của view1 nối vào Start của view2
+set.connect(view1.id, ConstraintSet.END, view2.id, ConstraintSet.START, 8)
+
+// 4. Căn giữa theo chiều dọc trong Parent
+set.centerVertically(view1.id, ConstraintSet.PARENT_ID)
+
+// 5. Căn giữa theo chiều ngang trong Parent
+set.centerHorizontally(view1.id, ConstraintSet.PARENT_ID)
+
+// 6. Xóa bỏ một ràng buộc cụ thể
+set.clear(view1.id, ConstraintSet.TOP)
+
+// 7. Áp dụng toàn bộ hệ ràng buộc vừa tạo vào Layout
+set.applyTo(myConstraintLayout)</code></pre>
+          </div>
+        </article>
+
+      </section>

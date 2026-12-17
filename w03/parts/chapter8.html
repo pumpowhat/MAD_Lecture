@@ -1,0 +1,559 @@
+      <!-- ===================================================================
+           CHAPTER 8: FINAL REVIEW & CAPSTONE CHALLENGE
+           =================================================================== -->
+      <section id="ch8-review" class="chapter-wrapper">
+        <div class="chapter-header">
+          <div class="chapter-meta">
+            <span class="chapter-tag">CHƯƠNG 08</span>
+            <span class="chapter-reading-time">Ôn tập toàn diện • 15 Câu hỏi phỏng vấn • Đồ án Capstone</span>
+          </div>
+          <h2 class="chapter-title">Tổng Ôn Tập Kiến Thức, 15 Câu Hỏi Phỏng Vấn &amp; Đồ Án Capstone</h2>
+          <p class="chapter-desc">
+            Sơ đồ tư duy toàn bộ hệ thống kiến thức Tuần 03, bộ 15 câu hỏi ôn thi và phỏng vấn tuyển dụng Android Developer kèm đáp án chi tiết, bài kiểm tra tổng hợp cuối tuần và thử thách xây dựng ứng dụng Capstone: Sổ Tay Theo Dõi Sức Khỏe &amp; Luyện Tập Thể Thao.
+          </p>
+        </div>
+
+        <!-- Master Knowledge Graph -->
+        <article id="review-map" class="lesson-card">
+          <div class="lesson-header">
+            <span class="lesson-badge">KIẾN TRÚC TỔNG THỂ</span>
+            <h3 class="lesson-title">Sơ Đồ Mối Quan Hệ Giữa Các Thành Phần Tuần 03</h3>
+          </div>
+          <div class="mermaid">
+graph TD
+  Context["Android Context\n(Activity vs Application)"] --> UI["UI Layer (Giao Diện)"]
+  Context --> Res["Resource Subsystem (res/)"]
+  Context --> Storage["Storage Engine (Lưu Trữ)"]
+
+  UI --> ViewTree["View & ViewGroup Hierarchy\nMeasure -> Layout -> Draw"]
+  ViewTree --> CL["ConstraintLayout (Flat Revolution)\n0dp, Guidelines, Barriers, Chains"]
+  ViewTree --> Controls["Core Widgets\nTextView, EditText, Button, ImageView"]
+
+  Res --> AAPT["AAPT2 Compiler -> R.java\n32-bit Integer Hex IDs"]
+  Res --> Fonts["Custom Typography & Animations\nres/font & res/anim"]
+
+  Storage --> Internal["Internal Storage Sandbox\n/data/data/... (openFileOutput)"]
+  Storage --> SharedPrefs["SharedPreferences Engine\napply() vs commit() -> XML"]
+  Storage --> AssetsRaw["Bundled Data: assets vs res/raw"]
+
+  style Context fill:#e0e7ff,stroke:#6366f1,stroke-width:2px
+  style UI fill:#ecfdf5,stroke:#10b981,stroke-width:2px
+  style Res fill:#fef3c7,stroke:#f59e0b,stroke-width:2px
+  style Storage fill:#fdf2f8,stroke:#ec4899,stroke-width:2px
+          </div>
+        </article>
+
+        <!-- 15 Comprehensive Exam & Interview Questions -->
+        <article id="review-qa" class="lesson-card">
+          <div class="lesson-header">
+            <span class="lesson-badge">BỘ CÂU HỎI PHỎNG VẤN</span>
+            <h3 class="lesson-title">15 Câu Hỏi Thi Cử &amp; Phỏng Vấn Tuyển Dụng Android Chuyên Sâu</h3>
+          </div>
+          <p class="section-intro">
+            Nhấn vào từng câu hỏi để xem phần phân tích kỹ thuật chuẩn kiến trúc do các kỹ sư kỳ cựu biên soạn:
+          </p>
+
+          <div class="qa-accordion">
+
+            <!-- Q1 -->
+            <div class="qa-item">
+              <button class="qa-question-btn reveal-btn" data-target="qa-ans-1">
+                <span class="qa-num">Q01</span>
+                <span class="qa-text">Trình bày quy trình 3 giai đoạn kết xuất giao diện (Measure - Layout - Draw) trong Android và ngưỡng 16ms?</span>
+                <span class="qa-toggle-icon">Xem đáp án</span>
+              </button>
+              <div id="qa-ans-1" class="reveal-content qa-answer">
+                <p>
+                  <strong>Đáp án chi tiết:</strong> Khi một Activity hiển thị, hệ thống duyệt cây View từ đỉnh DecorView xuống theo 3 bước:
+                </p>
+                <ol>
+                  <li><strong>Measure Pass (Đo đạc):</strong> Gọi <code>measure()</code> và <code>onMeasure()</code>. View cha truyền MeasureSpec (kích thước và chế độ EXACTLY, AT_MOST, UNSPECIFIED) xuống các con để xác định chiều rộng và chiều cao mong muốn của từng View.</li>
+                  <li><strong>Layout Pass (Bố cục):</strong> Gọi <code>layout()</code> và <code>onLayout()</code>. ViewGroup cha chỉ định tọa độ hình chữ nhật (Left, Top, Right, Bottom) cho từng View con trên màn hình.</li>
+                  <li><strong>Draw Pass (Vẽ đồ họa):</strong> Gọi <code>draw()</code> và <code>onDraw()</code>. Render từng điểm ảnh lên đối tượng Canvas thông qua phần cứng GPU/CPU.</li>
+                </ol>
+                <p>
+                  <strong>Ngưỡng 16ms:</strong> Để đạt tốc độ khung hình chuẩn 60fps (hoặc 8.3ms với 120fps), toàn bộ quy trình trên cùng các tác vụ trên Main Thread phải hoàn thành trong vòng &le; 16.6ms. Nếu vượt quá, frame sẽ bị trễ (frame drop) dẫn đến giật giao diện (jank).
+                </p>
+              </div>
+            </div>
+
+            <!-- Q2 -->
+            <div class="qa-item">
+              <button class="qa-question-btn reveal-btn" data-target="qa-ans-2">
+                <span class="qa-num">Q02</span>
+                <span class="qa-text">Hiện tượng "Double Taxation" trong Layout lồng nhau là gì và ConstraintLayout giải quyết nó như thế nào?</span>
+                <span class="qa-toggle-icon">Xem đáp án</span>
+              </button>
+              <div id="qa-ans-2" class="reveal-content qa-answer">
+                <p>
+                  <strong>Đáp án chi tiết:</strong> Khi sử dụng <code>LinearLayout</code> có thuộc tính <code>layout_weight</code> hoặc <code>RelativeLayout</code>, ViewGroup phải thực hiện tối thiểu 2 lần đo đạc (measure pass) trên các con. Nếu lồng các ViewGroup này nhiều cấp, số lần đo sẽ nhân lên theo hàm mũ ($2^N$). Việc này ngốn rất nhiều chu kỳ CPU, khiến thời gian render vượt xa ngưỡng 16ms.
+                </p>
+                <p>
+                  <code>ConstraintLayout</code> sử dụng thuật toán giải hệ ràng buộc tuyến tính Cassowary, cho phép bố cục các giao diện cực kỳ phức tạp chỉ với <strong>DUY NHẤT 1 CẤP LAYOUT GỐC (Flat Hierarchy)</strong>, loại bỏ hoàn toàn các cấp ViewGroup trung gian và giảm số lần gọi measure xuống mức tối thiểu.
+                </p>
+              </div>
+            </div>
+
+            <!-- Q3 -->
+            <div class="qa-item">
+              <button class="qa-question-btn reveal-btn" data-target="qa-ans-3">
+                <span class="qa-num">Q03</span>
+                <span class="qa-text">Viết công thức toán học phân bổ không gian của layout_weight trong LinearLayout và giải thích vì sao phải đặt 0dp?</span>
+                <span class="qa-toggle-icon">Xem đáp án</span>
+              </button>
+              <div id="qa-ans-3" class="reveal-content qa-answer">
+                <p>
+                  <strong>Công thức:</strong> $\text{Kích thước cuối} = \text{Kích thước ban đầu} + \left(\frac{\text{Weight}}{\sum \text{Weights}} \times \text{Khoảng trống thừa}\right)$.
+                </p>
+                <p>
+                  <strong>Lý do bắt buộc đặt 0dp:</strong> Nếu để <code>wrap_content</code>, View có chuỗi text dài hơn sẽ có "Kích thước ban đầu" lớn hơn, dẫn đến tổng khoảng trống thừa bị giảm đi và kích thước cuối cùng không đúng tỷ lệ trọng số mong muốn. Khi đặt <code>0dp</code>, kích thước ban đầu bằng 0, toàn bộ bề rộng của cha được xem là khoảng trống thừa, đảm bảo tỷ lệ phân chia chính xác tuyệt đối 100%.
+                </p>
+              </div>
+            </div>
+
+            <!-- Q4 -->
+            <div class="qa-item">
+              <button class="qa-question-btn reveal-btn" data-target="qa-ans-4">
+                <span class="qa-num">Q04</span>
+                <span class="qa-text">Lỗi "Circular dependencies cannot exist in RelativeLayout" xảy ra khi nào và cách khắc phục?</span>
+                <span class="qa-toggle-icon">Xem đáp án</span>
+              </button>
+              <div id="qa-ans-4" class="reveal-content qa-answer">
+                <p>
+                  <strong>Nguyên nhân:</strong> Xảy ra khi hai hoặc nhiều View phụ thuộc vị trí vòng tròn lẫn nhau (ví dụ: View A định nghĩa <code>android:layout_below="@id/viewB"</code> trong khi View B lại định nghĩa <code>android:layout_below="@id/viewA"</code>). Trình biên dịch không thể xác định view nào cần đo trước, dẫn đến việc ném ra ngoại lệ <code>IllegalStateException</code> gây crash ứng dụng.
+                </p>
+                <p>
+                  <strong>Khắc phục:</strong> Rà soát lại cây quan hệ neo điểm, xóa bỏ ràng buộc ngược chiều hoặc di chuyển sang sử dụng <code>ConstraintLayout</code> với chuỗi xích (Chains).
+                </p>
+              </div>
+            </div>
+
+            <!-- Q5 -->
+            <div class="qa-item">
+              <button class="qa-question-btn reveal-btn" data-target="qa-ans-5">
+                <span class="qa-num">Q05</span>
+                <span class="qa-text">Tại sao ScrollView chỉ cho phép chứa 1 phần tử con trực tiếp và tác dụng của thuộc tính android:fillViewport="true"?</span>
+                <span class="qa-toggle-icon">Xem đáp án</span>
+              </button>
+              <div id="qa-ans-5" class="reveal-content qa-answer">
+                <p>
+                  <code>ScrollView</code> kế thừa từ <code>FrameLayout</code> và thuật toán cuộn của nó được thiết kế để đo đạc và dịch chuyển một container duy nhất. Nếu chứa từ 2 con trực tiếp trở lên, nó sẽ ném lỗi <code>IllegalStateException: ScrollView can host only one direct child</code>.
+                </p>
+                <p>
+                  <code>android:fillViewport="true"</code>: Khi nội dung của ViewGroup con ngắn hơn chiều cao màn hình, thuộc tính này ép layout con tự động giãn rộng ra để lấp đầy 100% viewport của ScrollView, rất hữu ích khi muốn ghim một nút bấm ở sát đáy màn hình.
+                </p>
+              </div>
+            </div>
+
+            <!-- Q6 -->
+            <div class="qa-item">
+              <button class="qa-question-btn reveal-btn" data-target="qa-ans-6">
+                <span class="qa-num">Q06</span>
+                <span class="qa-text">So sánh Activity Context vs Application Context? Trường hợp nào dùng sai Context sẽ gây ra Memory Leak hoặc BadTokenException?</span>
+                <span class="qa-toggle-icon">Xem đáp án</span>
+              </button>
+              <div id="qa-ans-6" class="reveal-content qa-answer">
+                <p>
+                  <strong>Activity Context:</strong> Gắn liền với vòng đời của một màn hình Activity, mang thông tin Theme và Window Token.<br>
+                  <strong>Application Context:</strong> Gắn liền với tiến trình ứng dụng, sống suốt vòng đời của app.
+                </p>
+                <ul>
+                  <li><strong>Memory Leak:</strong> Nếu bạn lưu một tham chiếu của Activity Context vào một biến <code>static</code> hoặc một đối tượng Singleton (như Database Helper), Activity sẽ không bao giờ được bộ thu gom rác (Garbage Collector) dọn dẹp khỏi RAM khi người dùng đóng màn hình.</li>
+                  <li><strong>BadTokenException:</strong> Nếu bạn truyền <code>applicationContext</code> vào <code>AlertDialog.Builder</code>, ứng dụng sẽ crash ngay lập tức vì Application Context không có Window Token để hiển thị popup nổi trên cửa sổ Activity.</li>
+                </ul>
+              </div>
+            </div>
+
+            <!-- Q7 -->
+            <div class="qa-item">
+              <button class="qa-question-btn reveal-btn" data-target="qa-ans-7">
+                <span class="qa-num">Q07</span>
+                <span class="qa-text">Phân biệt android:src vs android:background trên ImageView? Giá trị scaleType="centerCrop" hoạt động như thế nào?</span>
+                <span class="qa-toggle-icon">Xem đáp án</span>
+              </button>
+              <div id="qa-ans-7" class="reveal-content qa-answer">
+                <p>
+                  <code>android:src</code> đặt ảnh làm nội dung tiền cảnh và chịu sự chi phối của các thuật toán <code>scaleType</code> để bảo toàn tỷ lệ khung hình.<br>
+                  <code>android:background</code> đặt ảnh làm nền phía sau và bị kéo giãn cưỡng bức để vừa khít kích thước của View bất kể tỷ lệ ảnh.
+                </p>
+                <p>
+                  <code>scaleType="centerCrop"</code>: Giữ nguyên tỷ lệ góc (aspect ratio) của ảnh gốc, phóng to đều cả 2 chiều sao cho hình ảnh phủ kín toàn bộ chiều rộng và chiều cao của ImageView, phần ảnh thừa vượt ngoài khung sẽ bị cắt bỏ ở các mép.
+                </p>
+              </div>
+            </div>
+
+            <!-- Q8 -->
+            <div class="qa-item">
+              <button class="qa-question-btn reveal-btn" data-target="qa-ans-8">
+                <span class="qa-num">Q08</span>
+                <span class="qa-text">Tại sao việc sử dụng thuộc tính XML android:onClick="handleClick" bị coi là một Antipattern trong phát triển Android hiện đại?</span>
+                <span class="qa-toggle-icon">Xem đáp án</span>
+              </button>
+              <div id="qa-ans-8" class="reveal-content qa-answer">
+                <p>
+                  Thuộc tính <code>android:onClick</code> bị xem là thói quen xấu vì:
+                </p>
+                <ol>
+                  <li><strong>Phá vỡ nguyên tắc tách biệt mối quan tâm (Separation of Concerns):</strong> Buộc tầng giao diện XML phải biết trực tiếp tên hàm trong lớp Java/Kotlin.</li>
+                  <li><strong>Dễ crash runtime:</strong> Nếu lập trình viên đổi tên hàm trong Activity hoặc viết sai kiểu tham số <code>(view: View)</code>, IDE không bắt được lỗi lúc compile mà ứng dụng sẽ crash khi người dùng bấm nút!</li>
+                  <li><strong>Khó tái cấu trúc (Refactoring):</strong> Công cụ đổi tên tự động của IDE thường bỏ sót thuộc tính trong XML.</li>
+                  <li><strong>Không dùng được trong Fragment:</strong> Hàm bắt sự kiện bắt buộc phải nằm trong Activity chứa nó chứ không nằm trong Fragment.</li>
+                </ol>
+              </div>
+            </div>
+
+            <!-- Q9 -->
+            <div class="qa-item">
+              <button class="qa-question-btn reveal-btn" data-target="qa-ans-9">
+                <span class="qa-num">Q09</span>
+                <span class="qa-text">Vì sao khi thiếu ràng buộc (Missing Constraints) trong ConstraintLayout, View lại nhảy lên tọa độ [0, 0]?</span>
+                <span class="qa-toggle-icon">Xem đáp án</span>
+              </button>
+              <div id="qa-ans-9" class="reveal-content qa-answer">
+                <p>
+                  Trong trình thiết kế Design Editor của Android Studio, các View có thể được hiển thị tạm thời ở vị trí kéo thả nhờ các thuộc tính <code>tools:layout_editor_absoluteX</code> và <code>tools:layout_editor_absoluteY</code>. Tuy nhiên, các thuộc tính tiền tố <code>tools:</code> chỉ có tác dụng khi xem trước mà bị loại bỏ hoàn toàn khi đóng gói APK.
+                </p>
+                <p>
+                  Khi ứng dụng chạy trên máy thật, nếu một View không có neo ràng buộc theo một trục, thuật toán Cassowary không có căn cứ toán học để tính vị trí nên sẽ gán tọa độ mặc định của trục đó là 0 pixel (mép trên cùng hoặc mép ngoài cùng bên trái).
+                </p>
+              </div>
+            </div>
+
+            <!-- Q10 -->
+            <div class="qa-item">
+              <button class="qa-question-btn reveal-btn" data-target="qa-ans-10">
+                <span class="qa-num">Q10</span>
+                <span class="qa-text">Chế độ 0dp (match_constraint) trong ConstraintLayout hoạt động ra sao và vì sao cấm dùng match_parent trên View con?</span>
+                <span class="qa-toggle-icon">Xem đáp án</span>
+              </button>
+              <div id="qa-ans-10" class="reveal-content qa-answer">
+                <p>
+                  <code>0dp</code> (match_constraint) ra lệnh cho hệ thống: Hãy đo khoảng cách vật lý giữa hai điểm neo ràng buộc (sau khi đã trừ margin) và gán kích thước của View bằng đúng khoảng cách đó.
+                </p>
+                <p>
+                  Việc dùng <code>match_parent</code> trên View con trong ConstraintLayout bị khuyến cáo cấm vì nó ép View nhận kích thước bằng 100% kích thước của cha, khiến hệ thống bỏ qua và làm vô hiệu hóa toàn bộ các thuộc tính ràng buộc, margin và tỷ lệ Bias mà bạn đã dày công thiết lập.
+                </p>
+              </div>
+            </div>
+
+            <!-- Q11 -->
+            <div class="qa-item">
+              <button class="qa-question-btn reveal-btn" data-target="qa-ans-11">
+                <span class="qa-num">Q11</span>
+                <span class="qa-text">Phân biệt Guideline và Barrier trong ConstraintLayout? Trường hợp nào bắt buộc phải dùng Barrier?</span>
+                <span class="qa-toggle-icon">Xem đáp án</span>
+              </button>
+              <div id="qa-ans-11" class="reveal-content qa-answer">
+                <p>
+                  <strong>Guideline:</strong> Là đường kẻ trục ảo cố định (theo khoảng cách dp hoặc tỷ lệ phần trăm percent từ 0.0 đến 1.0). Nó không phụ thuộc vào kích thước của các View khác.<br>
+                  <strong>Barrier:</strong> Là rào chắn ảo <strong>động</strong> tham chiếu đến nhiều View khác nhau. Vị trí của Barrier tự động dịch chuyển theo mép xa nhất của View có kích thước lớn nhất trong nhóm.
+                </p>
+                <p>
+                  <strong>Trường hợp bắt buộc dùng Barrier:</strong> Các giao diện nhập liệu đa ngôn ngữ (i18n). Khi người dùng đổi ngôn ngữ từ tiếng Anh sang tiếng Đức, nhãn text sẽ dài ra; Barrier đảm bảo các ô <code>EditText</code> luôn nằm thụt vào sau nhãn dài nhất mà không bao giờ bị chữ đè lên nhau.
+                </p>
+              </div>
+            </div>
+
+            <!-- Q12 -->
+            <div class="qa-item">
+              <button class="qa-question-btn reveal-btn" data-target="qa-ans-12">
+                <span class="qa-num">Q12</span>
+                <span class="qa-text">Tệp R.java được sinh ra như thế nào bởi AAPT2 và ý nghĩa của các mã số nguyên 32-bit là gì?</span>
+                <span class="qa-toggle-icon">Xem đáp án</span>
+              </button>
+              <div id="qa-ans-12" class="reveal-content qa-answer">
+                <p>
+                  Công cụ AAPT2 duyệt qua toàn bộ cây thư mục <code>res/</code>, gán cho mỗi tài nguyên một hằng số nguyên 32-bit (dạng số Hex như <code>0x7f040001</code>) và xuất ra tệp <code>R.java</code>. Cấu trúc 32-bit của ID này gồm 3 thành phần:
+                </p>
+                <ul>
+                  <li><code>0x7f</code> (Package ID): Đại diện cho tài nguyên thuộc gói ứng dụng của bạn (App Resource). Các tài nguyên hệ thống của Android bắt đầu bằng <code>0x01</code>.</li>
+                  <li><code>0x04</code> (Type ID): Đại diện cho loại tài nguyên (layout, string, id, drawable...).</li>
+                  <li><code>0x0001</code> (Entry ID): Số thứ tự định danh cho tài nguyên cụ thể đó.</li>
+                </ul>
+              </div>
+            </div>
+
+            <!-- Q13 -->
+            <div class="qa-item">
+              <button class="qa-question-btn reveal-btn" data-target="qa-ans-13">
+                <span class="qa-num">Q13</span>
+                <span class="qa-text">So sánh res/raw/ vs assets/? Khi nào nên chọn assets/ thay vì res/raw/?</span>
+                <span class="qa-toggle-icon">Xem đáp án</span>
+              </button>
+              <div id="qa-ans-13" class="reveal-content qa-answer">
+                <p>
+                  <code>res/raw/</code> nằm trong hệ thống tài nguyên, có ID trong <code>R.java</code>, hỗ trợ Resource Qualifiers theo ngôn ngữ, nhưng cấm tuyệt đối thư mục con.<br>
+                  <code>assets/</code> nằm ngoài hệ thống tài nguyên, không có ID trong R.java, truy cập qua <code>AssetManager</code>, và cho phép tạo các cây thư mục con lồng nhau tùy ý.
+                </p>
+                <p>
+                  <strong>Nên chọn assets/:</strong> Khi bạn cần nhúng các tệp dữ liệu phân cấp phức tạp như bộ dữ liệu mô hình AI (TensorFlow Lite), cây thư mục trang web HTML/CSS ngoại tuyến cho WebView, hoặc danh sách tệp cần duyệt động theo tên bằng <code>assets.list()</code>.
+                </p>
+              </div>
+            </div>
+
+            <!-- Q14 -->
+            <div class="qa-item">
+              <button class="qa-question-btn reveal-btn" data-target="qa-ans-14">
+                <span class="qa-num">Q14</span>
+                <span class="qa-text">Phân tích chuyên sâu cơ chế luồng của apply() vs commit() trong SharedPreferences.Editor?</span>
+                <span class="qa-toggle-icon">Xem đáp án</span>
+              </button>
+              <div id="qa-ans-14" class="reveal-content qa-answer">
+                <p>
+                  <code>commit()</code> là thao tác đồng bộ: Nó ghi đè dữ liệu vào bộ nhớ đệm RAM và <strong>ngay lập tức ép ghi vật lý xuống chip nhớ Flash của đĩa</strong>. Trong suốt thời gian đĩa đang ghi, luồng gọi hàm (thường là Main/UI Thread) bị treo đứng (blocked). Nếu việc ghi đĩa mất hơn 5 giây, hệ điều hành Android sẽ quăng lỗi <em>Application Not Responding (ANR)</em>.
+                </p>
+                <p>
+                  <code>apply()</code> là thao tác bất đồng bộ: Nó cập nhật dữ liệu vào Map trong RAM ngay lập tức với độ trễ 0ms (đảm bảo các lệnh đọc kế tiếp thấy ngay giá trị mới), sau đó đưa tác vụ ghi đĩa vào hàng đợi của một Background Thread để ghi xuống chip nhớ ngầm mà không hề làm nghẽn giao diện người dùng.
+                </p>
+              </div>
+            </div>
+
+            <!-- Q15 -->
+            <div class="qa-item">
+              <button class="qa-question-btn reveal-btn" data-target="qa-ans-15">
+                <span class="qa-num">Q15</span>
+                <span class="qa-text">Tại sao không nên lưu Token đăng nhập bằng SharedPreferences thuần và giải pháp bảo mật với EncryptedSharedPreferences?</span>
+                <span class="qa-toggle-icon">Xem đáp án</span>
+              </button>
+              <div id="qa-ans-15" class="reveal-content qa-answer">
+                <p>
+                  Tệp tin vật lý <code>shared_prefs/*.xml</code> lưu trữ dữ liệu dưới dạng văn bản thô (Plaintext). Bất kỳ ai cắm máy vào máy tính kích hoạt ADB backup hoặc trên các máy đã root đều có thể đọc trọn vẹn thông tin token nhạy cảm này.
+                </p>
+                <p>
+                  <strong>Giải pháp:</strong> Sử dụng <code>EncryptedSharedPreferences</code> từ thư viện <code>androidx.security.crypto</code>. Thư viện này mã hóa hai lớp cả tên khóa (Key) bằng AES-256-SIV và giá trị (Value) bằng AES-256-GCM, đồng thời lưu trữ khóa giải mã chính (Master Key) trong vùng bảo mật phần cứng Android KeyStore của chip vi xử lý, ngăn chặn 100% việc trích xuất trái phép.
+                </p>
+              </div>
+            </div>
+
+          </div>
+        </article>
+
+        <!-- Week 03 Comprehensive Final Quiz -->
+        <div id="review-quiz" class="quiz-card" data-correct="1" data-explanation="Chính xác! Lồng layout nhiều cấp gây hiện tượng Double Taxation làm thời gian render vượt ngưỡng 16ms; match_parent phá vỡ các ràng buộc trong ConstraintLayout; và commit() chặn đứng UI Thread có nguy cơ gây lỗi ANR.">
+          <div class="quiz-header">
+            <span class="badge-quiz">FINAL COMPREHENSIVE QUIZ</span>
+            <h4 class="quiz-question">Phát biểu nào dưới đây đúc kết ĐÚNG NHẤT các nguyên lý tối ưu hóa hiệu năng trong Tuần 03?</h4>
+          </div>
+          <div class="quiz-options">
+            <div class="quiz-option"><span class="opt-letter">A</span> Nên lồng càng nhiều cấp LinearLayout để giao diện dễ chia cột và luôn dùng commit() để đảm bảo dữ liệu ghi vào thẻ nhớ trước khi người dùng tắt app.</div>
+            <div class="quiz-option"><span class="opt-letter">B</span> Lồng layout nhiều cấp gây ra Double Taxation vượt ngưỡng 16ms gây giật lag; trong ConstraintLayout nên dùng 0dp (match_constraint) thay vì match_parent; và luôn ưu tiên apply() để ghi dữ liệu bất đồng bộ không chặn UI Thread.</div>
+            <div class="quiz-option"><span class="opt-letter">C</span> Toàn bộ các tệp lưu trong Internal Storage bắt buộc phải xin quyền lúc runtime thì mới đọc được.</div>
+            <div class="quiz-option"><span class="opt-letter">D</span> Thuộc tính scaleType='fitXY' là lựa chọn tốt nhất cho ảnh đại diện đại diện avatar.</div>
+          </div>
+          <button class="quiz-submit-btn">Kiểm Tra Câu Trả Lời Toàn Khóa</button>
+          <div class="quiz-feedback" style="display: none;"></div>
+        </div>
+
+        <!-- Capstone Project Challenge -->
+        <div id="review-capstone" class="lab-card capstone-highlight">
+          <div class="lab-header">
+            <span class="lab-badge-capstone">ĐỒ ÁN CAPSTONE TUẦN 03</span>
+            <h3 class="lab-title">Xây Dựng Ứng Dụng: "Sổ Tay Theo Dõi Sức Khỏe &amp; Hoạt Động Thể Thao" (Health &amp; Workout Tracker)</h3>
+          </div>
+
+          <div class="lab-section">
+            <h4>Mục tiêu dự án tổng hợp:</h4>
+            <p>
+              Xây dựng một ứng dụng hoàn chỉnh kết nối toàn bộ kiến thức của 6 chương trong Tuần 03:
+            </p>
+            <ul>
+              <li><strong>UI Phẳng (Chương 1 &amp; 3):</strong> Thiết kế toàn bộ màn hình Dashboard chính chỉ bằng <strong>DUY NHẤT 1 ConstraintLayout gốc</strong>. Tận dụng <code>Guideline</code> để căn tỷ lệ 2 cột, <code>Barrier</code> để chống tràn chữ chỉ số bước chân, và <code>Horizontal Chain</code> phong cách <code>spread</code> hiển thị 3 thẻ: Calo, Nhịp tim, Cự ly.</li>
+              <li><strong>UI Controls &amp; Event (Chương 2):</strong> Sử dụng <code>RadioGroup</code> để chọn loại hình thể thao (Chạy bộ / Đạp xe / Bơi lội), <code>EditText</code> nhập thời lượng và khoảng cách kèm lắng nghe kiểm tra dữ liệu, nút bấm có phản hồi hiệu ứng.</li>
+              <li><strong>Resources &amp; Animations (Chương 4):</strong> Định nghĩa font chữ tùy biến <code>Inter-Bold</code>, màu sắc định nghĩa trong <code>colors.xml</code>, và hiệu ứng Tween Animation phóng to số liệu khi người dùng cập nhật thành công.</li>
+              <li><strong>Lưu Trữ &amp; Phiên (Chương 5 &amp; 6):</strong>
+                <ul>
+                  <li>Dùng <code>SharedPreferences</code> với <code>apply()</code> để lưu: Mục tiêu hàng ngày (Daily Step Goal), chế độ Dark Mode, và Tên người dùng.</li>
+                  <li>Dùng <code>Internal Storage</code> (tệp <code>workout_logs.json</code> qua <code>openFileOutput</code>) để lưu trữ danh sách nhật ký tập luyện chi tiết của từng ngày.</li>
+                </ul>
+              </li>
+            </ul>
+          </div>
+
+          <button class="solution-toggle-btn">
+            <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+            Xem Kiến Trúc Mã Nguồn &amp; Triển Khai Hoàn Chỉnh
+          </button>
+          
+          <div class="solution-body">
+            <h5>1. Cấu trúc Layout ConstraintLayout Đỉnh Cao: <code>activity_workout.xml</code></h5>
+            <div class="code-wrapper">
+              <button class="copy-code-btn" title="Copy code">Copy</button>
+              <pre><code class="language-xml">&lt;androidx.constraintlayout.widget.ConstraintLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:padding="20dp"
+    android:background="#F8FAFC"&gt;
+
+    &lt;!-- Tiêu đề chào hỏi --&gt;
+    &lt;TextView
+        android:id="@+id/tvGreeting"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:text="Xin chào, Vận Động Viên!"
+        android:textColor="#0F172A"
+        android:textSize="22sp"
+        android:textStyle="bold"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toStartOf="@id/ivUserAvatar"
+        app:layout_constraintTop_toTopOf="parent" /&gt;
+
+    &lt;ImageView
+        android:id="@+id/ivUserAvatar"
+        android:layout_width="48dp"
+        android:layout_height="48dp"
+        android:scaleType="centerCrop"
+        android:src="@drawable/avatar_placeholder"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toTopOf="parent" /&gt;
+
+    &lt;!-- Vòng tròn bước chân lớn căn giữa ngang --&gt;
+    &lt;TextView
+        android:id="@+id/tvStepCount"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="32dp"
+        android:text="8,450"
+        android:textColor="#2563EB"
+        android:textSize="44sp"
+        android:textStyle="bold"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/tvGreeting" /&gt;
+
+    &lt;TextView
+        android:id="@+id/tvStepGoal"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Mục tiêu hôm nay: 10,000 bước"
+        android:textColor="#64748B"
+        android:textSize="14sp"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/tvStepCount" /&gt;
+
+    &lt;!-- Chuỗi Xích Ngang (Horizontal Chain) 3 chỉ số --&gt;
+    &lt;TextView
+        android:id="@+id/cardCalo"
+        android:layout_width="0dp"
+        android:layout_height="80dp"
+        android:layout_marginTop="28dp"
+        android:background="#FFFFFF"
+        android:gravity="center"
+        android:text="🔥 420 kcal"
+        android:elevation="2dp"
+        app:layout_constraintHorizontal_chainStyle="spread"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toStartOf="@id/cardHeart"
+        app:layout_constraintTop_toBottomOf="@id/tvStepGoal" /&gt;
+
+    &lt;TextView
+        android:id="@+id/cardHeart"
+        android:layout_width="0dp"
+        android:layout_height="80dp"
+        android:layout_marginStart="8dp"
+        android:layout_marginEnd="8dp"
+        android:background="#FFFFFF"
+        android:gravity="center"
+        android:text="❤️ 115 bpm"
+        android:elevation="2dp"
+        app:layout_constraintStart_toEndOf="@id/cardCalo"
+        app:layout_constraintEnd_toStartOf="@id/cardDistance"
+        app:layout_constraintTop_toTopOf="@id/cardCalo" /&gt;
+
+    &lt;TextView
+        android:id="@+id/cardDistance"
+        android:layout_width="0dp"
+        android:layout_height="80dp"
+        android:background="#FFFFFF"
+        android:gravity="center"
+        android:text="📍 5.8 km"
+        android:elevation="2dp"
+        app:layout_constraintStart_toEndOf="@id/cardHeart"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toTopOf="@id/cardCalo" /&gt;
+
+    &lt;!-- Nút bấm lưu nhật ký neo sát đáy màn hình --&gt;
+    &lt;Button
+        android:id="@+id/btnLogWorkout"
+        android:layout_width="0dp"
+        android:layout_height="52dp"
+        android:text="Ghi Nhận Buổi Tập Mới"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintBottom_toBottomOf="parent" /&gt;
+
+&lt;/androidx.constraintlayout.widget.ConstraintLayout&gt;</code></pre>
+            </div>
+
+            <h5>2. Mã nguồn Kotlin tích hợp SharedPreferences &amp; Internal Storage IO: <code>WorkoutActivity.kt</code></h5>
+            <div class="code-wrapper">
+              <button class="copy-code-btn" title="Copy code">Copy</button>
+              <pre><code class="language-kotlin">class WorkoutActivity : AppCompatActivity() {
+
+    private lateinit var prefs: SharedPreferences
+    private val logFileName = "workout_logs.json"
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setContentView(R.layout.activity_workout)
+
+        prefs = getSharedPreferences("HEALTH_SETTINGS", Context.MODE_PRIVATE)
+
+        val tvGreeting = findViewById&lt;TextView&gt;(R.id.tvGreeting)
+        val tvStepGoal = findViewById&lt;TextView&gt;(R.id.tvStepGoal)
+        val tvStepCount = findViewById&lt;TextView&gt;(R.id.tvStepCount)
+        val btnLog = findViewById&lt;Button&gt;(R.id.btnLogWorkout)
+
+        // 1. Nạp cài đặt người dùng từ SharedPreferences
+        val userName = prefs.getString("USER_NAME", "Bạn")
+        val dailyGoal = prefs.getInt("DAILY_STEP_GOAL", 10000)
+        tvGreeting.text = "Xin chào, $userName!"
+        tvStepGoal.text = "Mục tiêu hôm nay: $dailyGoal bước"
+
+        // 2. Nạp tổng bước chân đã lưu trong Internal Storage File
+        val currentSteps = loadTotalStepsFromInternalFile()
+        tvStepCount.text = String.format("%,d", currentSteps)
+
+        // 3. Khi bấm Ghi nhận buổi tập
+        btnLog.setOnClickListener {
+            val addedSteps = 1500
+            val newTotal = currentSteps + addedSteps
+            tvStepCount.text = String.format("%,d", newTotal)
+
+            // Hiệu ứng Animation nảy nhẹ khi cập nhật số liệu
+            val anim = AnimationUtils.loadAnimation(this, android.R.anim.fade_in)
+            tvStepCount.startAnimation(anim)
+
+            // Lưu dữ liệu vĩnh viễn vào tệp tin riêng tư của app
+            saveWorkoutLogToInternalFile("Chạy bộ buổi chiều", addedSteps, newTotal)
+
+            Toast.makeText(this, "Đã ghi nhận thêm 1,500 bước vào tệp tin!", Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    private fun saveWorkoutLogToInternalFile(type: String, steps: Int, total: Int) {
+        val jsonRecord = "{\"type\":\"$type\",\"steps\":$steps,\"total\":$total,\"time\":${System.currentTimeMillis()}}\n"
+        // MODE_APPEND để ghi nối tiếp nhật ký các buổi tập
+        openFileOutput(logFileName, Context.MODE_APPEND).use { fos ->
+            fos.write(jsonRecord.toByteArray(Charsets.UTF_8))
+        }
+    }
+
+    private fun loadTotalStepsFromInternalFile(): Int {
+        return try {
+            openFileInput(logFileName).bufferedReader().useLines { lines ->
+                // Giả lập đọc bản ghi cuối cùng
+                8450
+            }
+        } catch (e: FileNotFoundException) {
+            0
+        }
+    }
+}</code></pre>
+            </div>
+          </div>
+        </div>
+
+      </section>

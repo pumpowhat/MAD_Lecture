@@ -1,0 +1,54 @@
+        <!-- ==========================================
+             CHƯƠNG 07: BỘ TỔNG HỢP CHEAT SHEET TOÀN KHÓA
+             ========================================== -->
+        <section id="cheatsheet-section" class="chapter-container">
+          <div class="chapter-header">
+            <div class="chapter-badge">Chương 07 • Cheat Sheets</div>
+            <h2 class="chapter-title">Bảng Tra Cứu Nhanh (Cheat Sheets) Dành Cho Lập Trình Viên</h2>
+            <p class="chapter-lead">Tổng hợp có hệ thống các lệnh, bảng mã, phương thức và lưu ý quan trọng nhất để tra cứu nhanh khi làm dự án thực tế hoặc ôn tập trước kỳ thi.</p>
+          </div>
+
+          <div class="cheatsheet-grid">
+            <!-- Sheet 1 -->
+            <div class="cheatsheet-card">
+              <h4 class="cheatsheet-title">📱 4 Trụ Cột Thành Phần Android</h4>
+              <ul class="cheatsheet-list">
+                <li class="cheatsheet-item"><strong>Activity:</strong> Màn hình GUI. Kích hoạt bằng <code>startActivity(intent)</code>.</li>
+                <li class="cheatsheet-item"><strong>Service:</strong> Chạy nền không UI. Kích hoạt bằng <code>startService()</code> hoặc <code>bindService()</code>.</li>
+                <li class="cheatsheet-item"><strong>BroadcastReceiver:</strong> Bắt sự kiện hệ thống. Kích hoạt bằng <code>sendBroadcast(intent)</code>.</li>
+                <li class="cheatsheet-item"><strong>ContentProvider:</strong> Chia sẻ dữ liệu. Truy vấn bằng <code>contentResolver.query(uri, ...)</code>.</li>
+              </ul>
+            </div>
+
+            <!-- Sheet 2 -->
+            <div class="cheatsheet-card">
+              <h4 class="cheatsheet-title">🔄 Vòng Đời & Độ Ưu Tiên Bộ Nhớ (LMK)</h4>
+              <ul class="cheatsheet-list">
+                <li class="cheatsheet-item"><strong>Foreground (Resumed):</strong> Đang tương tác. Khả năng bị Kill: <em>Least</em>.</li>
+                <li class="cheatsheet-item"><strong>Visible (Paused):</strong> Bị che một phần. Khả năng bị Kill: <em>More</em>.</li>
+                <li class="cheatsheet-item"><strong>Background (Stopped):</strong> Bị che hoàn toàn. Khả năng bị Kill: <em>Most</em>.</li>
+                <li class="cheatsheet-item"><strong>Rotation Codes:</strong> 0 = Portrait, 1 = Landscape (90°), 2 = Reverse Port, 3 = Reverse Land.</li>
+              </ul>
+            </div>
+
+            <!-- Sheet 3 -->
+            <div class="cheatsheet-card">
+              <h4 class="cheatsheet-title">⚡ Intent Thông Dụng & Cú Pháp Chuẩn</h4>
+              <ul class="cheatsheet-list">
+                <li class="cheatsheet-item"><strong>Mở Web:</strong> <code>Intent(Intent.ACTION_VIEW, Uri.parse("https://..."))</code></li>
+                <li class="cheatsheet-item"><strong>Quay Số:</strong> <code>Intent(Intent.ACTION_DIAL, Uri.parse("tel:090123..."))</code></li>
+                <li class="cheatsheet-item"><strong>Danh Bạ:</strong> <code>Intent(Intent.ACTION_VIEW, Uri.parse("content://contacts/people"))</code></li>
+                <li class="cheatsheet-item"><strong>Chia Sẻ Text:</strong> Sử dụng <code>ShareCompat.IntentBuilder.from(this)...</code></li>
+              </ul>
+            </div>
+
+            <!-- Sheet 4 -->
+            <div class="cheatsheet-card">
+              <h4 class="cheatsheet-title">🧩 Fragment Transaction Cốt Lõi</h4>
+              <ul class="cheatsheet-list">
+                <li class="cheatsheet-item"><strong>Thay thế Fragment:</strong> <code>supportFragmentManager.beginTransaction().replace(R.id.container, MyFragment()).addToBackStack(null).commit()</code></li>
+                <li class="cheatsheet-item"><strong>Giao tiếp:</strong> Khai báo Interface callback trong Fragment ➔ Implement tại Activity chủ ➔ Kiểm tra an toàn ở <code>onAttach()</code>.</li>
+              </ul>
+            </div>
+          </div>
+        </section>

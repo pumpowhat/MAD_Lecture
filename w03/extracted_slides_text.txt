@@ -1,0 +1,1992 @@
+====================================================================
+FILE: A06-Auto layout and Responsive UI with ConstraintLayout .pdf (Total pages: 25)
+====================================================================
+
+--- [Page 1] ---
+Software Development for 
+Mobile Devices
+Nguyen Le Hoang Dung 
+nlhdung@fit.hcmus.edu.vn
+
+--- [Page 2] ---
+Mobile Application Development - N.L.H. Dung
+Oct 8, 2026
+Content
+» What is ConstraintLayout 
+» How to add ConstraintLayout to your project 
+» Add, remove and edit a constraint 
+» Parent Position and  Order position 
+» Alignment 
+» Baseline alignment 
+» Guideline and Barrier 
+» Create ConstraintLayout programmatically
+2
+
+--- [Page 3] ---
+Mobile Application Development - N.L.H. Dung
+Oct 8, 2026
+ConstraintLayout
+» ConstraintLayout allows you to create large and 
+complex layouts with a flat view hierarchy (no 
+nested view groups).  
+» Using relationships between sibling views and 
+the parent layout,  
+» Drag-and-dropping with Android Studio's Layout 
+Editor instead of editing the XML. 
+» You can use ConstraintLayout on Android systems 
+starting with API level 9 (>=2.3) 
+» https://www.youtube.com/watch?v=XamMbnzI5vE
+3
+
+--- [Page 4] ---
+Mobile Application Development - N.L.H. Dung
+Oct 8, 2026
+ConstraintLayout
+» Defining a view's position in ConstraintLayout,  
+» At least 1 horizontal and 1 vertical constraint for the 
+view.  
+» Each constraint represents a connection or alignment to 
+another view, the parent layout, or an invisible guideline. 
+» Each constraint defines the view's position along either the 
+vertical or horizontal axis; 
+» Each view must have a minimum of 1 constraint for 
+each axis, but often more are necessary. 
+» If a view has no constraints when you run your layout on a 
+device, it is drawn at position [0,0] (the top-left corner).
+4
+
+--- [Page 5] ---
+Mobile Application Development - N.L.H. Dung
+Oct 8, 2026
+ConstraintLayout
+» The layout looks good in the editor, but  
+» There's no vertical constraint on view C 
+» A missing constraint won't cause a compilation error, but 
+we can view the errors and other warnings, click Show 
+Warnings and Errors 
+.
+5
+
+--- [Page 6] ---
+Mobile Application Development - N.L.H. Dung
+Oct 8, 2026
+ConstraintLayout
+» The layout looks good in the editor, but  
+» There's no vertical constraint on view C 
+» A missing constraint won't cause a compilation error, but 
+we can view the errors and other warnings, click Show 
+Warnings and Errors 
+.
+6
+
+--- [Page 7] ---
+Mobile Application Development - N.L.H. Dung
+Oct 8, 2026
+Add ConstraintLayout to your 
+project
+» Ensure you have the maven.google.com repository 
+declared in your module-level build.gradle file: 
+» Add the library as a dependency in the same build.gradle 
+file:
+7
+repositories {
+    google()
+}
+dependencies {
+    implementation 'androidx.constraintlayout:constraintlayout:1.1.3'
+}
+
+--- [Page 8] ---
+Mobile Application Development - N.L.H. Dung
+Oct 8, 2026
+Add or remove a constraint
+» Drag a view from the Palette 
+window into the editor. 
+» A bounding box with square 
+resizing handles on each corner 
+and circular constraint handles 
+on each side. 
+» Click a constraint handle and 
+drag it to an available anchor 
+point. (the edge of another view, 
+the edge of the layout, or a 
+guideline…)
+8
+
+--- [Page 9] ---
+Mobile Application Development - N.L.H. Dung
+Oct 8, 2026
+Add or remove a constraint
+Some rules 
+» Every view must have at least 2 constraints: 1 horizontal 
+and 1 vertical. 
+» You can create constraints only between a constraint handle 
+and an anchor point that share the same plane.  
+» For example, a vertical plane (the left and right sides) of 
+a view can be constrained only to another vertical plane; 
+and baselines can constrain only to other baselines. 
+» Each constraint handle can be used for just 1 constraint 
+» We can create multiple constraints (from different views) to 
+the same anchor point.
+9
+
+--- [Page 10] ---
+Mobile Application Development - N.L.H. Dung
+Oct 8, 2026
+Delete a constraint by
+• Click on a constraint to select it, 
+and then press Delete. 
+• Press and hold Control 
+(Command on macOS), and then 
+click on a constraint anchor.  
+• The constraint turns red to 
+indicate that you can click to 
+delete it
+10
+
+--- [Page 11] ---
+Mobile Application Development - N.L.H. Dung
+Oct 8, 2026
+Parent position
+• Constrain the side of a view to the corresponding edge of 
+the layout. 
+• The left side of the view is connected to the left edge 
+of the parent layout.  
+• We can define the distance from the edge with margin.
+11
+
+--- [Page 12] ---
+Mobile Application Development - N.L.H. Dung
+Oct 8, 2026
+Order position
+• Define the order of appearance for 2 views, either 
+vertically or horizontally. 
+• B is constrained to always be to the right of A, and C is 
+constrained below A. 
+12
+
+--- [Page 13] ---
+Mobile Application Development - N.L.H. Dung
+Oct 8, 2026
+Alignment
+• Align the edge of a view to the same 
+edge of another view. 
+• The left side of B is aligned to the 
+left side of A. If you want to align 
+the view centers, create a 
+constraint on both sides. 
+• You can also select all the views 
+you want to align, and then click 
+Align 
+ in the toolbar to select 
+the alignment type.
+13
+
+--- [Page 14] ---
+Mobile Application Development - N.L.H. Dung
+Oct 8, 2026
+Alignment
+• Align the edge of a view to the same edge of another view. 
+• The left side of B is aligned to the left side of A. 
+• And you can add margin
+14
+constrained view's margin
+
+--- [Page 15] ---
+Mobile Application Development - N.L.H. Dung
+Oct 8, 2026
+Baseline alignment
+• Align the text baseline of a view to the text baseline of 
+another view. 
+• The first line of B is aligned with the text in A. 
+15
+
+--- [Page 16] ---
+Mobile Application Development - N.L.H. Dung
+Oct 8, 2026
+Constrain to a guideline
+• We can add a vertical or horizontal 
+guideline to which you can constrain views,  
+• The guideline will be invisible to app.  
+• We can position the guideline within the 
+layout based on either dp units or 
+percent, relative to the layout's edge. 
+• Click Guidelines 
+ in the toolbar, and 
+then click either Add Vertical Guideline or 
+Add Horizontal Guideline. 
+• Drag the dotted line to reposition it 
+• Click the circle at the edge of the 
+guideline to toggle the measurement 
+mode.
+16
+
+--- [Page 17] ---
+Mobile Application Development - N.L.H. Dung
+Oct 8, 2026
+Constrain to a barrier
+• Similar to a guideline, a 
+barrier is an invisible line 
+that you can constrain 
+views to.  
+• A barrier does not define 
+its own position; instead, 
+the barrier position 
+moves based on the 
+position of views 
+contained within it. 
+(ConstraintLayout - 
+BARRIERS.mp4)
+17
+https://www.youtube.com/watch?v=bELy_UGEoVo&list=PLB35cxMkOIAqlX6fq2hStynpYfaxdJUtP&index=12
+
+--- [Page 18] ---
+Mobile Application Development - N.L.H. Dung
+Oct 8, 2026
+Adjust the view size
+• When selecting a view, the Attributes window includes 
+controls for: 
+• 1 size ratio,  
+• 2 deleting constraints,  
+• 3 height/width mode,  
+• 4 margins,  
+• 5 constraint bias, 
+• 6 constraint list.
+18
+
+--- [Page 19] ---
+Mobile Application Development - N.L.H. Dung
+Oct 8, 2026
+Adjust the view size (cont.)
+• 1 size ratio:  
+• You can set the view size to a 
+ratio such as 16:9 if at least 
+one of the view dimensions is 
+set to "match constraints" 
+(0dp).  
+• To enable the ratio, click 
+Toggle Aspect Ratio 
+Constraint and then enter 
+the width:height ratio in the 
+input that appears.
+19
+
+--- [Page 20] ---
+Mobile Application Development - N.L.H. Dung
+Oct 8, 2026
+Adjust the view size (cont.)
+• 3 height/width mode,  
+•
+ Fixed: You specify a specific 
+dimension in the text box below 
+or by resizing the view in the 
+editor. 
+•
+ Wrap Content: The view 
+expands only as much as needed 
+to fit its contents. 
+•
+ Match Constraints: The view 
+expands as much as possible to 
+meet the constraints on each side 
+(after accounting for the view's 
+margins).
+20
+
+--- [Page 21] ---
+Mobile Application Development - N.L.H. Dung
+Oct 8, 2026
+Automatically create constraints
+• We can move each view into the positions you desire, and then 
+click Infer Constraints 
+ to automatically create constraints. 
+• Infer Constraints scans the layout to determine the most 
+effective set of constraints for all views. It makes a best effort to 
+constrain the views to their current positions while allowing 
+flexibility.  
+• Autoconnect to parent 
+ automatically creates 2 or more 
+constraints for each view as you add them to the layout, but only 
+when it's appropriate to constrain the view to the parent layout. 
+Autoconnect does not create constraints to other views in the 
+layout. 
+• Autoconnect is disabled by default. 
+21
+
+--- [Page 22] ---
+Mobile Application Development - N.L.H. Dung
+Oct 8, 2026
+Constraint Layout Programmatically
+val constraintLayout = findViewById<ConstraintLayout>(R.id.constraintLayout)
+val button = Button(this)
+button.text = "Button"
+button.id = ID_1
+val layoutParams = ConstraintLayout.LayoutParams(ConstraintLayout.LayoutParams.WRAP_CONTENT,
+    ConstraintLayout.LayoutParams.WRAP_CONTENT)
+button.layoutParams = layoutParams
+constraintLayout.addView(button)
+val button2 = Button(this)
+button2.text = "Button2"
+button2.id = ID_2
+constraintLayout.addView(button2)
+val constraintSet = ConstraintSet()
+//Copy all the previous constraints present in the constraint layout.
+constraintSet.clone(constraintLayout)
+constraintSet.connect(ID_1, ConstraintSet.TOP, ConstraintSet.PARENT_ID, ConstraintSet.TOP)
+constraintSet.connect(ID_1, ConstraintSet.BOTTOM, ConstraintSet.PARENT_ID, ConstraintSet.BOTTOM)
+constraintSet.connect(ID_1, ConstraintSet.LEFT, ConstraintSet.PARENT_ID, ConstraintSet.LEFT)
+constraintSet.connect(ID_1, ConstraintSet.RIGHT, ConstraintSet.PARENT_ID, ConstraintSet.RIGHT)
+constraintSet.connect(ID_2, ConstraintSet.BOTTOM, ID_1, ConstraintSet.TOP)
+constraintSet.connect(ID_2, ConstraintSet.LEFT, ConstraintSet.PARENT_ID, ConstraintSet.LEFT)
+constraintSet.connect(ID_2, ConstraintSet.RIGHT, ConstraintSet.PARENT_ID, ConstraintSet.RIGHT)
+constraintSet.applyTo(constraintLayout)
+22
+
+--- [Page 23] ---
+Mobile Application Development - N.L.H. Dung
+Oct 8, 2026
+Demo
+23
+
+--- [Page 24] ---
+Mobile Application Development - N.L.H. Dung
+Oct 8, 2026
+Q&A
+24
+
+--- [Page 25] ---
+Mobile Application Development - N.L.H. Dung
+Oct 8, 2026
+Reference
+» https://kotlinlang.org/docs/reference/ 
+» Peter Späth, Learn Kotlin for Android Development, 
+2019 
+» Ted Hagos, Learn Android Studio 3 with Kotlin, 2018 
+» Peter Späth, Pro Android with Kotlin, 2019 
+» Milos Vasic, Mastering Android Development with 
+Kotlin, 2017 
+» Victor Matos,, Mobile Application Development 
+course, Cleveland State University 
+» https://developer.android.com/guide/ 
+25
+
+====================================================================
+FILE: A07-User Interfaces (UI) - Basic controls and Layouts.pdf (Total pages: 37)
+====================================================================
+
+--- [Page 1] ---
+Software Development for 
+Mobile Devices
+Nguyen Le Hoang Dung 
+nlhdung@fit.hcmus.edu.vn
+
+--- [Page 2] ---
+Mobile Application Development - N.L.H. Dung
+Oct 8, 2026
+Content
+» User Interface 
+» WYSIWYG GUI editor 
+» Layouts 
+» Basic widgets 
+– textview, image, button, checkbox, radioButton 
+» Practice 1,2
+2
+
+--- [Page 3] ---
+Mobile Application Development - N.L.H. Dung
+Oct 8, 2026
+Graphical User Interfaces
+The VIEW Class: Android’s most basic 
+component from which users interfaces 
+can be created. It acts as a container of 
+displayable elements.  
+» A View occupies a rectangular area on 
+the screen and is responsible for 
+drawing and event handling.  
+» Widgets are subclasses of View. They 
+are used to create interactive UI 
+components such as buttons, 
+checkboxes, labels, text fields, etc… 
+» Layouts are invisible structured 
+containers used for holding other 
+Views and nested layouts
+3
+
+--- [Page 4] ---
+Mobile Application Development - N.L.H. Dung
+Oct 8, 2026
+Graphical User Interfaces (cont.)
+4
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout 
+xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:id="@+id/constraintLayout"
+    tools:context=".MainActivity">
+    <EditText
+        android:id="@+id/editText"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="30dp"
+        android:ems="10"
+        android:inputType="textPersonName"
+        android:text="Name"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+    <Button
+        android:id="@+id/button"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="20dp"
+        android:text="Done"
+        app:layout_constraintEnd_toEndOf="@+id/editText"
+        app:layout_constraintStart_toStartOf="@+id/editText"
+        app:layout_constraintTop_toBottomOf="@+id/editText" />
+</androidx.constraintlayout.widget.ConstraintLayout>
+Actual UI displayed by the app
+
+--- [Page 5] ---
+Mobile Application Development - N.L.H. Dung
+Oct 8, 2026
+Graphical User Interfaces (cont.)
+Nesting XML Layouts 
+» An Android’s XML view file consists of a layout design holding 
+a hierarchical arrangement of its contained elements. 
+» The inner elements could be basic widgets or user-defined 
+nested layouts holding their own viewgroups.
+5
+
+--- [Page 6] ---
+Mobile Application Development - N.L.H. Dung
+Oct 8, 2026
+Graphical User Interfaces (cont.)
+Setting Views to Work 
+» Dealing with widgets & layouts typically involves the 
+following operations 
+– Set properties: you can set the background color, text, font, 
+alignment, size, padding, marging, etc (for TextView) 
+– Set up listeners: For example, an image could be programmed 
+to respond to various events such as: click, long-tap, mouse-
+over, etc.  
+– Set focus: To set focus on a specific view, you call the 
+method .requestFocus() or use XML tag <requestFocus />  
+– Set visibility: You can hide or show views using setVisibility(...).
+6
+
+--- [Page 7] ---
+Mobile Application Development - N.L.H. Dung
+Oct 8, 2026
+Graphical User Interfaces (cont.)
+Common Android LAYOUTS 
+Dealing with widgets & layouts typically 
+involves the following operations 
+• Linear Layout: places its inner views either in 
+horizontal or vertical disposition.
+7
+https://developer.android.com/guide/topics/ui/declaring-layout
+
+--- [Page 8] ---
+Mobile Application Development - N.L.H. Dung
+Oct 8, 2026
+Graphical User Interfaces (cont.)
+Common Android LAYOUTS 
+• Relative Layout: a ViewGroup that allows you to 
+position elements relative to each other
+8
+
+--- [Page 9] ---
+Mobile Application Development - N.L.H. Dung
+Oct 8, 2026
+Graphical User Interfaces (cont.)
+Common Android LAYOUTS 
+• Table Layout: a ViewGroup that places elements 
+using a row & column disposition
+9
+Row
+Column
+
+--- [Page 10] ---
+Mobile Application Development - N.L.H. Dung
+Oct 8, 2026
+Graphical User Interfaces (cont.)
+Common Android LAYOUTS 
+• Frame Layout: views on the top of other views.
+10
+
+--- [Page 11] ---
+Mobile Application Development - N.L.H. Dung
+Oct 8, 2026
+Graphical User Interfaces (cont.)
+GUI Editing: WYSIWYG Version with other Controls
+11
+
+--- [Page 12] ---
+Mobile Application Development - N.L.H. Dung
+Oct 8, 2026
+Linear Layout
+• Setting Attributes 
+• orientation: vertical, horizontal 
+• fill model: match_parent, wrap_contents  
+• gravity: top, bottom, center… 
+• padding: some pixels 
+• margin: some pixels 
+• weight: 0,1,2, … n
+12
+
+--- [Page 13] ---
+Mobile Application Development - N.L.H. Dung
+Oct 8, 2026
+Linear Layout (cont.)
+13
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://
+schemas.android.com/apk/res/android"
+    android:id="@+id/constraintLayout"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="horizontal"
+    android:padding="4dp">
+    <TextView android:id="@+id/labelUserName"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:background="#ffff0000"
+        android:text=" User Name "
+        android:textColor="#ffffffff"
+        android:textSize="16sp"
+        android:textStyle="bold" />
+    <EditText
+        android:id="@+id/ediName"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="MXyztplk"
+        android:textSize="18sp" />
+    <Button
+        android:id="@+id/btnGo"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Go"
+        android:textStyle="bold" />
+</LinearLayout>
+
+--- [Page 14] ---
+Mobile Application Development - N.L.H. Dung
+Oct 8, 2026
+Linear Layout (cont.)
+14
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://
+schemas.android.com/apk/res/android"
+    android:id="@+id/constraintLayout"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:padding="4dp">
+    <TextView android:id="@+id/labelUserName"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="#ffff0000"
+        android:text=" User Name "
+        android:textColor="#ffffffff"
+        android:textSize="16sp"
+        android:textStyle="bold" />
+    <EditText
+        android:id="@+id/ediName"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="MXyztplk"
+        android:textSize="18sp" />
+    <Button
+        android:id="@+id/btnGo"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="right"
+        android:text="Go"
+        android:textStyle="bold" />
+</LinearLayout>
+
+--- [Page 15] ---
+Mobile Application Development - N.L.H. Dung
+Oct 8, 2026
+Relative Layout
+A is by the parent’s top 
+C is below A, to its right 
+B is below A, to the left of C
+15
+
+--- [Page 16] ---
+Mobile Application Development - N.L.H. Dung
+Oct 8, 2026
+Relative Layout (cont.)
+Referring to the container 
+16
+
+--- [Page 17] ---
+Mobile Application Development - N.L.H. Dung
+Oct 8, 2026
+Relative Layout (cont.)
+Referring to Other Widgets android:id=“@+id/yourID”
+17
+
+--- [Page 18] ---
+Mobile Application Development - N.L.H. Dung
+Oct 8, 2026
+Relative Layout (cont.)
+18
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout xmlns:android="http://
+schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    tools:context=".MainActivity">
+    <TextView
+        android:id="@+id/tv_label"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_alignParentTop="true"
+        android:layout_centerHorizontal="true"
+        android:text="Login"
+        android:textSize="18sp"
+        android:layout_margin="8dp"/>
+    <EditText
+        android:id="@+id/et_id"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_margin="8dp"
+        android:layout_below="@+id/tv_label"
+        android:ems="10"
+        android:hint="Enter Id"
+        android:inputType="textEmailAddress" />
+
+--- [Page 19] ---
+Mobile Application Development - N.L.H. Dung
+Oct 8, 2026
+Relative Layout (cont.)
+19
+    <EditText
+        android:id="@+id/et_pass"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_below="@+id/et_id"
+        android:layout_margin="8dp"
+        android:ems="10"
+        android:hint="Enter password"
+        android:inputType="textPassword" />
+    <Button
+        android:id="@+id/btn_login"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_below="@+id/et_pass"
+        android:layout_margin="8dp"
+        android:text="Login" />
+    <Button
+        android:id="@+id/btn_reg"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_below="@+id/et_pass"
+        android:layout_margin="8dp"
+        android:layout_toRightOf="@+id/btn_login"
+        android:text="Register" />
+</RelativeLayout>
+
+--- [Page 20] ---
+Mobile Application Development - N.L.H. Dung
+Oct 8, 2026
+Table Layout
+This layout uses a grid template to position your widgets.
+• Like in a 2D matrix, cells in the grid are identified by rows 
+and columns.
+• Columns are flexible, they could shrink or stretch to 
+accommodate their contents. 
+• The element TableRow is used to define a new row in which 
+widgets can be allocated. 
+• The number of columns in a TableRow is determined by the 
+total of side-by-side widgets placed on the row.
+20
+
+--- [Page 21] ---
+Mobile Application Development - N.L.H. Dung
+Oct 8, 2026
+Table Layout (cont.)
+21
+<?xml version="1.0" encoding="utf-8"?>
+<TableLayout xmlns:android="http://
+schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:padding="5dp"
+    android:stretchColumns="2"
+    tools:context=".MainActivity">
+    <TableRow
+        android:layout_width="match_parent"
+        android:layout_height="match_parent">
+        <TextView
+            android:layout_width="100dp"
+            android:layout_height="35dp"
+            android:layout_column="1"
+            android:background="@color/colorAccent"
+            android:gravity="center"
+            android:text="S.no"
+            android:textSize="18sp" />
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="35dp"
+            android:layout_column="2"
+            android:background="@color/colorAccent"
+            android:gravity="center"
+            android:text="Name"
+            android:textSize="18sp" />
+    </TableRow>
+   <TableRow>
+        <TextView
+            android:layout_width="100dp"
+            android:layout_height="wrap_content"
+            android:layout_column="1"
+            android:gravity="center"
+            android:text="1"
+            android:textSize="18sp" />
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_column="2"
+            android:text="Dung Nguyen"
+            android:gravity="center"
+            android:textSize="18sp" />
+    </TableRow>
+    <TableRow>
+…
+    </TableRow>
+<TableRow>
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_column="1"
+        android:layout_span="2"
+        android:background="#8BC34A"
+        android:text="Summary"
+        android:textSize="18sp" />
+</TableRow>
+</TableLayout>
+Occupy 2 cols
+Skip a column
+Col index for 
+matching container  
+…=“1,2” (equal)
+
+--- [Page 22] ---
+Mobile Application Development - N.L.H. Dung
+Oct 8, 2026
+Table Layout (cont.)
+22
+<?xml version="1.0" encoding="utf-8"?>
+<TableLayout xmlns:android="http://
+schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:padding="5dp"
+    android:stretchColumns="2"
+    tools:context=".MainActivity">
+    <TableRow
+        android:layout_width="match_parent"
+        android:layout_height="match_parent">
+        <TextView
+            android:layout_width="100dp"
+            android:layout_height="35dp"
+            android:layout_column="1"
+            android:background="@color/colorAccent"
+            android:gravity="center"
+            android:text="S.no"
+            android:textSize="18sp" />
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="35dp"
+            android:layout_column="2"
+            android:background="@color/colorAccent"
+            android:gravity="center"
+            android:text="Name"
+            android:textSize="18sp" />
+    </TableRow>
+   <TableRow>
+        <TextView
+            android:layout_width="100dp"
+            android:layout_height="wrap_content"
+            android:layout_column="1"
+            android:gravity="center"
+            android:text="1"
+            android:textSize="18sp" />
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_column="2"
+            android:text="Dung Nguyen"
+            android:gravity="center"
+            android:textSize="18sp" />
+    </TableRow>
+    <TableRow>
+…
+    </TableRow>
+<TableRow>
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_column="1"
+        android:layout_span="2"
+        android:background="#8BC34A"
+        android:text="Summary"
+        android:textSize="18sp" />
+</TableRow>
+</TableLayout>
+
+--- [Page 23] ---
+Mobile Application Development - N.L.H. Dung
+Oct 8, 2026
+ScrollView Layout (Vertical & 
+Horizontal)
+• The ScrollView control is useful in 
+situations in which we have more 
+data to show than what a single 
+screen could display.
+• It provides a vertical sliding 
+(up/down) access to the data.
+• The HorizontalScrollView 
+provides a similar left/right 
+sliding mechanism)
+• Only a portion of the user’s 
+data can be seen at one time, 
+however the rest is available 
+for viewing.
+23
+
+--- [Page 24] ---
+Mobile Application Development - N.L.H. Dung
+Oct 8, 2026
+ScrollView Layout (Vertical & 
+Horizontal)
+24
+<ScrollView android:layout_marginTop="30dp"
+        android:layout_width="fill_parent"
+        android:layout_height="wrap_content"
+        android:id="@+id/scrollView">
+        <LinearLayout
+            android:layout_width="fill_parent"
+            android:layout_height="fill_parent"
+            android:orientation="vertical" >
+            <Button
+                android:layout_width="fill_parent"
+                android:layout_height="wrap_content"
+                android:text="Button 1" />
+            <Button … />
+            <Button … />
+            <Button
+                android:layout_width="fill_parent"
+                android:layout_height="wrap_content"
+                android:text="Button 20" />
+        </LinearLayout>
+    </ScrollView>
+<HorizontalScrollView
+    android:layout_width="match_parent"
+    android:layout_height="60dp"
+    android:id="@+id/horizontalScrollView">
+    <LinearLayout
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal">
+        <Button
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="New Button1"
+            android:id="@+id/button1" />
+        <Button …  />
+        <Button …  />
+        <Button
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="New Button8"
+            android:id="@+id/button8"/>
+    </LinearLayout>
+</HorizontalScrollView>
+
+--- [Page 25] ---
+Mobile Application Development - N.L.H. Dung
+Oct 8, 2026
+Connecting Layouts to Java Code
+25
+• Assume the UI in res/layout/activity_main.xml has been 
+created. This layout could be called by an application using 
+the statement
+• setContentView(R.layout.activity_main)
+• Individual XML defined widgets, such as button1 is later 
+associated to the application using the statement 
+findViewByID(…)
+ val button1 = findViewById<Button>(R.id.button1)
+button1.setOnClickListener {
+    Log.d("TAG", "clicked!")
+}
+• Where R is a class automatically generated to keep track of 
+resources available to the application. 
+• R.id... is the collection of widgets defined in the XML layout
+
+--- [Page 26] ---
+Mobile Application Development - N.L.H. Dung
+Oct 8, 2026
+Android Context
+• The context defines a logical workspace which allows access to
+• application-specific resources (style, theme, images…)
+• and classes, 
+• as well as up-calls for application-level operations such as 
+launching activities, broadcasting and receiving intents…
+• When a widget is created, it is attached to a particular Context. By 
+means of its affiliation to that environment, it then could access other 
+members of the hierarchy on which it has been collocated.
+• For a simple ‘one activity app’ -say MainActivity- the method 
+getApplicationContext() and the reference MainActivity.this 
+return the same result.
+• An application could have several activities. Therefore, for a multi- 
+activity app we have 1 app context, and a context for each of its 
+activities, each good for accessing what is available in that context.
+26
+
+--- [Page 27] ---
+Mobile Application Development - N.L.H. Dung
+Oct 8, 2026
+Basic widgets
+• Buttons
+• TextViews
+• ImageView and ImageButton allow the embedding of 
+images in your applications ( gif, jpg, png, etc)
+• Pictures are stored in the res/drawable
+• Set image programmatically
+27
+val imgageView = findViewById<ImageView>(R.id.imageView) 
+imageView.setImageResource(R.drawable.img1) 
+val imgBtn = findViewById<ImageButton>(R.id.imageButton)
+imgBtn.setBackgroundResource(R.drawable.img1)
+
+--- [Page 28] ---
+Mobile Application Development - N.L.H. Dung
+Oct 8, 2026
+Basic widgets (cont.)
+• EditText
+• CheckBoxes: a special two-states button which can be 
+either checked or unchecked.
+• isChecked property
+28
+
+--- [Page 29] ---
+Mobile Application Development - N.L.H. Dung
+Oct 8, 2026
+Basic widgets (cont.)
+• Radiobutton (like a CheckBox) is a two-states button that 
+can be either checked or unchecked.
+• Logically related radio buttons are normally put 
+together in a RadioGroup container. 
+• The container forces the enclosed radio buttons to 
+behave as mutually exclusive selectors. That is, the 
+checking of one radio button unchecks all the others.
+29
+val radioGroup = 
+    findViewById<RadioGroup>(R.id.radioGroup)
+when(radioGroup.checkedRadioButtonId) {
+    R.id.radioButton ->  {
+        println("Radio button 1 is selcted")
+        println("Radio button 1 is selcted (duplicated)")
+    }
+    R.id.radioButton2 -> 
+        println("Radio button 2 is selcted")
+    else -> println("Something else...")
+}
+
+--- [Page 30] ---
+Mobile Application Development - N.L.H. Dung
+Oct 8, 2026
+Demo
+30
+
+--- [Page 31] ---
+Mobile Application Development - N.L.H. Dung
+Oct 8, 2026
+Simple Login Screen
+31
+
+--- [Page 32] ---
+Mobile Application Development - N.L.H. Dung
+Oct 8, 2026
+Practice 1
+• Implement the following project using these widgets:
+• RadioButton
+• Checkbox
+• Button
+• Textview
+• Toast
+32
+
+--- [Page 33] ---
+Mobile Application Development - N.L.H. Dung
+Oct 8, 2026
+Practice 2.1
+• Implement any/all of the following projects using simple UI 
+controls (edittext, textview, button, imageview, 
+imagebutton)
+Currency Exchange calculator
+33
+
+--- [Page 34] ---
+Mobile Application Development - N.L.H. Dung
+Oct 8, 2026
+Practice 2.2
+• Implement any/all of the following projects using simple UI 
+controls (edittext, textview, button, imageview, 
+imagebutton)
+Tip Calculator
+34
+
+--- [Page 35] ---
+Mobile Application Development - N.L.H. Dung
+Oct 8, 2026
+Practice 2.2
+• Implement any/all of the following projects using simple UI 
+controls (edittext, textview, button, imageview, 
+imagebutton)
+Simple Flashlight with 
+background colors
+35
+
+--- [Page 36] ---
+Mobile Application Development - N.L.H. Dung
+Oct 8, 2026
+Q&A
+36
+
+--- [Page 37] ---
+Mobile Application Development - N.L.H. Dung
+Oct 8, 2026
+Reference
+» https://kotlinlang.org/docs/reference/ 
+» Peter Späth, Learn Kotlin for Android Development, 2019 
+» Ted Hagos, Learn Android Studio 3 with Kotlin, 2018 
+» Peter Späth, Pro Android with Kotlin, 2019 
+» Milos Vasic, Mastering Android Development with Kotlin, 
+2017 
+» Victor Matos,, Mobile Application Development course, 
+Cleveland State University 
+» https://developer.android.com/guide/  
+» https://developer.android.com/guide/topics/ui/declaring-
+layout 
+37
+
+====================================================================
+FILE: A12-Fonts, Resources, Files and Preferences.pdf (Total pages: 48)
+====================================================================
+
+--- [Page 1] ---
+Software Development for 
+Mobile Devices
+Nguyen Le Hoang Dung 
+nlhdung@fit.hcmus.edu.vn
+
+--- [Page 2] ---
+Mobile Application Development - N.L.H. Dung
+Oct 8, 2026
+Content
+» Resources 
+» Fonts
+» Files 
+» Preferences
+2
+
+--- [Page 3] ---
+Mobile Application Development - N.L.H. Dung
+Oct 8, 2026
+Resources
+» Resources are external files which are 
+integrated into the application at compile 
+time for using at execution time 
+– images, strings, files, audio, animations, layouts, 
+styles, xml ...
+3
+
+--- [Page 4] ---
+Mobile Application Development - N.L.H. Dung
+Oct 8, 2026
+Resources
+» Resources are compiled into the final APK 
+file. 
+» Android creates R, a wrapper class, that 
+we can use to refer to the resources in /res 
+» We place our resources under the 
+appropriate /res or /assets subdirectory in 
+our project. 
+– Copy/Paste resources we want to use into that 
+subdirectory
+4
+
+--- [Page 5] ---
+Mobile Application Development - N.L.H. Dung
+Oct 8, 2026
+Resources
+5
+Directory
+Resource Type
+animator/
+XML files that define property animations.
+anim/
+XML files that define tween animations. (Property animations can 
+also be saved in this directory, but the animator/ directory is 
+preferred for property animations to distinguish between the 2 
+types.)
+color/
+XML files that define a state list of colors.
+drawable/
+Bitmap files (.png, .9.png, .jpg, .gif) or XML files that are compiled 
+into the drawable resource (Bitmap files; Shapes…)
+https://developer.android.com/guide/topics/resources/providing-resources.html
+
+--- [Page 6] ---
+Mobile Application Development - N.L.H. Dung
+Oct 8, 2026
+Resources
+6
+Directory
+Resource Type
+values/
+XML files that contain simple values, such as strings, integers, and colors.
+Files in the values/ directory describe multiple resources. For a file in this directory, 
+each child of the <resources> element defines a single resource. For example, a 
+<string> element creates an R.string resource and a <color> element creates an 
+R.color resource.
+Some filename conventions for resources you can create in this directory:
+•
+colors.xml for color values
+•
+strings.xml for string values.
+•
+styles.xml for styles.
+•
+arrays.xml for resource arrays (typed arrays); dimens.xml for dimension 
+values.
+https://developer.android.com/guide/topics/resources/providing-resources.html
+
+--- [Page 7] ---
+Mobile Application Development - N.L.H. Dung
+Oct 8, 2026
+Resources
+7
+Directory
+Resource Type
+mipmap/
+Drawable files for different launcher icon densities.
+layout/
+XML files that define a user interface layout.
+menu/
+XML files that define app menus, such as an Options Menu, 
+Context Menu, or Sub Menu
+xml/
+Arbitrary XML files that can be read at runtime by calling 
+Resources.getXML().
+https://developer.android.com/guide/topics/resources/providing-resources.html
+
+--- [Page 8] ---
+Mobile Application Development - N.L.H. Dung
+Oct 8, 2026
+Resources
+8
+Directory
+Resource Type
+font/
+Font files (.ttf, .otf, or .ttc) or XML files that include a <font-family> 
+element.
+raw/
+Arbitrary files to save in their raw form. Open these resources 
+with a raw InputStream, call Resources.openRawResource() with 
+the resource ID (R.raw.filename). 
+If you need access to original file names and file hierarchy, you 
+might consider saving some resources in the assets/ directory 
+(instead of res/raw/). Files in assets/ aren't given a resource ID, 
+so you can read them only using AssetManager.
+
+--- [Page 9] ---
+Mobile Application Development - N.L.H. Dung
+Oct 8, 2026
+Resources 
+Tween animation
+9
+<set android:shareInterpolator="false">
+    <scale
+        android:interpolator="@android:anim/accelerate_decelerate_interpolator"
+        android:fromXScale="1.0"
+        android:toXScale="1.4"
+        android:fromYScale="1.0"
+        android:toYScale="0.6"
+        android:pivotX=“50%" android:pivotY="50%"
+        android:fillAfter="false"
+        android:duration="700" />
+    <set android:interpolator="@android:anim/decelerate_interpolator">
+        <scale
+           android:fromXScale="1.4"
+           android:toXScale="0.0"
+           android:fromYScale="0.6"
+           android:toYScale="0.0"
+           android:pivotX=“50%" android:pivotY="50%"
+» Tween animation calculates the animation with information such as the 
+start point, end point, size, rotation, and other common aspects of an 
+animation 
+» hyperspace_jump.xml: stretch, then simultaneously spin and rotate a 
+View object
+           android:startOffset="700"
+           android:duration="400"
+           android:fillBefore="false" />
+        <rotate
+           android:fromDegrees="0"
+           android:toDegrees="-45"
+           android:toYScale="0.0"
+           android:pivotX="50%"
+           android:pivotY="50%"
+           android:startOffset="700"
+           android:duration="400" />
+    </set>
+</set>
+
+--- [Page 10] ---
+Mobile Application Development - N.L.H. Dung
+Oct 8, 2026
+Resources 
+Animation
+10
+//together: default
+<set xmlns:android="http://schemas.android.com/apk/res/android">
+    <objectAnimator
+        android:duration="1000"
+        android:propertyName="rotation"
+        android:valueFrom="0"
+        android:valueTo="360" />
+    <objectAnimator
+        android:propertyName="alpha"
+        android:duration="1000"
+        android:valueTo="0.3f"/>
+</set>
+» The animation defined in the XML will combine two different 
+animations that happen simultaneously on the target view 
+» property_animator.xml
+//Kotlin
+(AnimatorInflater.loadAnimator(myContext, R.animator.property_animator) as AnimatorSet).apply {
+    setTarget(yourView)
+    start()
+}
+<set… android:ordering="sequentially">
+<set… android:ordering="together">
+
+--- [Page 11] ---
+Mobile Application Development - N.L.H. Dung
+Oct 8, 2026
+Resources 
+shape tag
+11
+<shape xmlns:android="http://schemas.android.com/apk/res/
+android"
+    android:dither="true"
+    android:shape="oval" >
+    <gradient
+        android:endColor="#ffff6600"
+        android:gradientRadius="150"
+        android:startColor="#ffffcc00"
+        android:type="linear"/>
+    <size
+        android:height="50dp"
+        android:width="50dp" />
+</shape>
+
+--- [Page 12] ---
+Mobile Application Development - N.L.H. Dung
+Oct 8, 2026
+Resources 
+Get resources with code
+12
+resources.assets.open("fileName")
+resources.assets.openXmlResourceParser("fileName")
+resources.getAnimation(id)
+resources.getColor(id)
+resources.getDrawable(id)
+resources.getIntArray(id)
+resources.getStringArray(id)
+resources.getTextArray(id)
+resources.getLayout(id)
+resources.getMovie(id)
+resources.getString(id)
+resources.getXml(id)
+
+--- [Page 13] ---
+Mobile Application Development - N.L.H. Dung
+Oct 8, 2026
+Resources 
+Get resources with code
+13
+<resources>
+    <string name="app_name">FontApp</string>
+</resources>
+» Getting String resources from: res/values/
+strings.xml
+textView.setText(getString(R.string.app_name))
+
+--- [Page 14] ---
+Mobile Application Development - N.L.H. Dung
+Oct 8, 2026
+Resources 
+Get resources with code
+14
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string-array name="colors">
+        <item>red</item>
+        <item>orange</item>
+        <item>yellow</item>
+        <item>green</item>
+        <item>blue</item>
+    </string-array>
+</resources>
+» Getting array resources from: res/values/
+arrays.xml
+val colors = resources.getStringArray(R.array.colors)
+
+--- [Page 15] ---
+Mobile Application Development - N.L.H. Dung
+Oct 8, 2026
+Content
+» Resources 
+»Fonts
+» Files 
+» Preferences
+15
+
+--- [Page 16] ---
+Mobile Application Development - N.L.H. Dung
+Oct 8, 2026
+Fonts
+» We can add any font to 
+our application by 
+following the these steps: 
+– Create the /fonts folder in 
+the /assets directory.  
+– Copy any fonts we want to 
+use into the new folder  
+– Use Kotlin/Java code to bind 
+the font with the UI widget 
+wanting to display the custom 
+typeface
+16
+
+--- [Page 17] ---
+Mobile Application Development - N.L.H. Dung
+Oct 8, 2026
+Fonts
+» Main activity: 
+val textView : TextView = findViewById(R.id.textView)
+val typeface = Typeface.createFromAsset(assets,
+"fonts/IndieFlower-Regular.ttf")
+textView.setTextSize(40F)
+textView.setTypeface(typeface)
+17
+
+--- [Page 18] ---
+Mobile Application Development - N.L.H. Dung
+Oct 8, 2026
+Graphical User Interfaces (cont.)
+18
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout 
+xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:id="@+id/constraintLayout"
+    tools:context=".MainActivity">
+    <EditText
+        android:id="@+id/editText"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="30dp"
+        android:ems="10"
+        android:inputType="textPersonName"
+        android:text="Name"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+    <Button
+        android:id="@+id/button"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="20dp"
+        android:text="Done"
+        app:layout_constraintEnd_toEndOf="@+id/editText"
+        app:layout_constraintStart_toStartOf="@+id/editText"
+        app:layout_constraintTop_toBottomOf="@+id/editText" />
+</androidx.constraintlayout.widget.ConstraintLayout>
+Actual UI displayed by the app
+
+--- [Page 19] ---
+Mobile Application Development - N.L.H. Dung
+Oct 8, 2026
+Content
+» Resources 
+» Fonts
+» Files 
+» Preferences
+19
+
+--- [Page 20] ---
+Mobile Application Development - N.L.H. Dung
+Oct 8, 2026
+Data and file storage overview
+» Android uses a file system that's similar to 
+disk-based file systems on other platforms. 
+https://developer.android.com/training/
+data-storage  
+– App-specific storage: 
+•
+Store files that are meant for your app's use only, either in 
+dedicated directories within an internal storage volume or 
+different dedicated directories within external storage. 
+•
+Use the directories within internal storage to save sensitive 
+information that other apps shouldn't access.
+20
+
+--- [Page 21] ---
+Mobile Application Development - N.L.H. Dung
+Oct 8, 2026
+Data and file storage overview
+– Shared storage: Store files that your app intends 
+to share with other apps, including media, 
+documents, and other files. 
+– Preferences: Store private, primitive data in key-
+value pairs. 
+– Databases: Store structured data in a private 
+database using the Room persistence library.
+21
+
+--- [Page 22] ---
+Mobile Application Development - N.L.H. Dung
+Oct 8, 2026
+Files
+» Files can be stored internally in the device’s 
+main memory (small) or externally in the SD 
+card (larger). 
+» Apps themselves are stored within internal 
+storage by default.  
+– If our APK size is very large, we can indicate a 
+preference within our app's manifest file to install our 
+app on external storage: 
+<manifest ...
+  android:installLocation="preferExternal">
+  ...
+</manifest>
+22
+
+--- [Page 23] ---
+Mobile Application Development - N.L.H. Dung
+Oct 8, 2026
+Device File Explorer
+23
+Internal 
+main memory
+External 
+SD card
+
+--- [Page 24] ---
+Mobile Application Development - N.L.H. Dung
+Oct 8, 2026
+Resource Files
+» Using Android Resource Files such as  
+– res/drawable , res/raw, res/menu, res/style… 
+» Resource files could be accessed through 
+the .getResources() 
+val iStream: InputStream = 
+resources.openRawResource(R.drawable.myFle)
+24
+
+--- [Page 25] ---
+Mobile Application Development - N.L.H. Dung
+Oct 8, 2026
+Resource Files 
+Example 1: read resource file
+» New > Folder > Raw resources folder 
+– Add txt file my_text_file.txt into that folder
+25
+
+--- [Page 26] ---
+Mobile Application Development - N.L.H. Dung
+Oct 8, 2026
+Resource Files 
+Example 1: read resource file
+» Read file’s content in Main Activity
+26
+class MainActivity : AppCompatActivity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setContentView(R.layout.activity_main)
+        var txtMsg = findViewById<View>(R.id.textView) as TextView
+        try {
+            txtMsg.setText(PlayWithRawFiles())
+        } catch (e: IOException) {
+            txtMsg.text = "Problems: " + e.message
+        }
+    }
+    @Throws(IOException::class)
+    fun PlayWithRawFiles() : String{
+        val buf = StringBuffer()
+        val iStream: InputStream = resources.openRawResource(R.raw.my_text_file)
+        val reader = BufferedReader(InputStreamReader(iStream))
+        if (iStream != null) {
+            var line : String? = reader.readLine()
+            while (line != null) {
+                buf.append(line + "\n")
+                line = reader.readLine()
+            }
+        }
+        iStream.close()
+        return buf.toString()
+    }
+}
+
+--- [Page 27] ---
+Mobile Application Development - N.L.H. Dung
+Oct 8, 2026
+Example 2 
+Read/Write an Internal File
+» The application will 
+collect data from the UI 
+and save it to a persistent 
+data file into the internal 
+Android memory. 
+– Delete file 
+– Read file’s content onStart 
+– Save file’s content onPause
+27
+
+--- [Page 28] ---
+Mobile Application Development - N.L.H. Dung
+Oct 8, 2026
+Example 2 
+Read/Write an Internal File
+» Main Activity : editText, fileName and 
+button event
+28
+class MainActivity : AppCompatActivity() {
+    val fileName = "test01.txt"
+    lateinit var editText: EditText
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setContentView(R.layout.activity_main)
+        editText = findViewById(R.id.editText)
+        val btnFinish: Button = findViewById(R.id.saveBtn)
+        btnFinish.setOnClickListener {
+            finish()
+        }
+    }
+...
+
+--- [Page 29] ---
+Mobile Application Development - N.L.H. Dung
+Oct 8, 2026
+Example 2 
+Read/Write an Internal File
+» Main Activity: reading onStart()
+29
+override fun onStart() {
+    super.onStart()
+    try {
+        val inputStream: InputStream? = openFileInput(fileName)
+        if (inputStream != null) {
+            val inputStreamReader = InputStreamReader(inputStream)
+            val reader = BufferedReader(inputStreamReader)
+            val stringBuffer = StringBuffer()
+            var line : String? = reader.readLine()
+            while (line != null) {
+                stringBuffer.append(line + "\n")
+                line = reader.readLine()
+            }
+            inputStream.close()
+            editText.setText(stringBuffer.toString())
+        }
+    } catch (e: FileNotFoundException) {
+    } catch (t: Throwable) {
+        Toast.makeText(this, "Exception: $t", Toast.LENGTH_SHORT).show()
+    }
+}
+
+--- [Page 30] ---
+Mobile Application Development - N.L.H. Dung
+Oct 8, 2026
+Example 2 
+Read/Write an Internal File
+» Main Activity: saving onPause()
+30
+// onPause
+override fun onPause() {
+    super.onPause()
+    try {
+        //File will be in "/data/data/$packageName/files/"
+        val out = OutputStreamWriter(openFileOutput(fileName, 0))
+        out.write(editText.getText().toString())
+        out.close()
+    } catch (t: Throwable) {
+        editText.setText(t.message)
+    }
+}
+
+--- [Page 31] ---
+Mobile Application Development - N.L.H. Dung
+Oct 8, 2026
+Example 2 
+Read/Write an Internal File
+» Main Activity: deleting file
+31
+private fun deleteFile() {
+    val packageName = applicationContext.packageName
+    val path = "/data/data/$packageName/files/$fileName"
+    val f1 = File(path)
+    Toast.makeText(applicationContext, "Exists " + f1.exists(),
+        Toast.LENGTH_SHORT).show()
+    val success: Boolean = f1.delete()
+    if (!success) {
+        Toast.makeText(applicationContext, "Deletion failed.",
+            Toast.LENGTH_SHORT).show()
+    } else {
+        Toast.makeText(applicationContext, "OK. File deleted.",
+            Toast.LENGTH_SHORT).show()
+    }
+}
+
+--- [Page 32] ---
+Mobile Application Development - N.L.H. Dung
+Oct 8, 2026
+Example 3 
+Reading/Writing to the Device’s SD card
+» We need to request permission to read and 
+write to the SD card by adding the 
+following clauses to our 
+AndroidManifest.xml  
+»
+32
+<uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE"/>
+<uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE"/>
+
+--- [Page 33] ---
+Mobile Application Development - N.L.H. Dung
+Oct 8, 2026
+Example 3 
+Reading/Writing to the Device’s SD card
+» Main activity: fileName, editText, button’s 
+event, requesting permission…
+33
+class MainActivity : AppCompatActivity() {
+    val fileName = "test01.txt"
+    lateinit var editText: EditText
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setContentView(R.layout.activity_main)
+        editText = findViewById(R.id.editText)
+        val btnFinish: Button = findViewById(R.id.saveBtn)
+        btnFinish.setOnClickListener {
+            if (ContextCompat.checkSelfPermission(
+                    applicationContext, Manifest.permission.WRITE_EXTERNAL_STORAGE)
+!= PackageManager.PERMISSION_GRANTED
+            ) {
+                val permissions = arrayOf(Manifest.permission.READ_EXTERNAL_STORAGE,
+                    Manifest.permission.WRITE_EXTERNAL_STORAGE)
+                ActivityCompat.requestPermissions(this, permissions, 11111);
+            }else{
+                finish()
+            }
+        }
+    }
+
+--- [Page 34] ---
+Mobile Application Development - N.L.H. Dung
+Oct 8, 2026
+Example 3 
+Reading/Writing to the Device’s SD card
+» Check permission result
+34
+override fun onRequestPermissionsResult(requestCode: Int,
+    permissions: Array<out String>, grantResults: IntArray
+) {
+    super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+    when (requestCode) {
+        11111 -> {
+            // If request is cancelled, the result arrays are empty.
+            if (grantResults.size > 0
+                && grantResults[0] == PackageManager.PERMISSION_GRANTED
+            ) {
+                finish() // finish and save file’s content
+            } else {
+                Toast.makeText(this, "permission denied”,Toast.LENGTH_SHORT).show()
+            }
+            return
+        }
+    }
+}
+
+--- [Page 35] ---
+Mobile Application Development - N.L.H. Dung
+Oct 8, 2026
+Example 3 
+Reading/Writing to the Device’s SD card
+» Read file’s content
+35
+fun readFile(){
+    try {
+        val path = "mnt/sdcard/$fileName"
+        val file = File(path)
+        val inputStream: InputStream? = FileInputStream(file)
+        if (inputStream != null) {
+            val inputStreamReader = InputStreamReader(inputStream)
+            val reader = BufferedReader(inputStreamReader)
+            val stringBuffer = StringBuffer()
+            var line : String? = reader.readLine()
+            while (line != null) {
+                stringBuffer.append(line + "\n")
+                line = reader.readLine()
+            }
+            inputStream.close()
+            reader.close()
+            editText.setText(stringBuffer.toString())
+        }
+    } catch (e: FileNotFoundException) {
+    } catch (t: Throwable) {
+        Toast.makeText(this, "Exception: $t", Toast.LENGTH_SHORT).show()
+    }
+}
+
+--- [Page 36] ---
+Mobile Application Development - N.L.H. Dung
+Oct 8, 2026
+Example 3 
+Reading/Writing to the Device’s SD card
+» Create file and write file’s content
+36
+fun createandWriteFile(){
+    try {
+        val path = "mnt/sdcard/$fileName"
+        val file = File(path)
+        file.createNewFile()
+        val outputStream = FileOutputStream(file)
+        val writer = OutputStreamWriter(outputStream)
+        writer.write(editText.getText().toString())
+        writer.close()
+        outputStream.close()
+    } catch (t: Throwable) {
+        editText.setText(t.message)
+    }
+}
+
+--- [Page 37] ---
+Mobile Application Development - N.L.H. Dung
+Oct 8, 2026
+Content
+» Resources 
+» Fonts
+» Files 
+» Preferences
+37
+
+--- [Page 38] ---
+Mobile Application Development - N.L.H. Dung
+Oct 8, 2026
+Preferences
+» It is an Android mechanism to store and 
+retrieve Key-Value pairs of primitive data 
+types 
+» We can use Preferences to keep state 
+information and shared data among several 
+activities of an application.  
+» In each entry of the form key-value 
+– The key is a string 
+– The value must be a primitive data type.
+38
+
+--- [Page 39] ---
+Mobile Application Development - N.L.H. Dung
+Oct 8, 2026
+Preferences
+» The path of your preferences 
+/data/data/$packageName/Shared_prefs/prefFileName.xml 
+» Get a handle to shared preferences 
+– getSharedPreferences(): use this if you need multiple 
+shared preference files identified by name, which you 
+specify with the first parameter. You can call this from 
+any Context in your app. 
+– getPreferences(): use this from an Activity if you need 
+to use only one shared preference file for the activity. 
+•
+This retrieves a default shared preference file that belongs to the 
+activity, you don't need to supply a name.
+39
+
+--- [Page 40] ---
+Mobile Application Development - N.L.H. Dung
+Oct 8, 2026
+Example 4 
+Preferences
+» Save and read preferences
+40
+val mode = Activity.MODE_PRIVATE
+val mySharedPreferences = getSharedPreferences("MYPREFS", mode)
+val myEditor = mySharedPreferences.edit()
+myEditor.putString("stdName", "Dung")
+myEditor.putInt("stdAge", 21)
+myEditor.putFloat("stdPoint", 1500000.00f)
+myEditor.putString("stdBirthDate", Date().toLocaleString())
+myEditor.commit()
+//extract the <key/value> pairs, use default param for missing data
+val stdName = mySharedPreferences.getString("stdName", "defNameValue")
+val stdAge = mySharedPreferences.getInt("stdAge", 18)
+
+--- [Page 41] ---
+Mobile Application Development - N.L.H. Dung
+Oct 8, 2026
+Example 3 
+Reading/Writing to the Device’s SD card
+» /data/data/com.nlhdung.fileapp/
+shared_prefs/MYPREFS.xml
+41
+<?xml version='1.0' encoding='utf-8' standalone='yes' ?>
+<map>
+    <string name="stdBirthDate">Feb 24, 2022 11:09:20 PM</string>
+    <int name="stdAge" value="21" />
+    <float name="stdPoint" value="1500000.0" />
+    <string name="stdName">Dung</string>
+</map>
+
+--- [Page 42] ---
+Mobile Application Development - N.L.H. Dung
+Oct 8, 2026
+Q&A
+42
+
+--- [Page 43] ---
+Mobile Application Development - N.L.H. Dung
+Oct 8, 2026
+Practice 1
+» Let’s do all above examples for 
+implementation: 
+– Resources (image, strings, arrays…) 
+– Add and change fonts for an activity 
+– Read and write internal files (+EditText…) 
+– Read and write external files (+EditText…) 
+– Preferences
+43
+
+--- [Page 44] ---
+Mobile Application Development - N.L.H. Dung
+Oct 8, 2026
+Appendix A 
+Using pictures in the SD card
+» Request permission
+val EXTERNAL_PERMS = arrayOf(
+    Manifest.permission.WRITE_EXTERNAL_STORAGE,
+    Manifest.permission.READ_EXTERNAL_STORAGE
+)
+val EXTERNAL_REQUEST_CODE = 113
+//android version 23 or higher, you need to give run time permission programmatically i
+fun requestForPermission(): Boolean {
+    var isPermissionOn = true
+    if (Build.VERSION.SDK_INT >= 23) {
+        if (!canAccessExternalSd()) {
+            isPermissionOn = false
+            requestPermissions(EXTERNAL_PERMS, EXTERNAL_REQUEST_CODE)
+        }
+    }
+    return isPermissionOn
+}
+fun canAccessExternalSd(): Boolean {
+    return PackageManager.PERMISSION_GRANTED ==
+            ContextCompat.checkSelfPermission(this, 
+Manifest.permission.WRITE_EXTERNAL_STORAGE)
+}
+
+--- [Page 45] ---
+Mobile Application Development - N.L.H. Dung
+Oct 8, 2026
+Appendix A 
+Using pictures in the SD card
+» Request permission
+override fun onRequestPermissionsResult( requestCode: Int,
+    permissions: Array<out String>, grantResults: IntArray) {
+    when (requestCode) {
+        EXTERNAL_REQUEST_CODE -> {
+            // If request is cancelled, the result arrays are empty.
+            if ((grantResults.isNotEmpty() && grantResults[0] == 
+PackageManager.PERMISSION_GRANTED)) {
+                useSDCard()
+            } else {
+                requestPermissions(EXTERNAL_PERMS, EXTERNAL_REQUEST_CODE)
+            }
+            return
+        }
+        // Add other 'when' lines to check for other
+        // permissions this app might request.
+        else -> {
+            // Ignore all other requests.
+        }
+    }
+}
+
+--- [Page 46] ---
+Mobile Application Development - N.L.H. Dung
+Oct 8, 2026
+Appendix A 
+Using pictures in the SD card
+» Check permission and read pictures
+override fun onCreate(savedInstanceState: Bundle?) {
+    super.onCreate(savedInstanceState)
+    setContentView(R.layout.activity_main)
+    if (requestForPermission()) {
+        readPicsFromSDCard()
+    }
+}
+
+--- [Page 47] ---
+Mobile Application Development - N.L.H. Dung
+Oct 8, 2026
+APPENDIX B. Writing/Reading file 
+using Scanner and PrintWriter classes
+47
+» Create file and write file’s content 
+fun createAndWriteWithPrintWriter(){
+    try {
+        val sdCardPath = Environment.getExternalStorageDirectory().getPath()
+        val mySDFileName = "$sdCardPath/$fileName"
+        val outfile = PrintWriter(FileWriter(mySDFileName))
+        outfile.println("Test: line 1")
+        outfile.println("Test: line 2")
+        outfile.close()
+    } catch (e: FileNotFoundException) {
+        Toast.makeText(this, "Exception: $e", Toast.LENGTH_SHORT).show()
+    } catch (t: Throwable) {
+        Toast.makeText(this, "Exception: $t", Toast.LENGTH_SHORT).show()
+    }
+}
+
+--- [Page 48] ---
+Mobile Application Development - N.L.H. Dung
+Oct 8, 2026
+Reference
+» https://kotlinlang.org/docs/reference/ 
+» Peter Späth, Learn Kotlin for Android Development, 
+2019 
+» Ted Hagos, Learn Android Studio 3 with Kotlin, 2018 
+» Peter Späth, Pro Android with Kotlin, 2019 
+» Milos Vasic, Mastering Android Development with 
+Kotlin, 2017 
+» https://developer.android.com/training/permissions/
+requesting  
+» https://developer.android.com/guide/ 
+48
+

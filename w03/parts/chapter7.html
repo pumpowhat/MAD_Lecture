@@ -1,0 +1,241 @@
+      <!-- ===================================================================
+           CHAPTER 7: CHEAT SHEETS & QUICK REFERENCES
+           =================================================================== -->
+      <section id="ch7-cheatsheets" class="chapter-wrapper">
+        <div class="chapter-header">
+          <div class="chapter-meta">
+            <span class="chapter-tag">CHƯƠNG 07</span>
+            <span class="chapter-reading-time">Bảng tra cứu nhanh &amp; Tóm tắt trọng tâm thi cử</span>
+          </div>
+          <h2 class="chapter-title">Cheat Sheets &amp; Ma Trận So Sánh Nhanh</h2>
+          <p class="chapter-desc">
+            Tổng hợp 4 bảng tra cứu cô đọng giúp bạn tra cứu siêu tốc khi làm đồ án môn học hoặc chuẩn bị bước vào phòng thi trắc nghiệm và phỏng vấn kỹ thuật Mobile Developer.
+          </p>
+        </div>
+
+        <!-- Cheat Sheet 1 -->
+        <article id="cs-layouts" class="cheatsheet-card">
+          <div class="cheatsheet-header">
+            <span class="badge-cs">CHEAT SHEET 01</span>
+            <h3 class="cheatsheet-title">Ma Trận Thuộc Tính Layouts (Layout Attributes Comparison Matrix)</h3>
+          </div>
+          <div class="table-responsive">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Layout ViewGroup</th>
+                  <th>Thuộc tính then chốt</th>
+                  <th>Giá trị phổ biến</th>
+                  <th>Ghi chú tối ưu &amp; Quy tắc vàng</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>LinearLayout</strong></td>
+                  <td><code>android:orientation</code><br><code>android:layout_weight</code><br><code>android:weightSum</code></td>
+                  <td><code>horizontal / vertical</code><br><code>1, 2, ...</code> (Float)<br>Số thực tổng trọng số</td>
+                  <td>Khi dùng weight: BẮT BUỘC đặt <code>layout_width="0dp"</code> (với horizontal) hoặc <code>layout_height="0dp"</code> (với vertical) để tránh tính toán 2 lần sai lệch!</td>
+                </tr>
+                <tr>
+                  <td><strong>RelativeLayout</strong></td>
+                  <td><code>layout_alignParent...</code><br><code>layout_below / above</code><br><code>layout_toEndOf</code></td>
+                  <td><code>true / false</code><br><code>@id/target_view</code><br><code>@id/target_view</code></td>
+                  <td>Tránh Circular Dependency (A neo theo B mà B neo theo A). Không nên lồng nhiều cấp RelativeLayout vì thuật toán đo 2 pass gây nặng CPU.</td>
+                </tr>
+                <tr>
+                  <td><strong>ConstraintLayout</strong></td>
+                  <td><code>layout_constraint..._to...Of</code><br><code>layout_constraint..._bias</code><br><code>layout_constraintDimensionRatio</code></td>
+                  <td><code>parent</code> hoặc <code>@id/...</code><br><code>0.0 - 1.0</code> (Mặc định 0.5)<br><code>16:9</code>, <code>1:1</code></td>
+                  <td><strong>Quy tắc số 1:</strong> Luôn có đủ ít nhất 1 neo ngang và 1 neo dọc! Không dùng <code>match_parent</code> trên view con, thay bằng <code>0dp</code> (match_constraint).</td>
+                </tr>
+                <tr>
+                  <td><strong>TableLayout</strong></td>
+                  <td><code>android:stretchColumns</code><br><code>android:shrinkColumns</code></td>
+                  <td><code>*</code> hoặc chỉ số cột <code>0, 1</code></td>
+                  <td>Dùng TableRow để đại diện từng hàng. Tự động tính số cột bằng hàng có nhiều view nhất.</td>
+                </tr>
+                <tr>
+                  <td><strong>ScrollView</strong></td>
+                  <td><code>android:fillViewport</code></td>
+                  <td><code>true / false</code></td>
+                  <td>CHỈ ĐƯỢC CHỨA DUY NHẤT 1 VIEW CON TRỰC TIẾP! Bật <code>fillViewport="true"</code> để layout con giãn tràn màn hình khi nội dung ngắn.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </article>
+
+        <!-- Cheat Sheet 2 -->
+        <article id="cs-resources" class="cheatsheet-card">
+          <div class="cheatsheet-header">
+            <span class="badge-cs">CHEAT SHEET 02</span>
+            <h3 class="cheatsheet-title">Thứ Tự Ưu Tiên Của Resource Qualifiers (Precedence Order)</h3>
+          </div>
+          <p>Khi thiết bị có nhiều thư mục tài nguyên phù hợp, Android sẽ lọc theo thứ tự ưu tiên nghiêm ngặt từ cao xuống thấp:</p>
+          <div class="table-responsive">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Thứ tự ưu tiên</th>
+                  <th>Nhóm cấu hình</th>
+                  <th>Ví dụ tên thư mục</th>
+                  <th>Giải thích</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>1 (Cao nhất)</strong></td>
+                  <td>Mã mạng / Quốc gia (MCC &amp; MNC)</td>
+                  <td><code>values-mcc310/</code></td>
+                  <td>Mã mạng viễn thông di động của SIM.</td>
+                </tr>
+                <tr>
+                  <td><strong>2</strong></td>
+                  <td>Ngôn ngữ &amp; Khu vực (Language &amp; Region)</td>
+                  <td><code>values-vi/</code>, <code>values-en-rUS/</code></td>
+                  <td>Ngôn ngữ mà người dùng đang cài đặt trên điện thoại.</td>
+                </tr>
+                <tr>
+                  <td><strong>3</strong></td>
+                  <td>Hướng bố cục (Layout Direction)</td>
+                  <td><code>layout-ldrtl/</code></td>
+                  <td>Bố cục viết từ phải sang trái (Ả Rập, Do Thái).</td>
+                </tr>
+                <tr>
+                  <td><strong>4</strong></td>
+                  <td>Chiều rộng nhỏ nhất (Smallest Width)</td>
+                  <td><code>layout-sw600dp/</code>, <code>layout-sw720dp/</code></td>
+                  <td>Áp dụng cho máy tính bảng 7 inch (&ge;600dp) hoặc 10 inch (&ge;720dp).</td>
+                </tr>
+                <tr>
+                  <td><strong>5</strong></td>
+                  <td>Hướng màn hình (Screen Orientation)</td>
+                  <td><code>layout-land/</code>, <code>layout-port/</code></td>
+                  <td>Màn hình xoay ngang (Landscape) hoặc đứng dọc (Portrait).</td>
+                </tr>
+                <tr>
+                  <td><strong>6</strong></td>
+                  <td>Chế độ giao diện (UI Mode / Night)</td>
+                  <td><code>values-night/</code></td>
+                  <td>Chế độ nền tối (Dark Mode) được kích hoạt.</td>
+                </tr>
+                <tr>
+                  <td><strong>7</strong></td>
+                  <td>Mật độ điểm ảnh (Screen Density)</td>
+                  <td><code>drawable-xxhdpi/</code>, <code>mipmap-xhdpi/</code></td>
+                  <td>Mật độ ppi màn hình (mdpi, hdpi, xhdpi, xxhdpi, xxxhdpi).</td>
+                </tr>
+                <tr>
+                  <td><strong>8</strong></td>
+                  <td>Phiên bản hệ điều hành (Platform Version)</td>
+                  <td><code>values-v29/</code>, <code>values-v31/</code></td>
+                  <td>Chỉ áp dụng từ Android API tương ứng trở lên.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </article>
+
+        <!-- Cheat Sheet 3 -->
+        <article id="cs-storage" class="cheatsheet-card">
+          <div class="cheatsheet-header">
+            <span class="badge-cs">CHEAT SHEET 03</span>
+            <h3 class="cheatsheet-title">Ma Trận Lưu Trữ Android (Android Storage Comparison Matrix)</h3>
+          </div>
+          <div class="table-responsive">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Vị trí lưu trữ</th>
+                  <th>Phương thức truy xuất</th>
+                  <th>Tính riêng tư</th>
+                  <th>Bị xóa khi gỡ app?</th>
+                  <th>Cần xin quyền?</th>
+                  <th>Mục đích sử dụng tối ưu</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>Internal Files</strong></td>
+                  <td><code>openFileOutput()</code><br><code>getFilesDir()</code></td>
+                  <td>Hoàn toàn riêng tư (Chỉ app của bạn)</td>
+                  <td><strong>CÓ</strong> (Xóa sạch)</td>
+                  <td><strong>KHÔNG</strong></td>
+                  <td>Tệp văn bản, JSON bảo mật, khóa mã hóa, cache tài khoản.</td>
+                </tr>
+                <tr>
+                  <td><strong>Internal Cache</strong></td>
+                  <td><code>getCacheDir()</code></td>
+                  <td>Hoàn toàn riêng tư</td>
+                  <td><strong>CÓ</strong> (Hệ thống có thể tự dọn dẹp khi đầy bộ nhớ)</td>
+                  <td><strong>KHÔNG</strong></td>
+                  <td>Tệp tạm thời, ảnh tải về từ mạng chưa qua xử lý.</td>
+                </tr>
+                <tr>
+                  <td><strong>External App-specific</strong></td>
+                  <td><code>getExternalFilesDir()</code></td>
+                  <td>Riêng tư (từ Android 4.4+)</td>
+                  <td><strong>CÓ</strong></td>
+                  <td><strong>KHÔNG</strong> (từ Android 4.4+)</td>
+                  <td>Tệp dữ liệu dung lượng lớn (video bài học, bản đồ offline).</td>
+                </tr>
+                <tr>
+                  <td><strong>External Shared</strong></td>
+                  <td><code>MediaStore API</code><br><code>Storage Access Framework</code></td>
+                  <td>Công khai cho mọi app</td>
+                  <td><strong>KHÔNG</strong> (Vẫn còn nguyên)</td>
+                  <td><strong>CÓ</strong> (Cần quyền truy cập Media trên Android 13+)</td>
+                  <td>Ảnh chụp bằng camera, video người dùng muốn lưu vào Gallery.</td>
+                </tr>
+                <tr>
+                  <td><strong>res/raw/</strong></td>
+                  <td><code>openRawResource(R.raw.id)</code></td>
+                  <td>Đóng gói sẵn trong APK (Chỉ đọc)</td>
+                  <td>Không áp dụng</td>
+                  <td><strong>KHÔNG</strong></td>
+                  <td>Nhạc hiệu, hiệu ứng âm thanh game, video intro tĩnh.</td>
+                </tr>
+                <tr>
+                  <td><strong>assets/</strong></td>
+                  <td><code>assets.open("path")</code></td>
+                  <td>Đóng gói sẵn trong APK (Chỉ đọc, hỗ trợ đa thư mục)</td>
+                  <td>Không áp dụng</td>
+                  <td><strong>KHÔNG</strong></td>
+                  <td>Mô hình AI TensorFlow Lite, từ điển offline, cấu hình JSON lồng nhau.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </article>
+
+        <!-- Cheat Sheet 4 -->
+        <article id="cs-prefs" class="cheatsheet-card">
+          <div class="cheatsheet-header">
+            <span class="badge-cs">CHEAT SHEET 04</span>
+            <h3 class="cheatsheet-title">Bản Tra Cứu SharedPreferences (SharedPreferences Quick Reference)</h3>
+          </div>
+          <div class="code-wrapper">
+            <button class="copy-code-btn" title="Copy code">Copy</button>
+            <pre><code class="language-kotlin">// 1. Khởi tạo đối tượng SharedPreferences
+val prefs = context.getSharedPreferences("FILE_NAME", Context.MODE_PRIVATE)
+
+// 2. Ghi dữ liệu bất đồng bộ (KHUYÊN DÙNG)
+prefs.edit()
+    .putString("KEY_STR", "Hello Android")
+    .putInt("KEY_INT", 100)
+    .putBoolean("KEY_BOOL", true)
+    .putFloat("KEY_FLOAT", 3.14f)
+    .putLong("KEY_LONG", 999999999L)
+    .apply() // An toàn, ghi ngầm, không chặn UI Thread
+
+// 3. Đọc dữ liệu ra (Bắt buộc kèm fallback mặc định)
+val myString = prefs.getString("KEY_STR", "Mặc định") ?: "Mặc định"
+val myInt    = prefs.getInt("KEY_INT", 0)
+val myBool   = prefs.getBoolean("KEY_BOOL", false)
+
+// 4. Xóa khóa hoặc làm sạch
+prefs.edit().remove("KEY_STR").apply() // Xóa 1 khóa
+prefs.edit().clear().apply()           // Xóa sạch toàn bộ</code></pre>
+          </div>
+        </article>
+      </section>

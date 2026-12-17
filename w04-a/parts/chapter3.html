@@ -1,0 +1,451 @@
+      <!-- ===================================================================
+           CHAPTER 3: CUSTOM LISTVIEW & RECYCLING OPTIMIZATION
+           =================================================================== -->
+      <section id="ch3-custom-listview" class="chapter-wrapper">
+        <div class="chapter-header">
+          <div class="chapter-meta">
+            <span class="chapter-tag">CHƯƠNG 03</span>
+            <span class="chapter-reading-time">Thời lượng tự học: ~55 phút</span>
+          </div>
+          <h2 class="chapter-title">Xây Dựng Custom ListView &amp; Tối Ưu Tái Sử Dụng convertView (Demo 8.2)</h2>
+          <p class="chapter-desc">
+            Phân tích trọn vẹn Demo 8.2 (Pokemon Pokedex): Thiết kế layout dòng phức tạp hd_list_item1.xml, viết lớp Custom Adapter kế thừa ArrayAdapter, quy trình nạp giao diện LayoutInflater, bản chất cơ chế tái sử dụng ô nhớ convertView của Android OS, và kỹ thuật tăng tốc 60fps với mẫu thiết kế ViewHolder kinh điển.
+          </p>
+        </div>
+
+        <!-- Lesson 3.1 -->
+        <article id="lesson-3-1" class="lesson-card">
+          <div class="lesson-header">
+            <span class="lesson-badge">BÀI 3.1</span>
+            <h3 class="lesson-title">Thiết Kế Bố Cục Từng Dòng Tùy Biến: hd_list_item1.xml Bằng ConstraintLayout</h3>
+          </div>
+
+          <div class="concept-box">
+            <h4>1. Phân tích cấu trúc giao diện dòng trong Demo 8.2</h4>
+            <p>
+              Khác với <code>simple_list_item_1</code> chỉ có một dòng chữ đơn điệu, Demo 8.2 thiết kế một dòng gồm 3 thành phần trực quan:
+            </p>
+            <ul>
+              <li>Một <code>ImageView</code> (ID: <code>iconIV</code>, kích thước 60dp x 60dp) hiển thị hình ảnh đại diện Pokemon.</li>
+              <li>Một <code>TextView</code> tiêu đề chính (ID: <code>titleTV</code>) hiển thị tên Pokemon in đậm.</li>
+              <li>Một <code>TextView</code> phụ đề (ID: <code>subtitleTV</code>) hiển thị mô tả khả năng tiến hóa.</li>
+            </ul>
+          </div>
+
+          <div class="concept-box">
+            <h4>2. Toàn bộ mã nguồn XML: res/layout/hd_list_item1.xml</h4>
+            <div class="code-wrapper">
+              <button class="copy-code-btn" title="Copy code">Copy</button>
+              <pre><code class="language-xml">&lt;?xml version="1.0" encoding="utf-8"?&gt;
+&lt;androidx.constraintlayout.widget.ConstraintLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:padding="8dp"&gt;
+
+    &lt;!-- Hình ảnh đại diện bên trái --&gt;
+    &lt;ImageView
+        android:id="@+id/iconIV"
+        android:layout_width="60dp"
+        android:layout_height="60dp"
+        android:layout_marginStart="12dp"
+        android:scaleType="centerCrop"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:srcCompat="@drawable/ic_launcher_background" /&gt;
+
+    &lt;!-- Tên Pokemon (Tiêu đề chính) --&gt;
+    &lt;TextView
+        android:id="@+id/titleTV"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="16dp"
+        android:layout_marginEnd="12dp"
+        android:text="Tên Pokemon"
+        android:textColor="#0F172A"
+        android:textSize="17sp"
+        android:textStyle="bold"
+        app:layout_constraintTop_toTopOf="@+id/iconIV"
+        app:layout_constraintStart_toEndOf="@+id/iconIV"
+        app:layout_constraintEnd_toEndOf="parent" /&gt;
+
+    &lt;!-- Khả năng tiến hóa (Phụ đề) --&gt;
+    &lt;TextView
+        android:id="@+id/subtitleTV"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="16dp"
+        android:layout_marginEnd="12dp"
+        android:text="Mô tả khả năng tiến hóa..."
+        android:textColor="#64748B"
+        android:textSize="14sp"
+        app:layout_constraintBottom_toBottomOf="@+id/iconIV"
+        app:layout_constraintStart_toEndOf="@+id/iconIV"
+        app:layout_constraintEnd_toEndOf="parent" /&gt;
+
+&lt;/androidx.constraintlayout.widget.ConstraintLayout&gt;</code></pre>
+            </div>
+            <div class="figure-card">
+              <img src="images/p1_demo_custom_listview.png" alt="Demo Custom ListView" class="figure-img">
+              <div class="figure-caption">Hình 3.1: Trích xuất Slide A08 p1 (Trang 15-19) - Thiết kế giao diện Custom ListView Pokemon</div>
+            </div>
+          </div>
+
+          <div class="task-item">
+            <input type="checkbox" id="task-3-1" class="task-checkbox" data-task-id="w4a-ch3-task-1">
+            <label for="task-3-1">Tôi đã hiểu cách bố trí iconIV, titleTV và subtitleTV bằng ConstraintLayout trong hd_list_item1.xml.</label>
+          </div>
+        </article>
+
+        <!-- Lesson 3.2 -->
+        <article id="lesson-3-2" class="lesson-card">
+          <div class="lesson-header">
+            <span class="lesson-badge">BÀI 3.2</span>
+            <h3 class="lesson-title">Xây Dựng Custom Adapter Kế Thừa ArrayAdapter&lt;String&gt;</h3>
+          </div>
+
+          <div class="concept-box">
+            <h4>1. Khai báo lớp MyListAdapter trong slide bài giảng</h4>
+            <div class="code-wrapper">
+              <button class="copy-code-btn" title="Copy code">Copy</button>
+              <pre><code class="language-kotlin">class MyListAdapter(
+    private val context: Activity,
+    private val maintitles: List&lt;String&gt;,
+    private val subtitles: List&lt;String&gt;,
+    private val icons: List&lt;Int&gt;
+) : ArrayAdapter&lt;String&gt;(context, R.layout.hd_list_item1, maintitles) {
+    // Override getView(...) ở Bài 3.3
+}</code></pre>
+            </div>
+            <p>
+              <strong>Giải thích kiến trúc:</strong> Lớp <code>MyListAdapter</code> nhận 4 tham số trong constructor:
+              <br>1. <code>context: Activity</code> để lấy bộ nạp <code>layoutInflater</code>.
+              <br>2. <code>maintitles</code> danh sách tên Pokemon.
+              <br>3. <code>subtitles</code> danh sách câu mô tả tiến hóa.
+              <br>4. <code>icons</code> danh sách mã số Resource ID hình ảnh (<code>R.drawable.pokemon1</code>...).
+              <br>Sau đó gọi hàm dựng cha <code>super(context, R.layout.hd_list_item1, maintitles)</code> để đăng ký layout và danh sách quản lý.
+            </p>
+          </div>
+
+          <div class="task-item">
+            <input type="checkbox" id="task-3-2" class="task-checkbox" data-task-id="w4a-ch3-task-2">
+            <label for="task-3-2">Tôi đã hiểu cách định nghĩa Custom Adapter kế thừa ArrayAdapter và truyền tham số lên lớp cha.</label>
+          </div>
+        </article>
+
+        <!-- Lesson 3.3 -->
+        <article id="lesson-3-3" class="lesson-card">
+          <div class="lesson-header">
+            <span class="lesson-badge">BÀI 3.3</span>
+            <h3 class="lesson-title">Ghi Đè Phương Thức getView() &amp; Cơ Chế LayoutInflater</h3>
+          </div>
+
+          <div class="concept-box">
+            <h4>1. Mã nguồn hàm getView() cơ bản trong slide (Trang 21)</h4>
+            <div class="code-wrapper">
+              <button class="copy-code-btn" title="Copy code">Copy</button>
+              <pre><code class="language-kotlin">override fun getView(position: Int, convertView: View?, parent: ViewGroup): View {
+    // 1. Lấy dịch vụ bơm giao diện LayoutInflater từ Activity
+    val inflater = context.layoutInflater
+
+    // 2. Nạp file XML hd_list_item1 thành đối tượng View trên RAM
+    val rowView: View = inflater.inflate(R.layout.hd_list_item1, null, true)
+
+    // 3. Tìm các View con bên trong dòng vừa nạp
+    val titleText = rowView.findViewById&lt;TextView&gt;(R.id.titleTV)
+    val imageView = rowView.findViewById&lt;ImageView&gt;(R.id.iconIV)
+    val subtitleText = rowView.findViewById&lt;TextView&gt;(R.id.subtitleTV)
+
+    // 4. Gán dữ liệu tại vị trí position tương ứng
+    titleText.text = maintitles[position]
+    imageView.setImageResource(icons[position])
+    subtitleText.text = subtitles[position]
+
+    // 5. Trả về View hoàn chỉnh cho ListView vẽ lên màn hình
+    return rowView
+}</code></pre>
+            </div>
+            <div class="figure-card">
+              <img src="images/p1_custom_listview_phone.png" alt="Kết quả Custom ListView Pokemon" class="figure-img" style="max-height: 420px;">
+              <div class="figure-caption">Hình 3.2: Trích xuất Slide A08 p1 (Trang 20-22) - Giao diện danh sách Pokemon hoàn chỉnh</div>
+            </div>
+          </div>
+
+          <div class="task-item">
+            <input type="checkbox" id="task-3-3" class="task-checkbox" data-task-id="w4a-ch3-task-3">
+            <label for="task-3-3">Tôi đã nắm rõ 5 bước cơ bản bên trong phương thức getView() của Custom Adapter.</label>
+          </div>
+        </article>
+
+        <!-- Lesson 3.4 -->
+        <article id="lesson-3-4" class="lesson-card">
+          <div class="lesson-header">
+            <span class="lesson-badge">BÀI 3.4</span>
+            <h3 class="lesson-title">Cơ Chế Tái Sử Dụng convertView Của Android: Giải Pháp Chống Tràn Bộ Nhớ</h3>
+          </div>
+
+          <div class="concept-box">
+            <h4>1. Lỗ hổng hiệu năng nghiêm trọng của đoạn code trên</h4>
+            <p>
+              Hãy quan sát kỹ dòng code: <code>val rowView = inflater.inflate(R.layout.hd_list_item1, null, true)</code>.
+              <br>Mỗi khi người dùng vuốt ngón tay cuộn danh sách, hàm <code>getView()</code> được gọi liên tục. Nếu danh sách có 1,000 dòng, mỗi lần lướt qua một dòng bạn lại gọi <code>inflate()</code> tạo ra một đối tượng View mới hoàn toàn vào bộ nhớ RAM!
+              <br>Hậu quả: Bộ thu gom rác <strong>Garbage Collector (GC)</strong> của Android phải chạy liên tục để dọn dẹp các View cũ bị vứt bỏ, gây ra hiện tượng <em>giật lag khung hình (Jank / Frame Drops)</em> cực kỳ khó chịu!
+            </p>
+          </div>
+
+          <div class="concept-box">
+            <h4>2. Bí mật của Android: Cơ chế Tái chế Ô nhớ (Scrap Heap &amp; convertView)</h4>
+            <p>
+              Trên màn hình điện thoại, tại một thời điểm chỉ có khoảng <strong>6 đến 8 dòng</strong> là thực sự hiển thị được trước mắt người dùng:
+            </p>
+            <div class="mermaid">
+flowchart TD
+  A["Dòng 0 bị cuộn trôi lên phía trên (Ra khỏi màn hình)"] --> B["Hệ điều hành KHÔNG XÓA Dòng 0! Đưa vào Bể Tái Chế (Scrap Heap)"]
+  B --> C["Dòng mới (Dòng 8) chuẩn bị xuất hiện ở đáy màn hình"]
+  C --> D["Android lấy lại chiếc vỏ của Dòng 0 và truyền vào tham số convertView trong getView()!"]
+  D --> E{"convertView == null?"}
+  E -- "Đúng (Lần đầu cuộn)" --> F["Phải gọi inflater.inflate()"]
+  E -- "Sai (Đã có sẵn ô nhớ)" --> G["TÁI SỬ DỤNG convertView CÓ SẴN!\nChỉ cần thay lại chữ và ảnh mới, không tốn 1 byte RAM!"]
+  style A fill:#fee2e2,stroke:#ef4444,stroke-width:2px
+  style B fill:#fef3c7,stroke:#f59e0b,stroke-width:2px
+  style G fill:#dcfce7,stroke:#22c55e,stroke-width:2px
+            </div>
+            <div class="code-wrapper">
+              <button class="copy-code-btn" title="Copy code">Copy</button>
+              <pre><code class="language-kotlin">// Tối ưu hóa Cấp độ 1: Kiểm tra convertView != null
+override fun getView(position: Int, convertView: View?, parent: ViewGroup): View {
+    val rowView: View
+    if (convertView == null) {
+        // Chỉ nạp XML lần đầu tiên khi chưa có ô nhớ tái chế
+        rowView = context.layoutInflater.inflate(R.layout.hd_list_item1, parent, false)
+    } else {
+        // Tái sử dụng ô nhớ có sẵn!
+        rowView = convertView
+    }
+
+    val titleText = rowView.findViewById&lt;TextView&gt;(R.id.titleTV)
+    val imageView = rowView.findViewById&lt;ImageView&gt;(R.id.iconIV)
+    val subtitleText = rowView.findViewById&lt;TextView&gt;(R.id.subtitleTV)
+
+    titleText.text = maintitles[position]
+    imageView.setImageResource(icons[position])
+    subtitleText.text = subtitles[position]
+
+    return rowView
+}</code></pre>
+            </div>
+          </div>
+
+          <div class="task-item">
+            <input type="checkbox" id="task-3-4" class="task-checkbox" data-task-id="w4a-ch3-task-4">
+            <label for="task-3-4">Tôi đã hiểu cơ chế Scrap Heap và cách kiểm tra convertView != null để tái sử dụng ô nhớ.</label>
+          </div>
+        </article>
+
+        <!-- Lesson 3.5 -->
+        <article id="lesson-3-5" class="lesson-card">
+          <div class="lesson-header">
+            <span class="lesson-badge">BÀI 3.5</span>
+            <h3 class="lesson-title">Chuẩn Mực Công Nghiệp: Mẫu Thiết Kế ViewHolder Pattern Tối Ưu 60fps</h3>
+          </div>
+
+          <div class="concept-box">
+            <h4>1. Vấn đề của hàm findViewById()</h4>
+            <p>
+              Mặc dù đã tái sử dụng <code>convertView</code>, nhưng việc gọi <code>rowView.findViewById()</code> vẫn ngốn rất nhiều CPU. <code>findViewById()</code> phải duyệt đệ quy toàn bộ cây phân cấp View theo chiều sâu để tìm ID khớp. Khi người dùng cuộn nhanh danh sách, hàng nghìn lần tìm kiếm cây diễn ra gây sụt giảm khung hình!
+            </p>
+          </div>
+
+          <div class="concept-box">
+            <h4>2. Giải pháp ViewHolder Pattern (Lưu sẵn tham chiếu vào thẻ Tag)</h4>
+            <p>
+              Tạo một lớp tĩnh nhỏ tên là <code>ViewHolder</code> để lưu giữ sẵn các con trỏ trỏ tới <code>titleTV</code>, <code>iconIV</code>, <code>subtitleTV</code>. Sau đó lưu ViewHolder này vào chính <code>rowView.tag</code>:
+            </p>
+            <div class="code-wrapper">
+              <button class="copy-code-btn" title="Copy code">Copy</button>
+              <pre><code class="language-kotlin">class OptimizedPokemonAdapter(
+    private val context: Activity,
+    private val maintitles: List&lt;String&gt;,
+    private val subtitles: List&lt;String&gt;,
+    private val icons: List&lt;Int&gt;
+) : ArrayAdapter&lt;String&gt;(context, R.layout.hd_list_item1, maintitles) {
+
+    // 1. Lớp ViewHolder lưu sẵn tham chiếu, không bao giờ phải gọi findViewById lần 2!
+    private class ViewHolder(view: View) {
+        val titleTV: TextView = view.findViewById(R.id.titleTV)
+        val subtitleTV: TextView = view.findViewById(R.id.subtitleTV)
+        val iconIV: ImageView = view.findViewById(R.id.iconIV)
+    }
+
+    override fun getView(position: Int, convertView: View?, parent: ViewGroup): View {
+        val holder: ViewHolder
+        val rowView: View
+
+        if (convertView == null) {
+            // Lần đầu tạo dòng: Bơm XML và khởi tạo ViewHolder
+            rowView = context.layoutInflater.inflate(R.layout.hd_list_item1, parent, false)
+            holder = ViewHolder(rowView)
+            rowView.tag = holder // Gắn ViewHolder vào thẻ tag của View
+        } else {
+            // Khi tái chế: Lấy ngay ViewHolder đã lưu sẵn từ tag ra dùng!
+            rowView = convertView
+            holder = rowView.tag as ViewHolder
+        }
+
+        // Gán dữ liệu với độ trễ 0ms vì truy cập trực tiếp biến đã lưu!
+        holder.titleTV.text = maintitles[position]
+        holder.subtitleTV.text = subtitles[position]
+        holder.iconIV.setImageResource(icons[position])
+
+        return rowView
+    }
+}</code></pre>
+            </div>
+            <div class="alert-box info">
+              <strong>Ý nghĩa phỏng vấn tuyển dụng:</strong> Khi đi phỏng vấn Android, câu hỏi <em>"Hãy giải thích cơ chế hoạt động của convertView và viết code ViewHolder pattern trong ListView"</em> là câu hỏi kinh điển bậc nhất! Hiểu sâu cơ chế này sẽ giúp bạn dễ dàng chuyển tiếp sang <code>RecyclerView.ViewHolder</code> trong các tuần kế tiếp!
+            </div>
+          </div>
+
+          <div class="task-item">
+            <input type="checkbox" id="task-3-5" class="task-checkbox" data-task-id="w4a-ch3-task-5">
+            <label for="task-3-5">Tôi đã nắm vững mẫu thiết kế ViewHolder và cách lưu đối tượng vào view.tag.</label>
+          </div>
+        </article>
+
+        <!-- Interactive Simulator 1: ListView Playground -->
+        <div id="lv-simulator" class="simulator-card">
+          <div class="simulator-header">
+            <span class="badge-sim">CÔNG CỤ MÔ PHỎNG 01</span>
+            <h3 class="simulator-title">Sandbox Trực Quan: Thử Nghiệm ListView &amp; Cơ Chế Tái Sử Dụng convertView</h3>
+          </div>
+          <p class="simulator-desc">
+            Trải nghiệm thêm bớt item theo thời gian thực, chuyển đổi qua lại giữa <strong>Simple ListView</strong> (chỉ có chữ) và <strong>Custom ListView</strong> (Pokemon cards có icon, tiêu đề và phụ đề), click chạm dòng và quan sát đồng hồ đo tỷ lệ tái chế ô nhớ (Recycled Views) bên dưới!
+          </p>
+
+          <div class="simulator-body">
+            <!-- Controls Panel -->
+            <div class="sim-controls">
+              <h5 class="sim-panel-title">Bảng Điều Khiển Adapter:</h5>
+
+              <div class="sim-group">
+                <label class="sim-label">1. Chế Độ Hiển Thị (View Mode):</label>
+                <select id="lvSimMode" class="sim-select">
+                  <option value="custom">Custom ListView (Demo 8.2 - Pokemon Cards)</option>
+                  <option value="simple">Simple ListView (Demo 8.1 - simple_list_item_1)</option>
+                </select>
+              </div>
+
+              <div class="sim-group">
+                <label class="sim-label">2. Thêm Phần Tử Dữ Liệu Mới:</label>
+                <input type="text" id="lvSimAddInput" class="sim-input" placeholder="ví dụ: Mewtwo, Dragonite, Gengar..." value="Mewtwo">
+                <div class="sim-btn-row">
+                  <button id="lvSimBtnAdd" class="btn btn-primary">➕ Thêm Vào Danh Sách</button>
+                  <button id="lvSimBtnReset" class="btn btn-secondary">🔄 Đặt Lại Gốc</button>
+                </div>
+              </div>
+
+              <div class="sim-group">
+                <label class="sim-label">3. Thông Tin Mục Đang Được Chọn (Selected Item):</label>
+                <div id="lvSimSelected" class="alert-box info" style="margin: 0; font-size: 0.85rem;">
+                  Chưa có mục nào được chọn. Nhấp vào một dòng trên màn hình điện thoại bên phải để xem!
+                </div>
+              </div>
+            </div>
+
+            <!-- Phone Screen Mockup -->
+            <div class="sim-canvas-panel">
+              <h5 class="sim-panel-title">Mô Phỏng Màn Hình Điện Thoại:</h5>
+              <div class="sim-phone-screen">
+                <div class="sim-phone-header">Danh Sách Pokemon Pokedex</div>
+                <div id="lvSimContainer"></div>
+              </div>
+
+              <div class="sim-stats-bar">
+                <span>Tổng số phần tử: <strong id="lvSimStatCount">8</strong></span>
+                <span>Ô nhớ nạp mới: <strong id="lvSimStatInflated">6</strong></span>
+                <span style="color: var(--success);">Tái sử dụng convertView: <strong id="lvSimStatRecycled">2</strong></span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Lab 03 -->
+        <div id="lab-03" class="lab-card">
+          <div class="lab-header">
+            <span class="lab-badge">LAB THỰC HÀNH 03</span>
+            <h3 class="lab-title">Hoàn Thiện Demo Pokemon Pokedex Áp Dụng Chuẩn Mực ViewHolder Pattern</h3>
+          </div>
+
+          <div class="lab-section">
+            <h4>Mục tiêu bài lab:</h4>
+            <p>Triển khai hoàn chỉnh ứng dụng Demo 8.2 gồm 4 Pokemon (Charmander, Togepi, Squirtle, Bulbasaur). Áp dụng kỹ thuật tối ưu hóa ViewHolder Pattern, xử lý sự kiện click hiển thị Toast thông báo cấp độ tiến hóa tiếp theo.</p>
+          </div>
+
+          <button class="solution-toggle-btn">
+            <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+            Xem Giải Pháp Chi Tiết
+          </button>
+          
+          <div class="solution-body">
+            <h5>Mã nguồn tệp MainActivity.kt:</h5>
+            <div class="code-wrapper">
+              <button class="copy-code-btn" title="Copy code">Copy</button>
+              <pre><code class="language-kotlin">class MainActivity : AppCompatActivity() {
+    private lateinit var selectedTV: TextView
+    private lateinit var customListView: ListView
+
+    private val titles = listOf("Charmander", "Togepi", "Squirtle", "Bulbasaur")
+    private val subtitles = listOf(
+        "Có thể tiến hóa thành Charmeleon",
+        "Có thể tiến hóa thành Togetic / Lugia",
+        "Có thể tiến hóa thành Wartortle",
+        "Có thể tiến hóa thành Venusaur"
+    )
+    private val icons = listOf(
+        R.drawable.pokemon1,
+        R.drawable.pokemon2,
+        R.drawable.pokemon3,
+        R.drawable.pokemon4
+    )
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setContentView(R.layout.activity_main)
+
+        selectedTV = findViewById(R.id.selectedTV)
+        customListView = findViewById(R.id.customListView)
+
+        // Sử dụng Adapter tối ưu ViewHolder
+        val adapter = OptimizedPokemonAdapter(this, titles, subtitles, icons)
+        customListView.adapter = adapter
+
+        customListView.setOnItemClickListener { _, _, position, _ ->
+            val text = "Vị trí: $position\nTên: ${titles[position]}\n${subtitles[position]}"
+            selectedTV.text = text
+            Toast.makeText(this, "Đã chọn: ${titles[position]}", Toast.LENGTH_SHORT).show()
+        }
+    }
+}</code></pre>
+            </div>
+          </div>
+        </div>
+
+        <!-- Quiz 03 -->
+        <div id="quiz-03" class="quiz-card" data-correct="1" data-explanation="Mẫu thiết kế ViewHolder lưu trữ sẵn các con trỏ View con vào một đối tượng gắn vào view.tag, giúp loại bỏ hoàn toàn các lần gọi hàm findViewById() đắt đỏ khi cuộn danh sách, giữ cho UI đạt tốc độ mượt mà 60fps.">
+          <div class="quiz-header">
+            <span class="badge-quiz">KIỂM TRA NHANH 03</span>
+            <h4 class="quiz-question">Mục đích chính của mẫu thiết kế ViewHolder Pattern khi kết hợp với convertView trong ListView là gì?</h4>
+          </div>
+          <div class="quiz-options">
+            <div class="quiz-option"><span class="opt-letter">A</span> Tự động đồng bộ dữ liệu của ListView lên cơ sở dữ liệu đám mây Firebase.</div>
+            <div class="quiz-option"><span class="opt-letter">B</span> Tránh việc phải gọi hàm findViewById() lặp đi lặp lại nhiều lần khi cuộn danh sách bằng cách lưu sẵn tham chiếu View vào thuộc tính Tag.</div>
+            <div class="quiz-option"><span class="opt-letter">C</span> Cho phép ListView cuộn được theo chiều ngang thay vì chỉ cuộn dọc.</div>
+            <div class="quiz-option"><span class="opt-letter">D</span> Tự động chuyển đổi ngôn ngữ của ứng dụng sang tiếng Anh.</div>
+          </div>
+          <button class="quiz-submit-btn">Kiểm Tra Câu Trả Lời</button>
+          <div class="quiz-feedback" style="display: none;"></div>
+        </div>
+
+      </section>

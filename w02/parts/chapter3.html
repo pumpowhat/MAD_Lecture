@@ -1,0 +1,259 @@
+        <!-- ==========================================
+             CHƯƠNG 03: QUẢN LÝ TÀI NGUYÊN VÀ ĐA BẢN ĐỊA HÓA (LOCALIZATION)
+             ========================================== -->
+        <section id="chapter-03" class="chapter-container">
+          <div class="chapter-header">
+            <div class="chapter-badge">Chương 03 • Bài giảng A04 (Demo 02)</div>
+            <h2 class="chapter-title">Hệ Thống Quản Lý Tài Nguyên & Bản Địa Hóa (Localization)</h2>
+            <p class="chapter-lead">Tìm hiểu nguyên lý tách biệt UI khỏi mã xử lý, cơ chế khớp thư mục tài nguyên thông qua định danh Qualifier, sử dụng Translations Editor và hỗ trợ đa ngôn ngữ/hình ảnh động tại runtime.</p>
+          </div>
+
+          <!-- Lesson 3.1 -->
+          <article id="lesson-3-1" class="lesson-card">
+            <div class="lesson-header">
+              <span class="lesson-id">Bài học 3.1</span>
+              <h3 class="lesson-title">Cấu Trúc Tài Nguyên & Thư Mục Định Danh (Resource Qualifiers)</h3>
+            </div>
+
+            <div class="concept-grid">
+              <div class="concept-card">
+                <h4 class="concept-title">1. Nguyên Tắc Cốt Lõi: Tách Biệt Tuyệt Đối Mã Xử Lý Và Dữ Liệu UI</h4>
+                <p class="step-desc">
+                  Một trong những nguyên tắc vàng của Android là <strong>không bao giờ hard-code chuỗi ký tự hay ảnh trực tiếp trong mã nguồn Kotlin</strong>. Toàn bộ chuỗi văn bản, màu sắc, kích thước, ảnh và bố cục phải được đặt trong thư mục <code>res/</code>.<br>
+                  Mã Kotlin chỉ tham chiếu thông qua lớp định danh <code>R</code> tự động sinh: <code>R.string.&lt;name&gt;</code> hoặc <code>R.drawable.&lt;name&gt;</code>.
+                </p>
+              </div>
+
+              <div class="concept-card">
+                <h4 class="concept-title">2. Cấu Trúc Đặt Tên Thư Mục Định Danh (Qualifiers Syntax)</h4>
+                <p class="step-desc">
+                  Android cho phép lập trình viên tạo nhiều thư mục tài nguyên song song bằng cách gắn thêm các đuôi định danh (qualifiers) theo cú pháp: <code>res/&lt;resource_name&gt;-&lt;qualifier&gt;/</code>:
+                </p>
+                <div class="table-responsive">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Tên Thư Mục</th>
+                        <th>Loại Qualifier Áp Dụng</th>
+                        <th>Ý Nghĩa Thực Tế</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td><code>res/values/strings.xml</code></td>
+                        <td>Mặc định (Default Locale)</td>
+                        <td>Chứa chuỗi ngôn ngữ dự phòng bắt buộc (tiếng Anh).</td>
+                      </tr>
+                      <tr>
+                        <td><code>res/values-vi/strings.xml</code></td>
+                        <td>Ngôn ngữ (Language Qualifier: <code>vi</code>)</td>
+                        <td>Chuỗi ghi đè bằng Tiếng Việt khi thiết bị đặt ngôn ngữ Việt Nam.</td>
+                      </tr>
+                      <tr>
+                        <td><code>res/drawable/</code></td>
+                        <td>Mặc định (Default Graphic)</td>
+                        <td>Ảnh icon hoặc cờ quốc tế mặc định.</td>
+                      </tr>
+                      <tr>
+                        <td><code>res/drawable-vi/</code></td>
+                        <td>Ngôn ngữ cho hình ảnh (Drawable Qualifier)</td>
+                        <td>Ảnh cờ đỏ sao vàng Việt Nam hoặc banner tiếng Việt.</td>
+                      </tr>
+                      <tr>
+                        <td><code>res/layout-land/</code></td>
+                        <td>Hướng hiển thị (Orientation: Landscape)</td>
+                        <td>Bố cục giao diện thiết kế riêng cho màn hình xoay ngang.</td>
+                      </tr>
+                      <tr>
+                        <td><code>res/values-night/</code></td>
+                        <td>Chế độ màu (Night Mode: Dark Theme)</td>
+                        <td>Bộ màu sắc cho giao diện nền tối.</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- Lesson 3.2 -->
+          <article id="lesson-3-2" class="lesson-card">
+            <div class="lesson-header">
+              <span class="lesson-id">Bài học 3.2</span>
+              <h3 class="lesson-title">Thuật Toán Phân Giải Tài Nguyên & Android Studio Translations Editor</h3>
+            </div>
+
+            <div class="concept-grid">
+              <div class="concept-card">
+                <h4 class="concept-title">1. Thuật Toán Tìm Kiếm & Cơ Chế Fallback</h4>
+                <div class="diagram-container">
+                  <div class="mermaid">
+flowchart TD
+    Req["Hệ thống yêu cầu chuỗi: R.string.welcome<br/>(Ngôn ngữ máy: Tiếng Việt - vi)"] --> CheckVi{"Tồn tại thư mục<br/>res/values-vi/strings.xml?"}
+    CheckVi -- Có --> FindKey{"Có chứa khóa<br/>'welcome'?"}
+    FindKey -- Có --> UseVi["Nạp chuỗi Tiếng Việt:<br/>'Chào mừng bạn!'"]
+    
+    CheckVi -- Không --> Default["Rơi về mặc định (Fallback):<br/>res/values/strings.xml"]
+    FindKey -- Không --> Default
+    
+    Default --> CheckDef{"Tồn tại khóa 'welcome'<br/>trong default?"}
+    CheckDef -- Có --> UseDef["Nạp chuỗi Tiếng Anh:<br/>'Welcome!'"]
+    CheckDef -- Không --> Crash["CRASH ỨNG DỤNG!<br/>Resources$NotFoundException"]
+
+    style UseVi fill:#dcfce7,stroke:#16a34a,stroke-width:2px
+    style UseDef fill:#fef3c7,stroke:#d97706,stroke-width:2px
+    style Crash fill:#fee2e2,stroke:#dc2626,stroke-width:2px
+                  </div>
+                  <div class="diagram-caption">Hình 3.1: Cơ chế phân giải tài nguyên đa ngôn ngữ và quy trình Fallback an toàn</div>
+                </div>
+
+                <div class="info-box danger">
+                  <div class="info-box-header">⚠️ Nguyên Tắc Bắt Buộc Với Default strings.xml</div>
+                  <p>
+                    Tệp <code>res/values/strings.xml</code> là <strong>nguồn dự phòng bắt buộc</strong>. Nếu thiết bị đặt ngôn ngữ tiếng Pháp hoặc Nhật (mà app bạn chưa dịch), hệ thống sẽ fallback về <code>values/strings.xml</code>. Nếu khóa string bị thiếu tại đây, app sẽ văng crash ngoại lệ <code>Resources$NotFoundException</code> ngay lập tức!
+                  </p>
+                </div>
+              </div>
+
+              <div class="concept-card">
+                <h4 class="concept-title">2. Quản Lý Đa Ngôn Ngữ Bằng Translations Editor</h4>
+                <p class="step-desc">
+                  Android Studio cung cấp công cụ <strong>Translations Editor</strong> dạng ma trận bảng (Grid View) để quản lý bản dịch:<br>
+                  • Mở <code>res/values/strings.xml</code> ➔ Bấm vào liên kết <em>"Open editor"</em> ở góc trên bên phải.<br>
+                  • Bấm icon Quả Địa Cầu (Add Locale) ➔ Chọn <code>Vietnamese (vi)</code>.<br>
+                  • Đánh dấu tích <code>Untranslatable</code> cho các chuỗi thương hiệu, số điện thoại hoặc mã token không cần dịch.
+                </p>
+              </div>
+            </div>
+          </article>
+
+          <!-- Lesson 3.3 -->
+          <article id="lesson-3-3" class="lesson-card">
+            <div class="lesson-header">
+              <span class="lesson-id">Bài học 3.3</span>
+              <h3 class="lesson-title">Bản Địa Hóa Hình Ảnh & Thay Đổi Ngôn Ngữ Tại Runtime</h3>
+            </div>
+
+            <div class="concept-grid">
+              <div class="concept-card">
+                <h4 class="concept-title">1. Tạo Thư Mục Ảnh Bản Địa Hóa (res/drawable-vi/)</h4>
+                <p class="step-desc">
+                  Trong Slide A04 trang 38-43, giảng viên hướng dẫn tạo thư mục ảnh theo ngôn ngữ:<br>
+                  1. Chuột phải vào <code>res</code> ➔ Chọn <strong>New ➔ Android Resource Directory</strong>.<br>
+                  2. Chọn Resource type: <code>drawable</code>.<br>
+                  3. Chọn Available qualifiers: <code>Locale</code> ➔ Nhấn <code>&gt;&gt;</code>.<br>
+                  4. Chọn Language: <code>vi: Vietnamese</code> ➔ Region: <code>Any Region</code>.<br>
+                  5. Android Studio tạo thư mục <code>res/drawable-vi/</code>. Thả ảnh cờ Việt Nam trùng tên (ví dụ: <code>flag.png</code>) vào đây, trong khi cờ quốc tế mặc định đặt ở <code>res/drawable/flag.png</code>.
+                </p>
+              </div>
+
+              <div class="concept-card">
+                <h4 class="concept-title">2. Kỹ Thuật Đổi Ngôn Ngữ Động Không Cần Khởi Động Lại Máy</h4>
+                <p class="step-desc">
+                  Mặc dù người dùng có thể đổi ngôn ngữ trong Cài đặt hệ thống, nhiều ứng dụng muốn cung cấp nút đổi trực tiếp trong app. Mã nguồn xử lý cập nhật cấu hình:
+                </p>
+                <div class="code-wrapper">
+                  <div class="code-header">
+                    <span class="code-filename">Cập nhật Locale động trong Kotlin</span>
+                    <button class="copy-code-btn">Copy</button>
+                  </div>
+                  <pre><code class="language-kotlin">fun setAppLocale(context: Context, languageCode: String) {
+    val locale = java.util.Locale(languageCode)
+    java.util.Locale.setDefault(locale)
+    val config = context.resources.configuration
+    config.setLocale(locale)
+    context.resources.updateConfiguration(config, context.resources.displayMetrics)
+}</code></pre>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- Lab 03 -->
+          <div id="lab-03" class="lab-card">
+            <div class="lab-header">
+              <div class="lab-meta">
+                <span class="lab-tag">Thực Hành Cấp Độ 2 • Bản Địa Hóa</span>
+                <h3 class="lab-title">Lab 03: Ứng Dụng Đa Ngôn Ngữ & Cờ Quốc Gia (Localization App)</h3>
+              </div>
+              <span class="badge badge-success">Thời lượng: 25 phút • Demo 02 Slide A04</span>
+            </div>
+
+            <div class="info-box objectives">
+              <div class="info-box-header">🎯 Mục tiêu Lab</div>
+              <p>Hiện thực trọn vẹn <strong>Demo 02 (Slide A04 trang 30-43)</strong>: xây dựng ứng dụng hỗ trợ cả Tiếng Anh và Tiếng Việt, tự động thay đổi nhãn văn bản và tự động thay đổi hình ảnh lá cờ khi chuyển đổi ngôn ngữ máy.</p>
+            </div>
+
+            <div class="task-list">
+              <div class="task-item">
+                <input type="checkbox" class="task-checkbox" data-task-id="lab3-t1">
+                <div class="task-label"><strong>Nhiệm vụ 1:</strong> Khai báo các chuỗi trong <code>res/values/strings.xml</code>: <code>app_name</code>, <code>welcome_msg</code>, <code>change_lang_btn</code>.</div>
+              </div>
+              <div class="task-item">
+                <input type="checkbox" class="task-checkbox" data-task-id="lab3-t2">
+                <div class="task-label"><strong>Nhiệm vụ 2:</strong> Tạo thư mục <code>res/values-vi/strings.xml</code> và dịch toàn bộ các chuỗi trên sang Tiếng Việt.</div>
+              </div>
+              <div class="task-item">
+                <input type="checkbox" class="task-checkbox" data-task-id="lab3-t3">
+                <div class="task-label"><strong>Nhiệm vụ 3:</strong> Tạo thư mục <code>res/drawable-vi/</code> và đặt file ảnh <code>flag.png</code> (cờ Việt Nam). Đặt ảnh cờ Mỹ/Anh cùng tên vào <code>res/drawable/flag.png</code>.</div>
+              </div>
+              <div class="task-item">
+                <input type="checkbox" class="task-checkbox" data-task-id="lab3-t4">
+                <div class="task-label"><strong>Nhiệm vụ 4:</strong> Chạy ứng dụng trên Emulator, đổi ngôn ngữ máy trong Android Settings (System -> Languages -> Tiếng Việt) và quan sát văn bản cùng hình ảnh tự động biến đổi!</div>
+              </div>
+            </div>
+
+            <!-- Solution -->
+            <div class="solution-container">
+              <button class="solution-toggle-btn">
+                <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+                Xem Cấu Trúc Mã Nguồn Hoàn Chỉnh Lab 03
+              </button>
+              <div class="solution-body">
+                <div class="code-wrapper">
+                  <div class="code-header">
+                    <span class="code-filename">res/values/strings.xml (Default)</span>
+                    <button class="copy-code-btn">Copy</button>
+                  </div>
+                  <pre><code class="language-markup">&lt;resources&gt;
+    &lt;string name="app_name"&gt;Localization Demo&lt;/string&gt;
+    &lt;string name="welcome_msg"&gt;Welcome to Mobile Application Development!&lt;/string&gt;
+    &lt;string name="change_lang_btn"&gt;Change Language in Settings&lt;/string&gt;
+&lt;/resources&gt;</code></pre>
+                </div>
+
+                <div class="code-wrapper">
+                  <div class="code-header">
+                    <span class="code-filename">res/values-vi/strings.xml (Tiếng Việt)</span>
+                    <button class="copy-code-btn">Copy</button>
+                  </div>
+                  <pre><code class="language-markup">&lt;resources&gt;
+    &lt;string name="app_name"&gt;Demo Đa Ngôn Ngữ&lt;/string&gt;
+    &lt;string name="welcome_msg"&gt;Chào mừng bạn đến với Môn Phát Triển Ứng Dụng Di Động!&lt;/string&gt;
+    &lt;string name="change_lang_btn"&gt;Đổi ngôn ngữ trong Cài Đặt&lt;/string&gt;
+&lt;/resources&gt;</code></pre>
+                </div>
+
+                <div class="solution-explanation">
+                  <strong>Nguyên Lý Vận Hành:</strong> Khi bạn khai báo <code>@drawable/flag</code> trong ImageView của XML layout, Android không quan tâm ảnh là cờ nước nào. Nó chỉ tra cứu mã định danh ngôn ngữ hiện tại của máy: nếu là <code>vi</code>, nó lấy ảnh trong <code>drawable-vi/</code>; ngược lại nó tự động rơi về <code>drawable/</code> mặc định.
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Quiz 03 -->
+          <div id="quiz-03" class="quiz-card" data-correct="3" data-explanation="Khi hệ điều hành không tìm thấy chuỗi trong thư mục ngôn ngữ chuyên biệt (ví dụ values-fr/ không có), hệ điều hành sẽ rơi về thư mục mặc định res/values/strings.xml. Nếu tệp mặc định cũng thiếu chuỗi đó, ứng dụng sẽ văng ngoại lệ Resources$NotFoundException và crash ngay lập tức.">
+            <div class="quiz-header">
+              <span class="quiz-badge">Kiểm tra nhanh 03 • Localization</span>
+              <h4 class="quiz-question">Điều gì xảy ra nếu người dùng Pháp (ngôn ngữ fr) mở ứng dụng của bạn, nhưng dự án chỉ có thư mục values-vi/ và values/, trong đó chuỗi 'app_title' bị thiếu trong values/?</h4>
+            </div>
+            <div class="quiz-options">
+              <div class="quiz-option">A. Hệ thống tự động dịch chuỗi từ tiếng Việt sang tiếng Pháp thông qua Google Dịch.</div>
+              <div class="quiz-option">B. Ứng dụng sẽ hiển thị chuỗi tiếng Việt trong values-vi/.</div>
+              <div class="quiz-option">C. Ứng dụng để trống màn hình và không hiển thị tiêu đề.</div>
+              <div class="quiz-option">D. Ứng dụng sẽ bị văng crash ngay lập tức với lỗi android.content.res.Resources$NotFoundException.</div>
+            </div>
+            <button class="quiz-submit-btn">Kiểm Tra Câu Trả Lời</button>
+            <div class="quiz-feedback"></div>
+          </div>
+        </section>

@@ -1,0 +1,605 @@
+      <!-- ===================================================================
+           CHAPTER 1: VIEW HIERARCHY & TRADITIONAL LAYOUTS
+           =================================================================== -->
+      <section id="ch1-layouts" class="chapter-wrapper">
+        <div class="chapter-header">
+          <div class="chapter-meta">
+            <span class="chapter-tag">CHƯƠNG 01</span>
+            <span class="chapter-reading-time">Thời lượng tự học: ~45 phút</span>
+          </div>
+          <h2 class="chapter-title">Phân Cấp View (View Hierarchy) &amp; Các Layout Truyền Thống</h2>
+          <p class="chapter-desc">
+            Nắm vững bản chất Composite Pattern của UI Android, quy trình render 3 bước (Measure - Layout - Draw), hiện tượng chi phí lồng layout (layout nesting overhead), công thức phân bổ trọng số (layout_weight), và sự khác biệt cốt tử giữa Activity Context vs Application Context.
+          </p>
+        </div>
+
+        <!-- Lesson 1.1 -->
+        <article id="lesson-1-1" class="lesson-card">
+          <div class="lesson-header">
+            <span class="lesson-badge">BÀI 1.1</span>
+            <h3 class="lesson-title">View &amp; ViewGroup Hierarchy: Bản Chất Cây Giao Diện Android</h3>
+          </div>
+
+          <div class="concept-box">
+            <h4>1. What is it? (Khái niệm là gì?)</h4>
+            <p>
+              Trong Android, mọi thành phần giao diện người dùng đều là các node trong một <strong>Cây phân cấp (Tree Hierarchy)</strong>. Cây này được xây dựng dựa trên <em>Composite Design Pattern</em> gồm hai lớp cốt lõi trong gói <code>android.view</code>:
+            </p>
+            <ul>
+              <li><strong><code>View</code> (Thành phần cơ bản / Lá của cây):</strong> Là lớp cha của tất cả các widget hiển thị (TextView, Button, ImageView, CheckBox...). Một View chiếm một vùng hình chữ nhật trên màn hình, chịu trách nhiệm vẽ đồ họa lên <code>Canvas</code> và xử lý sự kiện tương tác chạm (Touch Events).</li>
+              <li><strong><code>ViewGroup</code> (Thành phần chứa / Nhánh của cây):</strong> Là một lớp trừu tượng (abstract class) kế thừa từ <code>View</code>. Nó đóng vai trò là container chứa các View hoặc ViewGroup con khác, chịu trách nhiệm <em>đo đạc kích thước (Measurement)</em> và <em>định vị tọa độ (Positioning)</em> cho các con của nó.</li>
+            </ul>
+          </div>
+
+          <div class="concept-box">
+            <h4>2. Why do we need it? (Tại sao lại thiết kế theo mô hình này?)</h4>
+            <p>
+              Nếu không có mô hình phân cấp, mỗi khi muốn gộp một icon bên cạnh một text rồi đặt trong một hộp thoại cuộn được, lập trình viên sẽ phải tự tính toán tọa độ x, y từng pixel bằng tay trên hàng nghìn kích thước màn hình Android khác nhau. Phân cấp View cho phép tính trừu tượng hóa, lồng ghép linh hoạt và tự động hóa toàn bộ việc bố cục.
+            </p>
+          </div>
+
+          <div class="concept-box">
+            <h4>3. How does it work? (Quy trình dựng giao diện 3 giai đoạn)</h4>
+            <p>
+              Khi một Activity được kích hoạt và gọi <code>setContentView(R.layout.main)</code>, hệ điều hành Android sẽ duyệt cây View từ đỉnh (Root View - <code>DecorView</code>) xuống đáy theo 3 bước tuần tự trong mỗi frame 16ms:
+            </p>
+            <div class="mermaid">
+flowchart TD
+  A["Root View: DecorView"] --> B["1. Giai đoạn Đo Đạc (Measure Pass)\nmeasure() -> onMeasure()\nXác định kích thước Width x Height mà mỗi View mong muốn."]
+  B --> C["2. Giai đoạn Bố Cục (Layout Pass)\nlayout() -> onLayout()\nXác định tọa độ hình chữ nhật (Left, Top, Right, Bottom)."]
+  C --> D["3. Giai đoạn Vẽ (Draw Pass)\ndraw() -> onDraw()\nRender pixel lên Canvas phần cứng (GPU/CPU)."]
+  style A fill:#e0e7ff,stroke:#6366f1,stroke-width:2px
+  style B fill:#fef3c7,stroke:#f59e0b,stroke-width:2px
+  style C fill:#ecfdf5,stroke:#10b981,stroke-width:2px
+  style D fill:#fce7f3,stroke:#ec4899,stroke-width:2px
+            </div>
+            <p>
+              Quy tắc vàng: <strong>Measure specs</strong> được truyền từ cha xuống con gồm 3 chế độ:
+              <code>EXACTLY</code> (cha ép con đúng kích thước định sẵn hoặc match_parent), <code>AT_MOST</code> (con có thể co giãn tối đa đến kích thước của cha - wrap_content), và <code>UNSPECIFIED</code> (con muốn lớn bao nhiêu tùy ý, thường gặp trong ScrollView).
+            </p>
+          </div>
+
+          <div class="concept-box">
+            <h4>4. Example (Cấu trúc phân cấp chuẩn trong XML)</h4>
+            <div class="code-wrapper">
+              <button class="copy-code-btn" title="Copy code">Copy</button>
+              <pre><code class="language-xml">&lt;!-- ViewGroup gốc: LinearLayout dọc --&gt;
+&lt;LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:padding="16dp"&gt;
+
+    &lt;!-- Leaf View: Tiêu đề --&gt;
+    &lt;TextView
+        android:id="@+id/tvWelcome"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Chào mừng đến với MAD Course"
+        android:textSize="20sp"
+        android:textStyle="bold" /&gt;
+
+    &lt;!-- ViewGroup con: Chứa 2 nút bấm ngang --&gt;
+    &lt;LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:layout_marginTop="16dp"&gt;
+
+        &lt;Button
+            android:id="@+id/btnCancel"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="Hủy" /&gt;
+
+        &lt;Button
+            android:id="@+id/btnSubmit"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="Xác Nhận" /&gt;
+    &lt;/LinearLayout&gt;
+&lt;/LinearLayout&gt;</code></pre>
+            </div>
+          </div>
+
+          <div class="concept-box">
+            <h4>5. Common Mistakes &amp; Gotchas (Lỗi thường gặp)</h4>
+            <div class="alert-box danger">
+              <strong>Cảnh báo hiệu năng:</strong> Lồng ghép quá nhiều cấp ViewGroup (Nesting Layout). Nếu một cây View có độ sâu &gt; 10 cấp hoặc tổng số View &gt; 80, thiết bị Android sẽ mất hơn 16ms cho mỗi frame, gây ra hiện tượng giật lag (frame drop / jank) rất nghiêm trọng.
+            </div>
+          </div>
+
+          <div class="task-item">
+            <input type="checkbox" id="task-1-1" class="task-checkbox" data-task-id="ch1-task-1">
+            <label for="task-1-1">Tôi đã hiểu mô hình Composite của View/ViewGroup và 3 giai đoạn Measure-Layout-Draw.</label>
+          </div>
+        </article>
+
+        <!-- Lesson 1.2 -->
+        <article id="lesson-1-2" class="lesson-card">
+          <div class="lesson-header">
+            <span class="lesson-badge">BÀI 1.2</span>
+            <h3 class="lesson-title">Layout Performance &amp; Nesting Overhead: Tại Sao Cây Quá Sâu Gây Lag?</h3>
+          </div>
+
+          <div class="concept-box">
+            <h4>1. Hiện tượng "Double Taxation" (Chi Phí Nhân Đôi)</h4>
+            <p>
+              Một số layout như <code>RelativeLayout</code> hoặc <code>LinearLayout</code> khi sử dụng thuộc tính <code>layout_weight</code> bắt buộc phải thực hiện <strong>ít nhất 2 lần Measure</strong> trên mỗi View con:
+            </p>
+            <ol>
+              <li><em>Lần đo thứ nhất:</em> Đo kích thước tự nhiên của các View con không có weight hoặc đo sơ bộ.</li>
+              <li><em>Lần đo thứ hai:</em> Tính toán không gian còn dư của cha, chia tỉ lệ theo weight rồi ép đo lại lần thứ hai.</li>
+            </ol>
+            <p>
+              Nếu bạn lồng một <code>LinearLayout</code> có weight bên trong một <code>LinearLayout</code> có weight khác, số lần gọi <code>onMeasure()</code> sẽ nhân lên theo cấp số nhân: $2 \times 2 = 4$ lần. Lồng 4 cấp sẽ là $2^4 = 16$ lần đo cho chỉ một frame!
+            </p>
+            <div class="mermaid">
+graph TD
+  subgraph Nested_Bad ["Lồng ghép sâu: 16+ lần đo (Gây Lag)"]
+    L1["LinearLayout (Root, weight)"] --> L2["LinearLayout (Child, weight)"]
+    L2 --> L3["LinearLayout (Subchild, weight)"]
+    L3 --> V1["TextView"]
+    L3 --> V2["Button"]
+  end
+
+  subgraph Flat_Good ["Cấu trúc phẳng: 1-2 lần đo (Mượt mà 60/120fps)"]
+    CL["ConstraintLayout (Flat Root)"] --> FV1["TextView"]
+    CL --> FV2["Button"]
+  end
+  style Nested_Bad fill:#fee2e2,stroke:#ef4444,stroke-width:2px
+  style Flat_Good fill:#dcfce7,stroke:#22c55e,stroke-width:2px
+            </div>
+          </div>
+
+          <div class="task-item">
+            <input type="checkbox" id="task-1-2" class="task-checkbox" data-task-id="ch1-task-2">
+            <label for="task-1-2">Tôi đã nắm vững nguyên nhân gây lag do lồng ghép Layout và hiện tượng double measurement.</label>
+          </div>
+        </article>
+
+        <!-- Lesson 1.3 -->
+        <article id="lesson-1-3" class="lesson-card">
+          <div class="lesson-header">
+            <span class="lesson-badge">BÀI 1.3</span>
+            <h3 class="lesson-title">LinearLayout: Bố Cục Tuyến Tính &amp; Phép Tính Trọng Số layout_weight</h3>
+          </div>
+
+          <div class="concept-box">
+            <h4>1. What is it &amp; How does it work?</h4>
+            <p>
+              <code>LinearLayout</code> sắp xếp tất cả các con theo một hàng ngang đơn lẻ (<code>android:orientation="horizontal"</code>) hoặc một cột dọc (<code>android:orientation="vertical"</code>).
+            </p>
+            <p>
+              Đặc tính mạnh mẽ nhất của LinearLayout là thuộc tính <code>android:layout_weight</code>, cho phép phân bổ không gian còn thừa trong ViewGroup cha cho các con theo tỷ lệ phần trăm hoặc trọng số.
+            </p>
+          </div>
+
+          <div class="concept-box">
+            <h4>2. Công thức toán học phân bổ không gian thừa</h4>
+            <div class="formula-box">
+              $$\text{Kích thước thực tế} = \text{Kích thước ban đầu} + \left(\frac{\text{Weight của View}}{\sum \text{Tổng Weights}} \times \text{Không gian còn thừa}\right)$$
+            </div>
+            <div class="alert-box info">
+              <strong>Quy tắc bắt buộc khi dùng weight:</strong> Nếu chia theo chiều ngang (orientation horizontal), BẮT BUỘC đặt <code>android:layout_width="0dp"</code>! Nếu chia theo chiều dọc (orientation vertical), BẮT BUỘC đặt <code>android:layout_height="0dp"</code>.
+              <br><em>Giải thích:</em> Đặt <code>0dp</code> giúp kích thước ban đầu = 0, toàn bộ bề rộng của cha được xem là "không gian thừa", do đó kích thước cuối cùng tỉ lệ 100% chính xác theo trọng số mà không bị sai lệch bởi nội dung text bên trong!
+            </div>
+          </div>
+
+          <div class="concept-box">
+            <h4>3. Ví dụ Code: Chia tỷ lệ 1 : 2 hoàn hảo</h4>
+            <div class="code-wrapper">
+              <button class="copy-code-btn" title="Copy code">Copy</button>
+              <pre><code class="language-xml">&lt;LinearLayout
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="horizontal"
+    android:weightSum="3"&gt;
+
+    &lt;!-- Chiếm 1/3 bề ngang màn hình --&gt;
+    &lt;Button
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:text="33% Chiều Rộng" /&gt;
+
+    &lt;!-- Chiếm 2/3 bề ngang màn hình --&gt;
+    &lt;Button
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="2"
+        android:text="67% Chiều Rộng" /&gt;
+&lt;/LinearLayout&gt;</code></pre>
+            </div>
+          </div>
+
+          <div class="task-item">
+            <input type="checkbox" id="task-1-3" class="task-checkbox" data-task-id="ch1-task-3">
+            <label for="task-1-3">Tôi đã hiểu công thức layout_weight và nguyên tắc bắt buộc phải đặt 0dp khi chia trọng số.</label>
+          </div>
+        </article>
+
+        <!-- Lesson 1.4 -->
+        <article id="lesson-1-4" class="lesson-card">
+          <div class="lesson-header">
+            <span class="lesson-badge">BÀI 1.4</span>
+            <h3 class="lesson-title">RelativeLayout: Bố Cục Tương Quan &amp; Neo Điểm Vị Trí (Anchors)</h3>
+          </div>
+
+          <div class="concept-box">
+            <h4>1. What is it?</h4>
+            <p>
+              <code>RelativeLayout</code> cho phép định vị các View con dựa trên mối tương quan với <strong>Cha (Parent)</strong> hoặc với <strong>Các View anh em (Sibling Views)</strong> bằng các ID tham chiếu.
+            </p>
+          </div>
+
+          <div class="concept-box">
+            <h4>2. Bảng thuộc tính định vị cốt lõi của RelativeLayout</h4>
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Nhóm</th>
+                    <th>Thuộc tính XML</th>
+                    <th>Giá trị</th>
+                    <th>Mô tả hoạt động</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td rowspan="4"><strong>Neo theo Cha (Parent)</strong></td>
+                    <td><code>android:layout_alignParentTop</code></td>
+                    <td><code>true / false</code></td>
+                    <td>Căn cạnh trên của con sát cạnh trên của RelativeLayout cha.</td>
+                  </tr>
+                  <tr>
+                    <td><code>android:layout_alignParentBottom</code></td>
+                    <td><code>true / false</code></td>
+                    <td>Căn đáy của con sát đáy của RelativeLayout cha.</td>
+                  </tr>
+                  <tr>
+                    <td><code>android:layout_alignParentStart</code></td>
+                    <td><code>true / false</code></td>
+                    <td>Căn cạnh trái (Start) của con theo lề Start của cha.</td>
+                  </tr>
+                  <tr>
+                    <td><code>android:layout_centerInParent</code></td>
+                    <td><code>true / false</code></td>
+                    <td>Căn giữa chính xác cả 2 chiều dọc và ngang bên trong cha.</td>
+                  </tr>
+                  <tr>
+                    <td rowspan="4"><strong>Neo theo Anh Em (Siblings)</strong></td>
+                    <td><code>android:layout_below</code></td>
+                    <td><code>@id/anotherView</code></td>
+                    <td>Đặt cạnh trên của View này ngay phía dưới cạnh đáy của view chỉ định.</td>
+                  </tr>
+                  <tr>
+                    <td><code>android:layout_above</code></td>
+                    <td><code>@id/anotherView</code></td>
+                    <td>Đặt cạnh đáy của View này ngay phía trên đỉnh của view chỉ định.</td>
+                  </tr>
+                  <tr>
+                    <td><code>android:layout_toEndOf</code></td>
+                    <td><code>@id/anotherView</code></td>
+                    <td>Đặt cạnh Start của View này sát cạnh End của view chỉ định.</td>
+                  </tr>
+                  <tr>
+                    <td><code>android:layout_alignBaseline</code></td>
+                    <td><code>@id/anotherView</code></td>
+                    <td>Căn thẳng hàng dòng chữ (baseline) của 2 TextView với nhau.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="concept-box">
+            <h4>3. Lỗi chết người: Circular Dependency (Phụ thuộc vòng tròn)</h4>
+            <div class="alert-box danger">
+              <strong>Lỗi Runtime Exception:</strong> Nếu View A định nghĩa <code>android:layout_below="@id/viewB"</code> và View B lại vô tình định nghĩa <code>android:layout_below="@id/viewA"</code>, Android sẽ ném ra ngoại lệ <code>IllegalStateException: Circular dependencies cannot exist in RelativeLayout</code> khiến ứng dụng bị crash ngay khi mở!
+            </div>
+          </div>
+
+          <div class="task-item">
+            <input type="checkbox" id="task-1-4" class="task-checkbox" data-task-id="ch1-task-4">
+            <label for="task-1-4">Tôi đã nắm rõ cách sử dụng RelativeLayout và tránh lỗi Circular Dependency.</label>
+          </div>
+        </article>
+
+        <!-- Lesson 1.5 -->
+        <article id="lesson-1-5" class="lesson-card">
+          <div class="lesson-header">
+            <span class="lesson-badge">BÀI 1.5</span>
+            <h3 class="lesson-title">TableLayout &amp; TableRow: Bố Cục Bảng Dữ Liệu</h3>
+          </div>
+
+          <div class="concept-box">
+            <h4>1. Cơ chế hoạt động</h4>
+            <p>
+              <code>TableLayout</code> là một biến thể của <code>LinearLayout</code> nhóm các phần tử thành các hàng và cột tương tự như thẻ <code>&lt;table&gt;</code> trong HTML:
+            </p>
+            <ul>
+              <li>Mỗi hàng của bảng được đại diện bởi một <code>TableRow</code>.</li>
+              <li>Mỗi View nằm trong <code>TableRow</code> là một ô (cell) của cột tương ứng.</li>
+              <li>Số cột tối đa của TableLayout bằng số cột của TableRow có nhiều View nhất.</li>
+            </ul>
+          </div>
+
+          <div class="concept-box">
+            <h4>2. Ba thuộc tính điều khiển cột mạnh mẽ trên TableLayout gốc</h4>
+            <ul>
+              <li><code>android:stretchColumns="0,1"</code>: Chỉ định các cột (đếm từ 0) được phép tự động giãn rộng ra để chiếm trọn chiều rộng của bảng. Dùng <code>*</code> để giãn đều tất cả cột.</li>
+              <li><code>android:shrinkColumns="1"</code>: Cho phép cột thu nhỏ lại nếu nội dung quá dài tránh bị tràn ra khỏi màn hình.</li>
+              <li><code>android:collapseColumns="2"</code>: Ẩn hoàn toàn cột khỏi bảng mà không cần xóa code.</li>
+            </ul>
+          </div>
+
+          <div class="task-item">
+            <input type="checkbox" id="task-1-5" class="task-checkbox" data-task-id="ch1-task-5">
+            <label for="task-1-5">Tôi đã hiểu cách hoạt động của TableLayout và 3 thuộc tính stretch, shrink, collapse cột.</label>
+          </div>
+        </article>
+
+        <!-- Lesson 1.6 -->
+        <article id="lesson-1-6" class="lesson-card">
+          <div class="lesson-header">
+            <span class="lesson-badge">BÀI 1.6</span>
+            <h3 class="lesson-title">ScrollView: Bố Cục Cuộn &amp; Quy Tắc Single Direct Child</h3>
+          </div>
+
+          <div class="concept-box">
+            <h4>1. Quy tắc bất biến: Chỉ duy nhất MỘT phần tử con trực tiếp!</h4>
+            <p>
+              <code>ScrollView</code> là một <code>FrameLayout</code> đặc biệt cho phép nội dung dài hơn màn hình có thể cuộn dọc. Tuy nhiên:
+            </p>
+            <div class="alert-box warning">
+              <strong>Quy tắc sống còn:</strong> <code>ScrollView</code> <strong>CHỈ ĐƯỢC PHÉP CHỨA DUY NHẤT 1 VIEW CON TRỰC TIẾP</strong>! Nếu bạn đặt từ 2 View con trở lên bên trong ScrollView, ứng dụng sẽ quăng ra lỗi:
+              <br><code>IllegalStateException: ScrollView can host only one direct child</code>.
+              <br><strong>Giải pháp:</strong> Luôn bọc toàn bộ các view con bên trong một <code>LinearLayout</code> hoặc <code>ConstraintLayout</code> trước khi đặt vào ScrollView!
+            </div>
+          </div>
+
+          <div class="concept-box">
+            <h4>2. Thuộc tính thần thánh: android:fillViewport="true"</h4>
+            <p>
+              Nếu nội dung bên trong ngắn hơn chiều cao màn hình, nhưng bạn muốn layout con vẫn giãn đầy 100% màn hình (ví dụ: nút "Xác nhận" luôn nằm ở sát đáy màn hình nếu nội dung ngắn, nhưng nếu màn hình bé thì cuộn được), bạn BẮT BUỘC phải thêm <code>android:fillViewport="true"</code> vào <code>ScrollView</code>!
+            </p>
+          </div>
+
+          <div class="task-item">
+            <input type="checkbox" id="task-1-6" class="task-checkbox" data-task-id="ch1-task-6">
+            <label for="task-1-6">Tôi đã ghi nhớ quy tắc 1 con trực tiếp của ScrollView và tác dụng của android:fillViewport="true".</label>
+          </div>
+        </article>
+
+        <!-- Lesson 1.7 -->
+        <article id="lesson-1-7" class="lesson-card">
+          <div class="lesson-header">
+            <span class="lesson-badge">BÀI 1.7</span>
+            <h3 class="lesson-title">Context Trong Android: Phân Biệt Activity Context vs Application Context</h3>
+          </div>
+
+          <div class="concept-box">
+            <h4>1. Context là gì trong kiến trúc Android?</h4>
+            <p>
+              <code>Context</code> là một abstract class đóng vai trò là "chiếc chìa khóa vạn năng" kết nối ứng dụng với môi trường hệ điều hành Android. Context cung cấp quyền truy cập vào tài nguyên (<code>getResources()</code>), khởi chạy Activity (<code>startActivity()</code>), gửi Broadcast (<code>sendBroadcast()</code>), và gọi các System Services (<code>getSystemService()</code>).
+            </p>
+          </div>
+
+          <div class="concept-box">
+            <h4>2. Bảng so sánh toàn diện: Activity Context vs Application Context</h4>
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Tiêu chí</th>
+                    <th>Activity Context (<code>this</code> trong Activity)</th>
+                    <th>Application Context (<code>getApplicationContext()</code>)</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>Vòng đời (Lifecycle)</strong></td>
+                    <td>Gắn liền với chu kỳ sống của một màn hình Activity (sẽ bị hủy khi xoay màn hình hoặc ấn Back).</td>
+                    <td>Gắn liền với toàn bộ tiến trình (Process) ứng dụng; chỉ chết khi ứng dụng bị OS kill hoàn toàn.</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Chứa Theme giao diện?</strong></td>
+                    <td><strong>CÓ</strong> (Chứa Style, Theme, Window Token).</td>
+                    <td><strong>KHÔNG</strong> (Chỉ sử dụng theme mặc định của hệ thống).</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Hiển thị Dialog / Alert?</strong></td>
+                    <td><strong>BẮT BUỘC DÙNG</strong> (Cần Window Token của Activity).</td>
+                    <td><strong>KHÔNG ĐƯỢC PHÉP</strong> (Sẽ ném lỗi <code>BadTokenException</code> gây crash!).</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Bơm giao diện (Inflate Layout)?</strong></td>
+                    <td><strong>NÊN DÙNG</strong> (Để áp dụng đúng Theme/Color của màn hình).</td>
+                    <td>Có thể dùng nhưng thiếu Theme cụ thể của Activity.</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Lưu vào biến Static / Singleton?</strong></td>
+                    <td><strong>TUYỆT ĐỐI KHÔNG!</strong> (Gây ra <em>Memory Leak</em> nghiêm trọng làm Activity không thể giải phóng khỏi RAM).</td>
+                    <td><strong>AN TOÀN</strong> (Vì Application Context tồn tại suốt đời app).</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Mục đích sử dụng chính</strong></td>
+                    <td>Khởi tạo View, Toast, Dialog, Start Activity mới, nạp Layout.</td>
+                    <td>Khởi tạo Database (Room/SQLite), Network Client (Retrofit), SharedPreferences Singleton.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="task-item">
+            <input type="checkbox" id="task-1-7" class="task-checkbox" data-task-id="ch1-task-7">
+            <label for="task-1-7">Tôi đã phân biệt rạch ròi giữa Activity Context và Application Context để tránh rò rỉ bộ nhớ (Memory Leak).</label>
+          </div>
+        </article>
+
+        <!-- Lab 01 -->
+        <div id="lab-01" class="lab-card">
+          <div class="lab-header">
+            <span class="lab-badge">LAB THỰC HÀNH 01</span>
+            <h3 class="lab-title">Xây Dựng Màn Hình Đăng Nhập Hoàn Chỉnh Kết Hợp LinearLayout &amp; RelativeLayout</h3>
+          </div>
+
+          <div class="lab-section">
+            <h4>Mục tiêu bài lab:</h4>
+            <p>Vận dụng phối hợp LinearLayout dọc (để xếp các trường nhập liệu), RelativeLayout (để đặt logo và nút trợ giúp góc trên), và ScrollView có <code>fillViewport="true"</code> để chống che bàn phím ảo.</p>
+          </div>
+
+          <div class="lab-section">
+            <h4>Yêu cầu kỹ thuật:</h4>
+            <ol>
+              <li>Toàn bộ màn hình bọc trong một <code>ScrollView</code> với <code>android:fillViewport="true"</code>.</li>
+              <li>Phần trên cùng dùng <code>RelativeLayout</code>: Title nằm giữa (<code>centerInParent="true"</code>), Icon Help nằm góc trên bên phải (<code>alignParentEnd="true"</code>).</li>
+              <li>Phần thân chứa 2 trường nhập <code>EditText</code> (Email, Password) với gợi ý placeholder rõ ràng.</li>
+              <li>Hàng nút bấm gồm 2 nút: "Quên mật khẩu" và "Đăng nhập" chia theo tỷ lệ 1 : 1 bằng <code>layout_weight="1"</code> và <code>layout_width="0dp"</code>.</li>
+            </ol>
+          </div>
+
+          <button class="solution-toggle-btn">
+            <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+            Xem Giải Pháp Chi Tiết &amp; Phân Tích Mã Nguồn
+          </button>
+          
+          <div class="solution-body">
+            <h5>Mã nguồn tệp XML: <code>res/layout/activity_login.xml</code></h5>
+            <div class="code-wrapper">
+              <button class="copy-code-btn" title="Copy code">Copy</button>
+              <pre><code class="language-xml">&lt;?xml version="1.0" encoding="utf-8"?&gt;
+&lt;ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:fillViewport="true"
+    android:background="#F8FAFC"&gt;
+
+    &lt;LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="24dp"&gt;
+
+        &lt;!-- Phần đầu: Tiêu đề và nút trợ giúp dùng RelativeLayout --&gt;
+        &lt;RelativeLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="32dp"&gt;
+
+            &lt;TextView
+                android:id="@+id/tvHeader"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_centerInParent="true"
+                android:text="ĐĂNG NHẬP"
+                android:textColor="#0F172A"
+                android:textSize="22sp"
+                android:textStyle="bold" /&gt;
+
+            &lt;ImageButton
+                android:id="@+id/btnHelp"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:layout_alignParentEnd="true"
+                android:layout_centerVertical="true"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="Trợ giúp"
+                android:src="@android:drawable/ic_menu_help" /&gt;
+        &lt;/RelativeLayout&gt;
+
+        &lt;!-- Nhập Email --&gt;
+        &lt;TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Địa chỉ Email"
+            android:textColor="#334155"
+            android:textStyle="bold" /&gt;
+
+        &lt;EditText
+            android:id="@+id/edtEmail"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:layout_marginTop="6dp"
+            android:layout_marginBottom="16dp"
+            android:background="@android:drawable/editbox_background"
+            android:hint="vidu@student.edu.vn"
+            android:inputType="textEmailAddress"
+            android:padding="12dp" /&gt;
+
+        &lt;!-- Nhập Password --&gt;
+        &lt;TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Mật khẩu"
+            android:textColor="#334155"
+            android:textStyle="bold" /&gt;
+
+        &lt;EditText
+            android:id="@+id/edtPassword"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:layout_marginTop="6dp"
+            android:layout_marginBottom="24dp"
+            android:background="@android:drawable/editbox_background"
+            android:hint="Nhập tối thiểu 6 ký tự"
+            android:inputType="textPassword"
+            android:padding="12dp" /&gt;
+
+        &lt;!-- Nút bấm chia đôi chiều ngang với weightSum="2" --&gt;
+        &lt;LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:weightSum="2"&gt;
+
+            &lt;Button
+                android:id="@+id/btnForgotPassword"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="8dp"
+                android:layout_weight="1"
+                android:text="Quên MK?" /&gt;
+
+            &lt;Button
+                android:id="@+id/btnLogin"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
+                android:layout_weight="1"
+                android:text="Đăng Nhập" /&gt;
+        &lt;/LinearLayout&gt;
+
+    &lt;/LinearLayout&gt;
+&lt;/ScrollView&gt;</code></pre>
+            </div>
+            <h5>Phân tích kỹ thuật:</h5>
+            <p>
+              1. <code>android:fillViewport="true"</code> đảm bảo LinearLayout bên trong luôn giãn trọn 100% màn hình kể cả trên các thiết bị máy tính bảng màn hình lớn.<br>
+              2. RelativeLayout chỉ được dùng cục bộ ở thanh Header (1 cấp duy nhất) để tận dụng <code>alignParentEnd</code> và <code>centerInParent</code> mà không làm tăng độ sâu cây View toàn cục.<br>
+              3. Cả 2 nút bấm ở hàng cuối đều đặt <code>android:layout_width="0dp"</code> giúp Android bỏ qua bước đo ban đầu, chia tỷ lệ 50-50 hoàn hảo trên mọi độ phân giải.
+            </p>
+          </div>
+        </div>
+
+        <!-- Quiz 01 -->
+        <div id="quiz-01" class="quiz-card" data-correct="2" data-explanation="Khi dùng layout_weight theo chiều ngang (horizontal), đặt layout_width='0dp' giúp kích thước ban đầu = 0, toàn bộ không gian ngang của cha được tính là không gian thừa và chia chính xác theo tỷ lệ trọng số mà không bị ảnh hưởng bởi độ dài chuỗi ký tự bên trong View.">
+          <div class="quiz-header">
+            <span class="badge-quiz">KIỂM TRA NHANH 01</span>
+            <h4 class="quiz-question">Tại sao khi dùng android:layout_weight trong LinearLayout ngang (horizontal), ta BẮT BUỘC phải đặt android:layout_width="0dp"?</h4>
+          </div>
+          <div class="quiz-options">
+            <div class="quiz-option"><span class="opt-letter">A</span> Để nút bấm tự động ẩn đi nếu màn hình quá nhỏ.</div>
+            <div class="quiz-option"><span class="opt-letter">B</span> Vì Android không cho phép để wrap_content trong LinearLayout.</div>
+            <div class="quiz-option"><span class="opt-letter">C</span> Để kích thước ban đầu bằng 0, giúp hệ thống tính toán không gian thừa và chia tỷ lệ chính xác tuyệt đối mà không cần đo đạc lại nội dung chữ bên trong.</div>
+            <div class="quiz-option"><span class="opt-letter">D</span> Để kích hoạt tính năng hỗ trợ đa ngôn ngữ RTL.</div>
+          </div>
+          <button class="quiz-submit-btn">Kiểm Tra Câu Trả Lời</button>
+          <div class="quiz-feedback" style="display: none;"></div>
+        </div>
+
+      </section>

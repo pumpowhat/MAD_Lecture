@@ -1,0 +1,462 @@
+        <!-- ==========================================
+             CHƯƠNG 01: NỀN TẢNG VÀ GIẢI PHẪU ỨNG DỤNG ANDROID
+             ========================================== -->
+        <section id="chapter-01" class="chapter-container">
+          <div class="chapter-header">
+            <div class="chapter-badge">Chương 01 • Bài giảng A03 & A04</div>
+            <h2 class="chapter-title">Nền Tảng Hệ Điều Hành & 4 Trụ Cột Thành Phần Cốt Lõi</h2>
+            <p class="chapter-lead">Khám phá cách Android vận hành trên nhân Linux, cơ chế cách ly bảo mật Sandbox, chuỗi đóng gói từ mã nguồn đến bytecode DEX trên máy ảo ART, và 4 khối cấu tạo (building blocks) cơ bản của mọi app Android.</p>
+          </div>
+
+          <!-- Lesson 1.1 -->
+          <article id="lesson-1-1" class="lesson-card">
+            <div class="lesson-header">
+              <span class="lesson-id">Bài học 1.1</span>
+              <h3 class="lesson-title">Kiến Trúc Android Stack, Công Cụ & Chuỗi Xây Dựng (Build Pipeline)</h3>
+            </div>
+
+            <div class="info-box objectives">
+              <div class="info-box-header">🎯 Mục tiêu bài học</div>
+              <ul>
+                <li>Hiểu rõ 5 tầng kiến trúc phần mềm của nền tảng Android.</li>
+                <li>Nắm bắt chính xác chu kỳ biến đổi từ mã nguồn Kotlin/Java sang DEX, AAB và APK.</li>
+                <li>Phân biệt cơ chế thực thi của máy ảo cổ điển Dalvik VM và máy ảo hiện đại Android Runtime (ART).</li>
+              </ul>
+            </div>
+
+            <div class="concept-grid">
+              <div class="concept-card">
+                <h4 class="concept-title">1. What is it? (Khái niệm)</h4>
+                <p class="step-desc">
+                  Android là một hệ điều hành di động mở phát triển trên nhân Linux kernel. Nó bao gồm hệ điều hành, middleware và các ứng dụng cốt lõi. Ngôn ngữ chính thức được Google khuyến nghị là <strong>Kotlin</strong> (bên cạnh Java và C++). Giao diện hiện đại được xây dựng bằng <strong>Jetpack Compose</strong> (khai báo - declarative) hoặc <strong>Views/XML</strong> (thụ động - imperative). Toàn bộ quá trình biên dịch và giải quyết thư viện phụ thuộc được tự động hóa qua <strong>Gradle</strong>.
+                </p>
+              </div>
+
+              <div class="concept-card">
+                <h4 class="concept-title">2. Why do we need it? (Tại sao cần thiết?)</h4>
+                <p class="step-desc">
+                  Phần cứng thiết bị Android vô cùng đa dạng (CPU 32-bit/64-bit, ARM/x86, hàng nghìn kích thước màn hình và dung lượng RAM khác nhau). Để một phần mềm có thể phân phối và chạy ổn định trên hàng tỷ thiết bị mà không cần biên dịch lại cho từng loại phần cứng, Android sử dụng kiến trúc máy ảo chuẩn hóa và cơ chế phân phối ứng dụng thích ứng thông minh (Dynamic Delivery).
+                </p>
+              </div>
+
+              <div class="concept-card">
+                <h4 class="concept-title">3. How does it work? (Chuỗi Pipeline biên dịch & thực thi)</h4>
+                <p class="step-desc">
+                  Quy trình đóng gói từ mã nguồn đến máy ảo ART trên thiết bị:
+                </p>
+                <div class="diagram-container">
+                  <div class="mermaid">
+flowchart LR
+    A["Mã nguồn Kotlin / Java"] --> B["D8 / R8 Compiler"]
+    C["Tài nguyên XML / Images"] --> D["AAPT2 Tool"]
+    B --> E["classes.dex<br/>(Dalvik Executable)"]
+    D --> F["resources.arsc<br/>+ Compiled XML"]
+    E & F --> G["AAB<br/>(Android App Bundle)"]
+    G -->|"Google Play Dynamic Delivery"| H["Optimized Split APK(s)"]
+    H -->|"Cài đặt qua PackageManager"| I["ART Execution Engine<br/>(AOT + JIT + Profiling)"]
+    
+    style A fill:#e0f2fe,stroke:#0284c7,stroke-width:2px
+    style G fill:#fef3c7,stroke:#d97706,stroke-width:2px
+    style H fill:#dcfce7,stroke:#16a34a,stroke-width:2px
+    style I fill:#f3e8ff,stroke:#7c3aed,stroke-width:2px
+                  </div>
+                  <div class="diagram-caption">Hình 1.1: Chuỗi biên dịch từ mã nguồn sang AAB, APK và máy ảo thực thi ART</div>
+                </div>
+
+                <div class="table-responsive">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Khái niệm</th>
+                        <th>Định nghĩa & Bản chất</th>
+                        <th>Môi trường xuất hiện</th>
+                        <th>Ưu điểm then chốt</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td><strong>AAB (Android App Bundle)</strong></td>
+                        <td>Định dạng <em>xuất bản (publishing format)</em> tải lên Google Play, chứa toàn bộ mã và tài nguyên cho mọi cấu hình. <strong>Không thể cài đặt trực tiếp lên thiết bị!</strong></td>
+                        <td>Google Play Console</td>
+                        <td>Giúp Google Play tự động chia tách thành các gói Split APK nhỏ nhất phù hợp với từng thiết bị, giảm 35-50% dung lượng tải.</td>
+                      </tr>
+                      <tr>
+                        <td><strong>APK (Android Package)</strong></td>
+                        <td>Gói lưu trữ nén (.zip) chứa <code>classes.dex</code>, tài nguyên biên dịch, manifest và chữ ký số. <strong>Định dạng trực tiếp cài đặt lên máy.</strong></td>
+                        <td>Thiết bị vật lý / Giả lập</td>
+                        <td>Chứa đầy đủ mã nhị phân tương thích để PackageManager của Android cài đặt và khởi chạy.</td>
+                      </tr>
+                      <tr>
+                        <td><strong>DEX (Dalvik Executable)</strong></td>
+                        <td>Bytecode đặc thù của Android được tối ưu theo kiến trúc thanh ghi (register-based), gộp chung chuỗi ký tự và lớp vào <code>classes.dex</code>.</td>
+                        <td>Bên trong APK</td>
+                        <td>Nhỏ gọn hơn nhiều so với tập hợp các file <code>.class</code> ngăn xếp (stack-based) của JVM truyền thống.</td>
+                      </tr>
+                      <tr>
+                        <td><strong>ART (Android Runtime)</strong></td>
+                        <td>Máy ảo thực thi hiện đại thay thế Dalvik VM. Sử dụng cơ chế lai: JIT (thông dịch nhanh), AOT (biên dịch trước sang mã máy) và PGO (Profile-Guided Optimization).</td>
+                        <td>Hệ điều hành Android (5.0+)</td>
+                        <td>Khởi động ứng dụng tức thì, tối ưu thời lượng pin, dọn rác (GC) êm dịu không giật lag.</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+              <div class="concept-card">
+                <h4 class="concept-title">4. Common Mistakes (Lỗi thường gặp)</h4>
+                <div class="info-box danger">
+                  <div class="info-box-header">⚠️ Nhầm lẫn tai hại trong thi cử và phỏng vấn</div>
+                  <ul>
+                    <li><strong>Nhầm AAB có thể copy vào điện thoại để cài đặt:</strong> AAB là định dạng lưu trữ trên Google Play, lệnh <code>adb install myapp.aab</code> sẽ bị từ chối ngay. Thiết bị chỉ cài đặt file APK.</li>
+                    <li><strong>Nghĩ rằng Kotlin chạy trực tiếp trên máy ảo Java (JVM) trên điện thoại:</strong> Android KHÔNG chứa JVM của Oracle. Mã Kotlin/Java biên dịch thành bytecode <code>.class</code>, sau đó trình nén D8/R8 tối ưu thành <code>classes.dex</code> để chạy trên <strong>ART</strong>.</li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+
+            <!-- Think First Block -->
+            <div class="think-first-box">
+              <div class="think-first-header">
+                🧠 Câu Hỏi Suy Ngẫm: Tại sao Google chuyển từ Dalvik (JIT hoàn toàn) sang ART (Lai AOT/JIT)?
+              </div>
+              <p class="think-first-prompt">
+                Nếu Dalvik dịch từng dòng bytecode sang mã máy mỗi khi ứng dụng chạy (Just-In-Time), điện thoại phải chịu chi phí tính toán gì về CPU và PIN? Và nếu AOT dịch toàn bộ sang mã máy khi vừa cài đặt (như Android 5.0 ban đầu), nhược điểm của nó là gì?
+              </p>
+              <div class="reveal-actions">
+                <button class="reveal-btn" data-target="think-art-ans">
+                  <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+                  Xem Lời Giải Thích Chuyên Sâu
+                </button>
+              </div>
+              <div class="reveal-content" id="think-art-ans">
+                <strong>Giải thích cơ chế ART hiện đại:</strong><br>
+                1. <em>Với Dalvik (JIT):</em> Mỗi lần mở app, CPU liên tục phải dịch bytecode -> máy nóng, hao pin, giao diện bị giật (frame drop).<br>
+                2. <em>Với AOT thuần túy (Android 5.0):</em> Cài đặt app tốn hàng chục phút, dung lượng chiếm bộ nhớ trong tăng gấp đôi, nâng cấp hệ điều hành mất hàng giờ để "Optimizing apps".<br>
+                3. <em>Giải pháp ART lai (Từ Android 7.0+):</em> Khi cài app, dùng JIT khởi động ngay lập tức. Khi người dùng sử dụng, ART ghi lại hồ sơ (profile) các hàm chạy thường xuyên nhất. Ban đêm khi điện thoại cắm sạc và nhàn rỗi, trình nền <code>dex2oat</code> sẽ biên dịch AOT riêng các hàm "nóng" đó thành mã máy cực nhanh!
+              </div>
+            </div>
+          </article>
+
+          <!-- Lesson 1.2 -->
+          <article id="lesson-1-2" class="lesson-card">
+            <div class="lesson-header">
+              <span class="lesson-id">Bài học 1.2</span>
+              <h3 class="lesson-title">Mô Hình Bảo Mật Linux Sandbox & Tiến Trình Độc Lập</h3>
+            </div>
+
+            <div class="concept-grid">
+              <div class="concept-card">
+                <h4 class="concept-title">1. What is it? (Hộp Cát Bảo Mật - Security Sandbox)</h4>
+                <p class="step-desc">
+                  Mỗi ứng dụng Android chạy bên trong một <strong>hộp cát bảo mật (security sandbox)</strong> riêng biệt trên nền tảng Linux đa người dùng (multi-user Linux). Mặc định, một ứng dụng không thể đọc ghi dữ liệu hoặc can thiệp vào tiến trình của ứng dụng khác nếu không được cấp phép rõ ràng.
+                </p>
+              </div>
+
+              <div class="concept-card">
+                <h4 class="concept-title">2. Cơ chế Hoạt Động Cốt Lõi (3 Nguyên Tắc Bất Di Bất Dịch)</h4>
+                <div class="diagram-container">
+                  <div class="mermaid">
+flowchart TD
+    subgraph LinuxKernel ["Nhân Linux (Multi-User Kernel)"]
+        subgraph AppA ["Ứng Dụng A (UID: 10145)"]
+            P1["Process độc lập"]
+            V1["Instance Máy Ảo ART riêng"]
+            F1["Thư mục /data/data/com.app.a<br/>(Quyền: rwx------ 10145)"]
+        end
+        subgraph AppB ["Ứng Dụng B (UID: 10146)"]
+            P2["Process độc lập"]
+            V2["Instance Máy Ảo ART riêng"]
+            F2["Thư mục /data/data/com.app.b<br/>(Quyền: rwx------ 10146)"]
+        end
+    end
+    F1 -. "CẤM TRUY CẬP (Permission Denied)" .- AppB
+    F2 -. "CẤM TRUY CẬP (Permission Denied)" .- AppA
+                  </div>
+                  <div class="diagram-caption">Hình 1.2: Mô hình cô lập UID và Máy ảo ART giữa các ứng dụng trên Android</div>
+                </div>
+
+                <ul style="padding-left:1.5rem; color:var(--text-muted); line-height:1.7;">
+                  <li><strong>Gán UID riêng biệt:</strong> Khi ứng dụng được cài đặt, hệ điều hành Android tự động cấp phát một mã định danh người dùng Linux duy nhất (User ID - ví dụ: <code>u0_a145</code>). Quyền sở hữu tập tin trong <code>/data/data/&lt;package_name&gt;</code> được khóa chặt theo UID này.</li>
+                  <li><strong>Tiến trình (Process) & Máy ảo độc lập:</strong> Mỗi ứng dụng chạy trong một tiến trình Linux riêng và sở hữu một instance máy ảo ART riêng. Nếu Ứng dụng A bị crash hoặc tràn bộ nhớ OutOfMemory, Ứng dụng B và hệ điều hành hoàn toàn không bị ảnh hưởng.</li>
+                  <li><strong>Trường hợp ngoại lệ (Shared User ID):</strong> Hai ứng dụng có thể cùng chạy chung một tiến trình Linux và truy cập chung dữ liệu nếu và chỉ nếu thỏa mãn đồng thời 2 điều kiện:
+                    <ol>
+                      <li>Khai báo cùng thuộc tính <code>android:sharedUserId</code> trong <code>AndroidManifest.xml</code>.</li>
+                      <li>Được ký bởi cùng một chứng chỉ số nhà phát triển (Developer Certificate Keystore).</li>
+                    </ol>
+                  </li>
+                </ul>
+              </div>
+
+              <div class="concept-card">
+                <h4 class="concept-title">3. Phân Loại Quyền Ứng Dụng (Permissions Model)</h4>
+                <p class="step-desc">
+                  Để truy cập dữ liệu nhạy cảm hoặc phần cứng thiết bị, ứng dụng phải xin quyền:
+                </p>
+                <div class="table-responsive">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Loại Quyền</th>
+                        <th>Đặc điểm & Rủi ro</th>
+                        <th>Cách cấp quyền</th>
+                        <th>Ví dụ tiêu biểu</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td><strong>Normal Permissions</strong></td>
+                        <td>Không gây nguy hại đến sự riêng tư của người dùng hoặc sự vận hành của thiết bị.</td>
+                        <td>Khai báo trong <code>AndroidManifest.xml</code>; hệ thống tự động cấp khi cài đặt.</td>
+                        <td><code>INTERNET</code>, <code>ACCESS_NETWORK_STATE</code>, <code>SET_WALLPAPER</code></td>
+                      </tr>
+                      <tr>
+                        <td><strong>Dangerous / Runtime Permissions</strong></td>
+                        <td>Có thể truy cập dữ liệu cá nhân nhạy cảm hoặc kiểm soát thiết bị phần cứng.</td>
+                        <td>Bắt buộc phải xin phép người dùng qua hộp thoại hệ thống tại <strong>Runtime</strong> (khi chuẩn bị thực hiện hành vi).</td>
+                        <td><code>ACCESS_FINE_LOCATION</code>, <code>CAMERA</code>, <code>READ_CONTACTS</code>, <code>RECORD_AUDIO</code></td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- Lesson 1.3 -->
+          <article id="lesson-1-3" class="lesson-card">
+            <div class="lesson-header">
+              <span class="lesson-id">Bài học 1.3</span>
+              <h3 class="lesson-title">Giải Phẫu Ứng Dụng: 4 Thành Phần Cốt Lõi (Core Building Blocks)</h3>
+            </div>
+
+            <div class="info-box big-picture">
+              <div class="info-box-header">🏛️ The Big Picture: 4 Khối Cấu Trúc Cơ Bản Của Android</div>
+              <p>Mọi ứng dụng Android đều được tạo nên từ 4 thành phần nền tảng (Core Components). Mỗi thành phần đảm nhiệm một vai trò chuyên biệt và có chu kỳ sống riêng biệt:</p>
+            </div>
+
+            <div class="diagram-container">
+              <div class="mermaid">
+flowchart TD
+    subgraph AndroidApp ["Giải Phẫu Ứng Dụng Android (4 Trụ Cột Cốt Lõi)"]
+        Act["1. Activity<br/>(Giao diện người dùng GUI & Tương tác)"]
+        Srv["2. Service<br/>(Tác vụ chạy nền không có UI)"]
+        Br["3. Broadcast Receiver<br/>(Lắng nghe sự kiện hệ thống toàn cục)"]
+        Cp["4. Content Provider<br/>(Kho dữ liệu chia sẻ đa ứng dụng)"]
+    end
+    
+    IntentMsg["Thông điệp Intent (Bất đồng bộ)"] -->|"startActivity()"| Act
+    IntentMsg -->|"startService() / bindService()"| Srv
+    IntentMsg -->|"sendBroadcast()"| Br
+    
+    CR["ContentResolver<br/>(query, insert, update, delete)"] -->|"URI (content://...)"| Cp
+
+    style Act fill:#dbeafe,stroke:#1d4ed8,stroke-width:2px
+    style Srv fill:#fef3c7,stroke:#b45309,stroke-width:2px
+    style Br fill:#dcfce7,stroke:#15803d,stroke-width:2px
+    style Cp fill:#f3e8ff,stroke:#6b21a8,stroke-width:2px
+              </div>
+              <div class="diagram-caption">Hình 1.3: Cơ chế kích hoạt 4 thành phần cốt lõi qua Intent và ContentResolver</div>
+            </div>
+
+            <div class="concept-grid">
+              <!-- Activity -->
+              <div class="concept-card">
+                <h4 class="concept-title">1. Activity Class — Màn Hình Trực Quan</h4>
+                <p class="step-desc">
+                  <strong>Khái niệm:</strong> Tương tự như một Form trên Windows hoặc một Webpage. Một Activity cung cấp đúng một cửa sổ giao diện đồ họa (GUI) cho người dùng để hiển thị và thu thập dữ liệu, kèm theo mã xử lý logic (code-behind).<br>
+                  <strong>Entry Point:</strong> Một ứng dụng thông thường có nhiều Activity, nhưng bắt buộc phải chỉ định đúng một Activity làm điểm vào chính (Main Entry), được cấu hình trong <code>AndroidManifest.xml</code> với:
+                </p>
+                <div class="code-wrapper">
+                  <div class="code-header">
+                    <span class="code-filename">AndroidManifest.xml</span>
+                    <button class="copy-code-btn">Copy</button>
+                  </div>
+                  <pre><code class="language-markup">&lt;activity android:name=".MainActivity" android:exported="true"&gt;
+    &lt;intent-filter&gt;
+        &lt;action android:name="android.intent.action.MAIN" /&gt;
+        &lt;category android:name="android.intent.category.LAUNCHER" /&gt;
+    &lt;/intent-filter&gt;
+&lt;/activity&gt;</code></pre>
+                </div>
+              </div>
+
+              <!-- Service -->
+              <div class="concept-card">
+                <h4 class="concept-title">2. Service Class — Công Nhân Chạy Nền Không UI</h4>
+                <p class="step-desc">
+                  <strong>Khái niệm:</strong> Thành phần chạy ngầm dưới nền, hoàn toàn không cung cấp giao diện người dùng (ví dụ: phát nhạc khi tắt màn hình, đồng bộ dữ liệu đám mây, theo dõi GPS cuốc xe).<br>
+                  <strong>Hai dạng chính:</strong>
+                  <ul style="padding-left:1.5rem; margin-top:0.4rem;">
+                    <li><strong>Foreground Service:</strong> Thực hiện tác vụ quan trọng mà người dùng phải nhận biết được. Bắt buộc phải gắn liền với một thông báo thường trực (Persistent Notification) trên thanh trạng thái (status bar). Ví dụ: Trình phát nhạc Spotify.</li>
+                    <li><strong>Bound Service:</strong> Hoạt động theo mô hình Client-Server. Cho phép các Activity hoặc thành phần khác kết nối (bind) vào để gọi trực tiếp các phương thức IPC thông qua đối tượng <code>IBinder</code>.</li>
+                  </ul>
+                </p>
+              </div>
+
+              <!-- Broadcast Receiver -->
+              <div class="concept-card">
+                <h4 class="concept-title">3. Broadcast Receiver Class — Tai Lắng Nghe Sự Kiện Toàn Cục</h4>
+                <p class="step-desc">
+                  <strong>Khái niệm:</strong> Bộ lắng nghe chuyên dụng đợi các thông điệp phát thanh (broadcasts) từ hệ điều hành hoặc ứng dụng khác (ví dụ: pin yếu <code>ACTION_BATTERY_LOW</code>, mất mạng WiFi, có cuộc gọi đến, cắm tai nghe).<br>
+                  <strong>Đặc điểm:</strong> Hoàn toàn không có UI. Khi sự kiện xảy ra khớp với bộ lọc (filter), phương thức <code>onReceive()</code> được kích hoạt trong tối đa vài giây để gửi Notification hoặc khởi động một Service/Activity.
+                </p>
+              </div>
+
+              <!-- Content Provider -->
+              <div class="concept-card">
+                <h4 class="concept-title">4. Content Provider Class — Cầu Nối Chia Sẻ Dữ Liệu</h4>
+                <p class="step-desc">
+                  <strong>Khái niệm:</strong> Thành phần trừu tượng hóa kho dữ liệu bền vững (thường là SQLite database nội bộ) và cung cấp giao diện chuẩn CRUD để chia sẻ an toàn cho các ứng dụng khác.<br>
+                  <strong>Cách truy cập:</strong> Ứng dụng ngoài không thể chạm vào SQLite file của ứng dụng khác, mà phải thông qua <code>ContentResolver</code> cùng địa chỉ định danh <code>content://</code> (URI). Ví dụ truy cập danh bạ hệ thống: <code>content://contacts/people</code>.
+                </p>
+              </div>
+            </div>
+          </article>
+
+          <!-- Lab 01 -->
+          <div id="lab-01" class="lab-card">
+            <div class="lab-header">
+              <div class="lab-meta">
+                <span class="lab-tag">Thực Hành Cấp Độ 1 • Cơ Bản (Starter)</span>
+                <h3 class="lab-title">Lab 01: Ứng Dụng Chuyển Đổi Tiền Tệ (Currency Converter)</h3>
+              </div>
+              <span class="badge badge-success">Thời lượng: 25 phút</span>
+            </div>
+
+            <div class="info-box objectives">
+              <div class="info-box-header">🎯 Mục tiêu Lab</div>
+              <p>Hiện thực hóa dự án <strong>Example1 (Slide A03) & A02_Kotlin-Starter</strong>: làm chủ cách tương tác giữa file giao diện ConstraintLayout XML và mã nguồn Kotlin, bắt sự kiện click nút bấm, định dạng số thập phân tiền tệ bằng DecimalFormat, và bảo vệ chống crash ứng dụng khi người dùng nhập sai.</p>
+            </div>
+
+            <h4 class="lab-section-title">📋 Kịch Bản & Yêu Cầu Kỹ Thuật</h4>
+            <p>Xây dựng màn hình chuyển đổi tiền tệ từ USD sang Đồng Việt Nam (VND) và Đô la Canada (CAD) với tỷ giá cố định:</p>
+            <ul>
+              <li><strong>1 USD = 23,172.50 VND</strong></li>
+              <li><strong>1 USD = 1.32 CAD</strong></li>
+            </ul>
+
+            <div class="task-list">
+              <div class="task-item">
+                <input type="checkbox" class="task-checkbox" data-task-id="lab1-t1">
+                <div class="task-label"><strong>Nhiệm vụ 1:</strong> Thiết kế layout <code>activity_main.xml</code> sử dụng ConstraintLayout với các ID: <code>etUSD</code>, <code>etCAD</code>, <code>etVND</code>, <code>btnConvert</code>, <code>btnClear</code>.</div>
+              </div>
+              <div class="task-item">
+                <input type="checkbox" class="task-checkbox" data-task-id="lab1-t2">
+                <div class="task-label"><strong>Nhiệm vụ 2:</strong> Ánh xạ các Widget bằng <code>findViewById</code> trong <code>onCreate()</code> hoặc khai báo an toàn.</div>
+              </div>
+              <div class="task-item">
+                <input type="checkbox" class="task-checkbox" data-task-id="lab1-t3">
+                <div class="task-label"><strong>Nhiệm vụ 3:</strong> Xử lý sự kiện <code>btnConvert.setOnClickListener</code>: đọc số tiền USD, nhân với tỷ giá, định dạng bằng <code>DecimalFormat("###,###,###,###.##")</code> và hiển thị ra <code>etCAD</code>, <code>etVND</code>.</div>
+              </div>
+              <div class="task-item">
+                <input type="checkbox" class="task-checkbox" data-task-id="lab1-t4">
+                <div class="task-label"><strong>Nhiệm vụ 4:</strong> Xử lý nút <code>btnClear</code> để xóa trắng toàn bộ 3 ô nhập liệu. Bổ sung kiểm tra ngoại lệ chống crash nếu người dùng nhấn Convert khi ô USD rỗng!</div>
+              </div>
+            </div>
+
+            <!-- Solution Container -->
+            <div class="solution-container">
+              <button class="solution-toggle-btn">
+                <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+                Xem Lời Giải Chi Tiết & Mã Nguồn Chuẩn Hóa
+              </button>
+              <div class="solution-body">
+                <div class="code-wrapper">
+                  <div class="code-header">
+                    <span class="code-filename">MainActivity.kt (Refactored & Production Ready)</span>
+                    <button class="copy-code-btn">Copy</button>
+                  </div>
+                  <pre><code class="language-kotlin">package com.hd.a02_kotlin
+
+import android.os.Bundle
+import android.widget.Button
+import android.widget.EditText
+import android.widget.Toast
+import androidx.activity.enableEdgeToEdge
+import androidx.appcompat.app.AppCompatActivity
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
+import java.text.DecimalFormat
+
+class MainActivity : AppCompatActivity() {
+    // Định dạng số tiền tệ chuẩn có dấu phân cách hàng nghìn
+    private val usaDf = DecimalFormat("###,###,###,###.##")
+    private val usd2cad = 1.32
+    private val usd2vnd = 23172.50
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        enableEdgeToEdge() // Hỗ trợ hiển thị tràn viền chuẩn Android hiện đại
+        setContentView(R.layout.activity_main)
+
+        // Xử lý WindowInsets để giao diện không bị thanh StatusBar/NavigationBar che khuất
+        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main)) { v, insets ->
+            val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
+            v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom)
+            insets
+        }
+
+        // 1. Ánh xạ View từ layout XML
+        val etUSD = findViewById&lt;EditText&gt;(R.id.etUSD)
+        val etCAD = findViewById&lt;EditText&gt;(R.id.etCAD)
+        val etVND = findViewById&lt;EditText&gt;(R.id.etVND)
+        val btnConvert = findViewById&lt;Button&gt;(R.id.btnConvert)
+        val btnClear = findViewById&lt;Button&gt;(R.id.btnClear)
+
+        // 2. Bắt sự kiện Chuyển đổi
+        btnConvert.setOnClickListener {
+            val inputStr = etUSD.text.toString().trim()
+            if (inputStr.isEmpty()) {
+                Toast.makeText(this, "Vui lòng nhập số tiền USD!", Toast.LENGTH_SHORT).show()
+                return@setOnClickListener
+            }
+
+            try {
+                val usdVal = inputStr.toDouble()
+                val cadVal = usdVal * usd2cad
+                val vndVal = usdVal * usd2vnd
+
+                etCAD.setText(usaDf.format(cadVal))
+                etVND.setText(usaDf.format(vndVal))
+            } catch (e: NumberFormatException) {
+                Toast.makeText(this, "Định dạng số không hợp lệ!", Toast.LENGTH_SHORT).show()
+            }
+        }
+
+        // 3. Bắt sự kiện Xóa dữ liệu (khắc phục lỗi lặp biến trong slide gốc)
+        btnClear.setOnClickListener {
+            etUSD.text.clear()
+            etCAD.text.clear()
+            etVND.text.clear()
+            etUSD.requestFocus() // Đưa con trỏ quay lại ô USD
+        }
+    }
+}</code></pre>
+                </div>
+                <div class="solution-explanation">
+                  <strong>Phân Tích Giải Thuật & Lỗi Sửa Từ Slide:</strong><br>
+                  • <em>Phát hiện lỗi slide gốc (Slide A03, trang 8 & 9):</em> Trong slide của giảng viên, nút clear bị viết lặp hai lần <code>cadET!!.setText("")</code> mà quên xóa <code>usdET</code>! Code chuẩn đã sửa thành <code>etUSD.text.clear()</code>.<br>
+                  • <em>Tránh toán tử <code>!!</code> (Not-null assertion):</em> Trong slide cũ dùng <code>usdET!!.text</code> có nguy cơ văng <code>NullPointerException</code>. Bằng cách gán biến cục bộ ngay trong <code>onCreate()</code>, ta loại bỏ hoàn toàn các toán tử nguy hiểm <code>!!</code>.<br>
+                  • <em>Chống Crash:</em> Bọc khối chuyển đổi chuỗi <code>inputStr.toDouble()</code> trong <code>try-catch</code> và kiểm tra <code>isEmpty()</code> đảm bảo app không bao giờ bị dừng đột ngột (ANR/Crash).
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Quiz 01 -->
+          <div id="quiz-01" class="quiz-card" data-correct="2" data-explanation="AAB là gói xuất bản cho Google Play Store, hoàn toàn KHÔNG THỂ cài đặt hoặc thực thi trực tiếp trên thiết bị Android! Google Play sẽ sử dụng AAB để tách và xuất ra các file Split APK tối ưu cho từng loại màn hình và CPU của người dùng.">
+            <div class="quiz-header">
+              <span class="quiz-badge">Kiểm tra nhanh 01 • Fundamentals</span>
+              <h4 class="quiz-question">Phát biểu nào sau đây về gói ứng dụng Android (AAB vs APK) là ĐÚNG?</h4>
+            </div>
+            <div class="quiz-options">
+              <div class="quiz-option">A. File AAB có thể copy vào điện thoại và người dùng mở lên để cài đặt trực tiếp như file APK.</div>
+              <div class="quiz-option">B. ART thực thi trực tiếp các file .java và .class mà không cần thông qua file DEX.</div>
+              <div class="quiz-option">C. AAB chỉ là định dạng xuất bản trên Google Play; thiết bị vật lý chỉ cài đặt và thực thi các file APK được sinh ra từ AAB.</div>
+              <div class="quiz-option">D. Mỗi ứng dụng Android chạy chung một Linux User ID (UID) để tiết kiệm tài nguyên bộ nhớ RAM.</div>
+            </div>
+            <button class="quiz-submit-btn">Kiểm Tra Câu Trả Lời</button>
+            <div class="quiz-feedback"></div>
+          </div>
+        </section>

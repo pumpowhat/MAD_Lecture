@@ -1,0 +1,370 @@
+      <!-- ===================================================================
+           CHAPTER 8: FINAL REVIEW & CAPSTONE CHALLENGE
+           =================================================================== -->
+      <section id="ch8-review" class="chapter-wrapper">
+        <div class="chapter-header">
+          <div class="chapter-meta">
+            <span class="chapter-tag">CHƯƠNG 08</span>
+            <span class="chapter-reading-time">Ôn tập tổng thể • 15 Câu hỏi phỏng vấn • Đồ án Capstone</span>
+          </div>
+          <h2 class="chapter-title">Tổng Ôn Tập Kiến Thức, 15 Câu Hỏi Phỏng Vấn &amp; Đồ Án Capstone</h2>
+          <p class="chapter-desc">
+            Sơ đồ tư duy toàn bộ hệ thống kiến thức Tuần 04-A, bộ 15 câu hỏi ôn thi và phỏng vấn tuyển dụng Android Developer kèm đáp án phân tích chi tiết, bài kiểm tra tổng hợp cuối khóa và thử thách nâng cao Capstone Project.
+          </p>
+        </div>
+
+        <!-- Master Knowledge Graph -->
+        <article id="review-mindmap" class="lesson-card">
+          <div class="lesson-header">
+            <span class="lesson-badge">SƠ ĐỒ TỔNG THỂ</span>
+            <h3 class="lesson-title">Bản Đồ Mối Quan Hệ Giữa Các Thành Phần Trong Tuần 04-A</h3>
+          </div>
+          <div class="mermaid">
+graph TD
+  Source["Dữ Liệu Thô (Data Source)\nArrayList / SQLite / File"] --> Adapter["Adapter Pattern\nBaseAdapter / ArrayAdapter"]
+  Adapter --> AdapterView["Họ AdapterView\nListView / GridView / Spinner"]
+
+  Adapter --> Recycling["Tối Ưu Hóa Giao Diện\nconvertView != null"]
+  Recycling --> ViewHolder["Mẫu Thiết Kế ViewHolder\nLưu view.tag, triệt tiêu findViewById"]
+
+  DynamicUI["Dynamic UI Layout\nHorizontalScrollView"] --> Inflation["LayoutInflater.inflate()\nSinh View động trong vòng lặp"]
+  Inflation --> Mutate["Drawable.mutate()\nCô lập trạng thái màu sắc"]
+  Mutate --> CSet["ConstraintSet Engine\nconnect(), centerVertically()"]
+
+  Storage["Lưu Trữ Bền Vững (Storage)"] --> Raw["res/raw/\nopenRawResource() (Chỉ đọc)"]
+  Storage --> Internal["Internal Storage\nopenFileOutput / openFileInput"]
+  Storage --> SD["SD Card\nRuntime Permissions"]
+
+  Internal --> AppCase["Đồ Án Homework 01\nStudent Management App CRUD"]
+  ViewHolder --> AppCase
+  CSet --> AppCase
+
+  style Source fill:#e0e7ff,stroke:#6366f1,stroke-width:2px
+  style Adapter fill:#ecfdf5,stroke:#10b981,stroke-width:2px
+  style ViewHolder fill:#fef3c7,stroke:#f59e0b,stroke-width:2px
+  style AppCase fill:#ede9fe,stroke:#8b5cf6,stroke-width:3px
+          </div>
+        </article>
+
+        <!-- 15 Comprehensive Exam & Interview Questions -->
+        <article id="review-qa" class="lesson-card">
+          <div class="lesson-header">
+            <span class="lesson-badge">BỘ CÂU HỎI PHỎNG VẤN</span>
+            <h3 class="lesson-title">15 Câu Hỏi Ôn Thi &amp; Phỏng Vấn Kỹ Thuật Android Chuyên Sâu</h3>
+          </div>
+          <p class="section-intro">
+            Nhấn vào từng câu hỏi để xem phần phân tích kỹ thuật chuẩn kiến trúc do các kỹ sư kỳ cựu biên soạn:
+          </p>
+
+          <div class="qa-accordion">
+
+            <!-- Q1 -->
+            <div class="qa-item">
+              <button class="qa-question-btn reveal-btn" data-target="w4a-qa-ans-1">
+                <span class="qa-num">Q01</span>
+                <span class="qa-text">Trình bày kiến trúc mẫu thiết kế Adapter Pattern trong Android và vai trò của 3 trụ cột?</span>
+                <span class="qa-toggle-icon">Xem đáp án</span>
+              </button>
+              <div id="w4a-qa-ans-1" class="reveal-content qa-answer">
+                <p>
+                  <strong>Đáp án chi tiết:</strong> Adapter Pattern trong Android giải quyết bài toán phân tách độc lập giữa <strong>Nguồn Dữ Liệu (Data)</strong> và <strong>Giao Diện Hiển Thị (View)</strong>:
+                </p>
+                <ol>
+                  <li><strong>Data Source:</strong> Chứa dữ liệu nghiệp vụ (Mảng, List, Con trỏ Cursor cơ sở dữ liệu).</li>
+                  <li><strong>Adapter:</strong> Đóng vai trò là cây cầu nối (Bridge/Translator). Nhiệm vụ của nó là nạp layout dòng từ XML, chuyển đổi đối tượng dữ liệu thành View trực quan, và xử lý cơ chế tái sử dụng ô nhớ.</li>
+                  <li><strong>AdapterView:</strong> Là một ViewGroup (ListView, GridView, Spinner) quản lý hiển thị cuộn và nhận sự kiện tương tác của người dùng.</li>
+                </ol>
+              </div>
+            </div>
+
+            <!-- Q2 -->
+            <div class="qa-item">
+              <button class="qa-question-btn reveal-btn" data-target="w4a-qa-ans-2">
+                <span class="qa-num">Q02</span>
+                <span class="qa-text">Tại sao ArrayAdapter&lt;T&gt; mặc định lại tự động gọi hàm toString() và điều gì xảy ra nếu quên override trên Custom Model?</span>
+                <span class="qa-toggle-icon">Xem đáp án</span>
+              </button>
+              <div id="w4a-qa-ans-2" class="reveal-content qa-answer">
+                <p>
+                  <code>ArrayAdapter&lt;T&gt;</code> được thiết kế theo tiêu chí <em>"A Data Beautifier"</em>. Trong mã nguồn của Android SDK, khi nhận một đối tượng kiểu <code>T</code>, nó tự động gọi <code>item.toString()</code> để gán vào TextView bên trong layout dòng.
+                </p>
+                <p>
+                  Nếu bạn truyền một đối tượng tùy biến (như <code>Student</code>) mà không override <code>toString()</code>, hàm <code>toString()</code> mặc định của lớp <code>java.lang.Object</code> sẽ được thực thi và trả về chuỗi dạng: <code>ClassName@HashCode</code> (ví dụ: <code>com.example.Student@3a5f82</code>), làm giao diện hiển thị các chuỗi mã băm vô nghĩa!
+                </p>
+              </div>
+            </div>
+
+            <!-- Q3 -->
+            <div class="qa-item">
+              <button class="qa-question-btn reveal-btn" data-target="w4a-qa-ans-3">
+                <span class="qa-num">Q03</span>
+                <span class="qa-text">Giải thích ý nghĩa và sự khác biệt giữa 4 tham số trong setOnItemClickListener { parent, view, position, id -> }?</span>
+                <span class="qa-toggle-icon">Xem đáp án</span>
+              </button>
+              <div id="w4a-qa-ans-3" class="reveal-content qa-answer">
+                <ul>
+                  <li><code>parent</code> (AdapterView&lt;*&gt;): Bản thân đối tượng ListView/GridView chứa item vừa chạm vào.</li>
+                  <li><code>view</code> (View): Chính là View cụ thể đại diện cho dòng vừa được bấm.</li>
+                  <li><code>position</code> (Int): <strong>Chỉ số vị trí (0-based)</strong> của item trong danh sách dữ liệu của Adapter. Đây là biến quan trọng nhất để lấy dữ liệu <code>list[position]</code>.</li>
+                  <li><code>id</code> (Long): Hàng số định danh dòng được trả về từ <code>adapter.getItemId(position)</code> (thường là khóa chính trong cơ sở dữ liệu).</li>
+                </ul>
+              </div>
+            </div>
+
+            <!-- Q4 -->
+            <div class="qa-item">
+              <button class="qa-question-btn reveal-btn" data-target="w4a-qa-ans-4">
+                <span class="qa-num">Q04</span>
+                <span class="qa-text">Tại sao việc đặt android:layout_height="wrap_content" cho ListView bị coi là một lỗi hiệu năng nghiêm trọng?</span>
+                <span class="qa-toggle-icon">Xem đáp án</span>
+              </button>
+              <div id="w4a-qa-ans-4" class="reveal-content qa-answer">
+                <p>
+                  Khi đặt <code>wrap_content</code>, ListView không thể biết trước chiều cao của nó là bao nhiêu. Do đó, hệ thống Android buộc phải duyệt qua và gọi <code>getView()</code> trên <strong>TOÀN BỘ các item</strong> trong Adapter ngay khi vừa khởi tạo để đo tổng chiều cao.
+                </p>
+                <p>
+                  Nếu danh sách có 1,000 hoặc 10,000 item, hàng nghìn View sẽ bị nạp và đo đạc cùng lúc, làm đóng băng UI Thread và dẫn tới lỗi <em>Application Not Responding (ANR)</em>. Luôn luôn đặt <code>match_parent</code> hoặc <code>0dp</code> cho chiều cao ListView.
+                </p>
+              </div>
+            </div>
+
+            <!-- Q5 -->
+            <div class="qa-item">
+              <button class="qa-question-btn reveal-btn" data-target="w4a-qa-ans-5">
+                <span class="qa-num">Q05</span>
+                <span class="qa-text">Tham số convertView trong getView() hoạt động như thế nào? Giải thích cơ chế Scrap Heap của Android?</span>
+                <span class="qa-toggle-icon">Xem đáp án</span>
+              </button>
+              <div id="w4a-qa-ans-5" class="reveal-content qa-answer">
+                <p>
+                  Trên màn hình điện thoại chỉ đủ chỗ hiển thị khoảng 6-8 dòng. Khi người dùng cuộn danh sách lên trên, dòng số 0 trôi ra khỏi màn hình. Thay vì tiêu hủy dòng 0 (làm tốn công Garbage Collector dọn RAM), Android đưa nó vào một ngăn chứa gọi là <strong>Scrap Heap (Bể phế liệu tái chế)</strong>.
+                </p>
+                <p>
+                  Khi dòng số 9 chuẩn bị xuất hiện ở đáy màn hình, Android lấy chính chiếc vỏ của dòng số 0 đưa lại vào tham số <code>convertView</code>. Lập trình viên kiểm tra <code>if (convertView != null)</code> để tái sử dụng ngay đối tượng View có sẵn này, chỉ cần gán lại chữ và ảnh mới mà không phải nạp tệp XML lại từ đầu!
+                </p>
+              </div>
+            </div>
+
+            <!-- Q6 -->
+            <div class="qa-item">
+              <button class="qa-question-btn reveal-btn" data-target="w4a-qa-ans-6">
+                <span class="qa-num">Q06</span>
+                <span class="qa-text">Trình bày cấu trúc mẫu thiết kế ViewHolder Pattern và lý do nó giúp ứng dụng đạt mượt mà 60fps?</span>
+                <span class="qa-toggle-icon">Xem đáp án</span>
+              </button>
+              <div id="w4a-qa-ans-6" class="reveal-content qa-answer">
+                <p>
+                  Mặc dù <code>convertView</code> giúp tái sử dụng ô nhớ của dòng, nhưng bên trong dòng đó vẫn chứa nhiều View con (TextView, ImageView). Lệnh <code>findViewById()</code> phải duyệt đệ quy cây phân cấp View theo chiều sâu, vốn rất đắt đỏ về chu kỳ CPU.
+                </p>
+                <p>
+                  <strong>ViewHolder Pattern:</strong> Định nghĩa một lớp tĩnh giữ sẵn các con trỏ trực tiếp đến <code>TextView</code>, <code>ImageView</code>. Khi tạo dòng lần đầu, ta lưu ViewHolder này vào <code>view.tag = holder</code>. Ở các lần tái sử dụng sau, chỉ cần gọi <code>val holder = view.tag as ViewHolder</code> để truy xuất ngay lập tức mà không tốn một lần gọi <code>findViewById()</code> nào, giảm thời gian render mỗi frame xuống dưới 16ms!
+                </p>
+              </div>
+            </div>
+
+            <!-- Q7 -->
+            <div class="qa-item">
+              <button class="qa-question-btn reveal-btn" data-target="w4a-qa-ans-7">
+                <span class="qa-num">Q07</span>
+                <span class="qa-text">Khi gọi LayoutInflater.inflate(resource, parent, false), tại sao tham số attachToRoot phải là false trong getView()?</span>
+                <span class="qa-toggle-icon">Xem đáp án</span>
+              </button>
+              <div id="w4a-qa-ans-7" class="reveal-content qa-answer">
+                <p>
+                  Nếu bạn truyền <code>attachToRoot = true</code>, View vừa nạp sẽ ngay lập tức bị ép gắn trực tiếp vào <code>parent</code> (tức là ViewGroup AdapterView).
+                </p>
+                <p>
+                  Tuy nhiên, AdapterView đã có cơ chế quản lý vòng đời và tự tay gắn View con theo thuật toán riêng của nó. Nếu bạn tự ý gắn vào trước, hệ thống sẽ ném ra ngoại lệ:
+                  <br><code>IllegalStateException: The specified child already has a parent. You must call removeView() on the child's parent first</code>.
+                  <br>Do đó, luôn truyền <code>false</code> để nạp View kèm theo LayoutParams của parent nhưng chưa gắn vào cây.
+                </p>
+              </div>
+            </div>
+
+            <!-- Q8 -->
+            <div class="qa-item">
+              <button class="qa-question-btn reveal-btn" data-target="w4a-qa-ans-8">
+                <span class="qa-num">Q08</span>
+                <span class="qa-text">Tại sao HorizontalScrollView chỉ cho phép chứa duy nhất 1 ViewGroup con trực tiếp?</span>
+                <span class="qa-toggle-icon">Xem đáp án</span>
+              </button>
+              <div id="w4a-qa-ans-8" class="reveal-content qa-answer">
+                <p>
+                  <code>HorizontalScrollView</code> kế thừa từ <code>FrameLayout</code> và thuật toán đo đạc cuộn ngang của nó được thiết kế dựa trên giả định rằng nó chỉ quản lý dịch chuyển một phần tử con độc nhất.
+                </p>
+                <p>
+                  Nếu bạn đặt 2 View con trực tiếp trở lên bên trong HorizontalScrollView, ứng dụng sẽ báo lỗi lúc biên dịch hoặc ném ngoại lệ <code>IllegalStateException: HorizontalScrollView can host only one direct child</code> khi khởi chạy. Để chứa nhiều View, bắt buộc phải bọc chúng trong một <code>ConstraintLayout</code> hoặc <code>LinearLayout</code> trước.
+                </p>
+              </div>
+            </div>
+
+            <!-- Q9 -->
+            <div class="qa-item">
+              <button class="qa-question-btn reveal-btn" data-target="w4a-qa-ans-9">
+                <span class="qa-num">Q09</span>
+                <span class="qa-text">Trong Demo 8.7 (Bộ chọn màu), tại sao bắt buộc phải gọi btn.background.mutate() trước khi đổi màu nền?</span>
+                <span class="qa-toggle-icon">Xem đáp án</span>
+              </button>
+              <div id="w4a-qa-ans-9" class="reveal-content qa-answer">
+                <p>
+                  Để tối ưu dung lượng RAM, hệ điều hành Android tự động cho phép mọi View nạp từ cùng một tài nguyên XML (<code>@drawable/btn_background</code>) chia sẻ chung một vùng nhớ trạng thái (<code>ConstantState</code>).
+                </p>
+                <p>
+                  Nếu không gọi <code>.mutate()</code>, khi bạn gọi <code>setColor()</code> để đổi màu cho nút bấm thứ nhất, trạng thái dùng chung bị thay đổi khiến <strong>toàn bộ tất cả các nút bấm còn lại trên màn hình cũng bị đổi màu theo</strong>! Lệnh <code>mutate()</code> cô lập trạng thái đồ họa của riêng View đó, đảm bảo tính độc lập.
+                </p>
+              </div>
+            </div>
+
+            <!-- Q10 -->
+            <div class="qa-item">
+              <button class="qa-question-btn reveal-btn" data-target="w4a-qa-ans-10">
+                <span class="qa-num">Q10</span>
+                <span class="qa-text">ConstraintSet giải quyết bài toán liên kết các View được sinh động lúc runtime như thế nào?</span>
+                <span class="qa-toggle-icon">Xem đáp án</span>
+              </button>
+              <div id="w4a-qa-ans-10" class="reveal-content qa-answer">
+                <p>
+                  Khi các View được tạo động bằng code (như vòng lặp nạp 9 nút màu), chúng chưa hề có các ràng buộc vị trí trong XML. Nếu không xử lý, chúng sẽ nằm đè lên nhau ở tọa độ (0, 0).
+                </p>
+                <p>
+                  <code>ConstraintSet</code> cho phép sao chép cấu trúc layout hiện tại bằng <code>clone(content)</code>, sau đó dùng các lệnh <code>connect()</code> và <code>centerVertically()</code> để móc xích mép End của nút trước vào mép Start của nút sau với khoảng cách lề định sẵn, rồi áp dụng bằng <code>applyTo(content)</code>.
+                </p>
+              </div>
+            </div>
+
+            <!-- Q11 -->
+            <div class="qa-item">
+              <button class="qa-question-btn reveal-btn" data-target="w4a-qa-ans-11">
+                <span class="qa-num">Q11</span>
+                <span class="qa-text">So sánh việc đọc tệp từ res/raw/ với việc đọc tệp từ thư mục Internal Storage (/data/data/.../files/)?</span>
+                <span class="qa-toggle-icon">Xem đáp án</span>
+              </button>
+              <div id="w4a-qa-ans-11" class="reveal-content qa-answer">
+                <ul>
+                  <li><strong><code>res/raw/</code>:</strong> Tệp được đóng gói cố định trong gói APK, được cấp mã Hex trong <code>R.java</code>, và là <strong>CHỈ ĐỌC (Read-Only)</strong>. Ứng dụng không thể ghi đè hay sửa đổi nội dung tệp này. Thích hợp cho dữ liệu mẫu ban đầu.</li>
+                  <li><strong>Internal Storage (files/):</strong> Tệp nằm trong bộ nhớ riêng của thiết bị, truy xuất qua <code>openFileOutput</code> / <code>openFileInput</code>, và hỗ trợ <strong>CẢ ĐỌC VÀ GHI (Read/Write)</strong>. Thích hợp cho việc lưu trữ dữ liệu cá nhân hóa (danh sách sinh viên).</li>
+                </ul>
+              </div>
+            </div>
+
+            <!-- Q12 -->
+            <div class="qa-item">
+              <button class="qa-question-btn reveal-btn" data-target="w4a-qa-ans-12">
+                <span class="qa-num">Q12</span>
+                <span class="qa-text">Tại sao onPause() và onStart() lại là hai vị trí lý tưởng nhất để tự động lưu và khôi phục dữ liệu tệp tin?</span>
+                <span class="qa-toggle-icon">Xem đáp án</span>
+              </button>
+              <div id="w4a-qa-ans-12" class="reveal-content qa-answer">
+                <p>
+                  <code>onPause()</code> là phương thức luôn được hệ thống đảm bảo thực thi ngay trước khi Activity bị mất tiêu điểm (người dùng chuyển sang app khác, có cuộc gọi đến, hoặc bấm nút Home). Nếu lưu ở <code>onDestroy()</code>, hệ thống có thể tiêu diệt tiến trình ngay khi thiếu RAM mà không gọi onDestroy, dẫn tới mất trắng dữ liệu!
+                </p>
+                <p>
+                  <code>onStart()</code> là thời điểm Activity vừa quay trở lại trạng thái nhìn thấy được trước mắt người dùng, rất thích hợp để mở tệp đọc và nạp lại dữ liệu mới nhất lên giao diện.
+                </p>
+              </div>
+            </div>
+
+            <!-- Q13 -->
+            <div class="qa-item">
+              <button class="qa-question-btn reveal-btn" data-target="w4a-qa-ans-13">
+                <span class="qa-num">Q13</span>
+                <span class="qa-text">Trình bày quy trình xin quyền Runtime Permission khi truy xuất thẻ nhớ ngoài (SD Card) theo Slide Practice 01?</span>
+                <span class="qa-toggle-icon">Xem đáp án</span>
+              </button>
+              <div id="w4a-qa-ans-13" class="reveal-content qa-answer">
+                <ol>
+                  <li>Khai báo <code>&lt;uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE"/&gt;</code> trong <code>AndroidManifest.xml</code>.</li>
+                  <li>Kiểm tra quyền trước khi ghi: <code>ContextCompat.checkSelfPermission(...) == PERMISSION_GRANTED</code>.</li>
+                  <li>Nếu chưa có quyền, gọi <code>ActivityCompat.requestPermissions(this, permissions, requestCode)</code> để hệ thống hiển thị popup cho người dùng chọn Cho phép / Từ chối.</li>
+                  <li>Ghi đè hàm <code>onRequestPermissionsResult()</code> để bắt kết quả: Nếu người dùng cấp quyền thì tiến hành ghi tệp; nếu từ chối thì thông báo lỗi.</li>
+                </ol>
+              </div>
+            </div>
+
+            <!-- Q14 -->
+            <div class="qa-item">
+              <button class="qa-question-btn reveal-btn" data-target="w4a-qa-ans-14">
+                <span class="qa-num">Q14</span>
+                <span class="qa-text">Trong Homework 01, tại sao định dạng phân tách bằng dấu gạch đứng (Pipe |) lại được ưu tiên khi lưu tệp văn bản?</span>
+                <span class="qa-toggle-icon">Xem đáp án</span>
+              </button>
+              <div id="w4a-qa-ans-14" class="reveal-content qa-answer">
+                <p>
+                  Dấu phẩy <code>,</code> hoặc dấu cách thường xuất hiện trong tên người dùng (Nguyễn Văn An) hoặc ngày sinh (15, Tháng 8). Dấu gạch đứng <code>|</code> rất hiếm khi xuất hiện trong ngôn ngữ tự nhiên.
+                </p>
+                <p>
+                  Sử dụng cấu trúc <code>ID|Name|DOB|Class|Gender\n</code> giúp việc giải mã bằng <code>line.split("|")</code> đạt tốc độ cực nhanh, không phụ thuộc vào thư viện ngoài, tệp tin dung lượng nhẹ, dễ dàng xem trực tiếp bằng Device File Explorer để chấm điểm.
+                </p>
+              </div>
+            </div>
+
+            <!-- Q15 -->
+            <div class="qa-item">
+              <button class="qa-question-btn reveal-btn" data-target="w4a-qa-ans-15">
+                <span class="qa-num">Q15</span>
+                <span class="qa-text">Phân biệt sự khác nhau giữa notifyDataSetChanged() và notifyDataSetInvalidated() trong Adapter?</span>
+                <span class="qa-toggle-icon">Xem đáp án</span>
+              </button>
+              <div id="w4a-qa-ans-15" class="reveal-content qa-answer">
+                <ul>
+                  <li><strong><code>notifyDataSetChanged()</code>:</strong> Báo cho AdapterView biết dữ liệu bên dưới vẫn còn giá trị sử dụng nhưng các phần tử bên trong đã bị thêm, sửa hoặc xóa. AdapterView sẽ giữ nguyên vị trí cuộn hiện tại và chỉ đo vẽ lại các item hiển thị.</li>
+                  <li><strong><code>notifyDataSetInvalidated()</code>:</strong> Báo cho AdapterView biết toàn bộ tập dữ liệu đã bị hủy bỏ hoặc không còn hợp lệ (ví dụ: con trỏ Cursor của Database đã bị đóng). AdapterView sẽ xóa sạch toàn bộ các View và đưa trạng thái về rỗng.</li>
+                </ul>
+              </div>
+            </div>
+
+          </div>
+        </article>
+
+        <!-- Week 04-a Comprehensive Final Quiz -->
+        <div id="review-final-quiz" class="quiz-card" data-correct="1" data-explanation="Chính xác! Kiểm tra convertView != null giúp tái sử dụng ô nhớ cũ từ Scrap Heap; ViewHolder pattern lưu sẵn tham chiếu View trong thẻ tag giúp triệt tiêu hoàn toàn các lệnh findViewById() đắt đỏ khi cuộn danh sách.">
+          <div class="quiz-header">
+            <span class="badge-quiz">FINAL COMPREHENSIVE QUIZ</span>
+            <h4 class="quiz-question">Phát biểu nào dưới đây tóm tắt ĐẦY ĐỦ VÀ CHÍNH XÁC NHẤT cặp đôi kỹ thuật giúp ListView đạt tốc độ cuộn mượt mà 60fps?</h4>
+          </div>
+          <div class="quiz-options">
+            <div class="quiz-option"><span class="opt-letter">A</span> Luôn đặt layout_height='wrap_content' cho ListView và gọi notifyDataSetChanged() trong vòng lặp for.</div>
+            <div class="quiz-option"><span class="opt-letter">B</span> Tái sử dụng ô nhớ có sẵn thông qua kiểm tra convertView != null và áp dụng ViewHolder Pattern để lưu trữ sẵn các con trỏ View trong thuộc tính Tag nhằm loại bỏ các lần gọi findViewById() đắt đỏ.</div>
+            <div class="quiz-option"><span class="opt-letter">C</span> Lưu toàn bộ dữ liệu vào thẻ nhớ SD Card và sử dụng SharedPreferences.commit() để đọc đồng bộ.</div>
+            <div class="quiz-option"><span class="opt-letter">D</span> Bọc ListView bên trong HorizontalScrollView để hỗ trợ cuộn đa chiều.</div>
+          </div>
+          <button class="quiz-submit-btn">Kiểm Tra Câu Trả Lời Toàn Khóa</button>
+          <div class="quiz-feedback" style="display: none;"></div>
+        </div>
+
+        <!-- Capstone Project Challenge -->
+        <div id="review-capstone" class="lab-card capstone-highlight">
+          <div class="lab-header">
+            <span class="lab-badge-capstone">ĐỒ ÁN CAPSTONE TUẦN 04-A</span>
+            <h3 class="lab-title">Hệ Thống Quản Lý Đào Tạo &amp; Môn Học Trường Đại Học (School &amp; Course Management)</h3>
+          </div>
+
+          <div class="lab-section">
+            <h4>Mục tiêu dự án tổng hợp:</h4>
+            <p>
+              Mở rộng bài tập Homework 01 thành một hệ sinh thái quản lý đào tạo đa thực thể kết nối toàn bộ kiến thức của tuần 04-A:
+            </p>
+            <ul>
+              <li><strong>Màn hình 1 (Dashboard):</strong> Dùng <code>HorizontalScrollView</code> kết hợp <code>ConstraintSet</code> để tạo dải chọn Khoa/Ngành (CNTT, Điện Tử, Hóa Học, Sinh Học) bằng các nút tròn đổi màu động với <code>mutate()</code>.</li>
+              <li><strong>Màn hình 2 (Danh sách Sinh viên):</strong> <code>Custom ListView</code> áp dụng <code>ViewHolder Pattern</code> hoàn chỉnh, hiển thị ảnh đại diện theo giới tính, tên, lớp và điểm trung bình tích lũy GPA.</li>
+              <li><strong>Màn hình 3 (Nhập &amp; Sửa):</strong> <code>DatePickerDialog</code> chọn ngày sinh, <code>Spinner</code> chọn khoa, kiểm tra dữ liệu đầu vào.</li>
+              <li><strong>Tầng Lưu Trữ (Persistence):</strong> Quản lý đọc/ghi 2 tệp văn bản độc lập trong <code>Internal Storage</code> (<code>students.txt</code> và <code>courses.txt</code>) theo định dạng Pipe <code>|</code>, tự động lưu khi <code>onPause()</code> và khôi phục khi <code>onStart()</code>.</li>
+            </ul>
+          </div>
+
+          <button class="solution-toggle-btn">
+            <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+            Xem Kiến Trúc Mã Nguồn &amp; Hướng Dẫn Mở Rộng
+          </button>
+          
+          <div class="solution-body">
+            <h5>Phân tích kiến trúc điều hướng liên màn hình:</h5>
+            <p>
+              1. <strong>DashboardActivity:</strong> Nạp danh sách Khoa vào HorizontalScrollView. Khi người dùng click chọn một Khoa (ví dụ: "CNTT"), bộ lọc lọc danh sách sinh viên tương ứng và hiển thị lên ListView bên dưới.<br>
+              2. <strong>StudentDetailActivity:</strong> Khi chạm vào sinh viên, truyền đối tượng <code>Student</code> qua Intent mở màn hình chi tiết, cho phép xem danh sách các môn học mà sinh viên đó đã đăng ký.<br>
+              3. <strong>File Storage Engine:</strong> Tách riêng lớp <code>DataManager</code> singleton quản lý danh sách sinh viên trong RAM, tự động đồng bộ xuống <code>students.txt</code> mỗi khi có thao tác Thêm, Sửa hoặc Xóa.
+            </p>
+          </div>
+        </div>
+
+      </section>

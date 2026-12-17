@@ -1,0 +1,375 @@
+      <!-- ===================================================================
+           CHAPTER 1: ADAPTER PATTERN & ADAPTERVIEW ARCHITECTURE
+           =================================================================== -->
+      <section id="ch1-adapter" class="chapter-wrapper">
+        <div class="chapter-header">
+          <div class="chapter-meta">
+            <span class="chapter-tag">CHƯƠNG 01</span>
+            <span class="chapter-reading-time">Thời lượng tự học: ~40 phút</span>
+          </div>
+          <h2 class="chapter-title">Kiến Trúc Mô Hình Adapter Pattern &amp; Họ Điều Khiển AdapterView</h2>
+          <p class="chapter-desc">
+            Khám phá quy trình chuyển đổi dữ liệu thô thành giao diện trực quan thông qua cây cầu Adapter, phân loại các thành viên trong họ AdapterView (ListView, GridView, Spinner, AutoCompleteTextView), phân cấp kế thừa từ BaseAdapter đến ArrayAdapter, và hiểu rõ hợp đồng toString() của "Bộ làm đẹp dữ liệu" (A Data Beautifier).
+          </p>
+        </div>
+
+        <!-- Lesson 1.1 -->
+        <article id="lesson-1-1" class="lesson-card">
+          <div class="lesson-header">
+            <span class="lesson-badge">BÀI 1.1</span>
+            <h3 class="lesson-title">Quy Trình 3 Trụ Cột: Data ➔ Adapter ➔ AdapterView Pipeline</h3>
+          </div>
+
+          <div class="concept-box">
+            <h4>1. What is it? (Khái niệm là gì?)</h4>
+            <p>
+              Trong Android, việc hiển thị danh sách dữ liệu (như danh bạ, tin nhắn, danh sách sinh viên) không được gắn cứng trực tiếp vào giao diện. Thay vào đó, kiến trúc Android áp dụng mẫu thiết kế kinh điển <strong>Adapter Pattern (Mẫu Bộ Điều Hợp)</strong> gồm 3 thành phần hoàn toàn độc lập:
+            </p>
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Trụ cột</th>
+                    <th>Vai trò trong hệ thống</th>
+                    <th>Ví dụ cụ thể</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>1. Nguồn Dữ Liệu (Data Source)</strong></td>
+                    <td>Chứa dữ liệu thô cần hiển thị. Nguồn dữ liệu không hề biết nó sẽ được vẽ lên màn hình bằng màu gì hay kích thước nào.</td>
+                    <td><code>Array&lt;String&gt;</code>, <code>ArrayList&lt;Student&gt;</code>, hoặc Cursor lấy từ SQLite Database.</td>
+                  </tr>
+                  <tr>
+                    <td><strong>2. Bộ Điều Hợp (Data Adapter)</strong></td>
+                    <td>Đóng vai trò là <em>"cây cầu nối / bộ phiên dịch"</em>. Nó đọc từng đối tượng từ nguồn dữ liệu, bơm (inflate) giao diện từng dòng từ tệp XML và gán dữ liệu vào từng View con.</td>
+                    <td><code>ArrayAdapter&lt;T&gt;</code>, <code>BaseAdapter</code>, <code>CustomStudentAdapter</code>.</td>
+                  </tr>
+                  <tr>
+                    <td><strong>3. Điều Khiển Hiển Thị (AdapterView)</strong></td>
+                    <td>ViewGroup chịu trách nhiệm dựng khung cuộn, nhận các View từng dòng do Adapter cung cấp, quản lý việc cuộn mượt và bắt các sự kiện chạm click của người dùng.</td>
+                    <td><code>ListView</code>, <code>GridView</code>, <code>Spinner</code>.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="concept-box">
+            <h4>2. Why do we need it? (Tại sao lại cần kiến trúc 3 trụ cột này?)</h4>
+            <p>
+              Hãy tưởng tượng nếu không có Adapter: Một <code>ListView</code> sẽ phải tự viết code đọc file SQLite, tự kết nối API mạng, và tự gắn cứng giao diện. Khi bạn muốn đổi sang hiển thị dạng lưới <code>GridView</code>, bạn sẽ phải viết lại toàn bộ logic!
+              <br>Mô hình Adapter phân tách rạch ròi giữa <strong>Dữ liệu (Model)</strong> và <strong>Giao diện (View)</strong>: Cùng một danh sách sinh viên, bạn có thể truyền vào ListView, GridView hay Spinner chỉ bằng cách đổi AdapterView mà không phải sửa một dòng code dữ liệu nào!
+            </p>
+          </div>
+
+          <div class="concept-box">
+            <h4>3. How does it work? (Sơ đồ luồng dữ liệu chuẩn từ Slide bài giảng)</h4>
+            <div class="figure-card">
+              <img src="images/p1_adapter_architecture.png" alt="Sơ đồ kiến trúc Data Adapter AdapterView" class="figure-img">
+              <div class="figure-caption">Hình 1.1: Trích xuất Slide A08 p1 - Luồng chuyển đổi từ Nguồn Dữ Liệu qua Adapter sang AdapterView</div>
+            </div>
+            <div class="mermaid">
+flowchart LR
+  subgraph Data_Layer ["Nguồn Dữ Liệu (Data Source)"]
+    D["Mảng Đối Tượng / Database\nArray / ArrayList / SQLite"]
+  end
+
+  subgraph Adapter_Layer ["Cây Cầu Nối (Adapter)"]
+    A["Data Adapter\n1. Đọc từng Item\n2. Bơm XML Layout dòng\n3. Bind dữ liệu vào View"]
+  end
+
+  subgraph View_Layer ["Giao Diện Người Dùng (AdapterView)"]
+    V["ListView / GridView / Spinner\nHiển thị danh sách cuộn được & Bắt sự kiện Click"]
+  end
+
+  D -->|"create / supply"| A
+  A -->|"format and bind"| V
+  V -->|"user tap action"| D
+  style Data_Layer fill:#eef2ff,stroke:#6366f1,stroke-width:2px
+  style Adapter_Layer fill:#fef3c7,stroke:#f59e0b,stroke-width:2px
+  style View_Layer fill:#ecfdf5,stroke:#10b981,stroke-width:2px
+            </div>
+          </div>
+
+          <div class="task-item">
+            <input type="checkbox" id="task-1-1" class="task-checkbox" data-task-id="w4a-ch1-task-1">
+            <label for="task-1-1">Tôi đã hiểu mô hình 3 trụ cột Data - Adapter - AdapterView và lý do phân tách độc lập.</label>
+          </div>
+        </article>
+
+        <!-- Lesson 1.2 -->
+        <article id="lesson-1-2" class="lesson-card">
+          <div class="lesson-header">
+            <span class="lesson-badge">BÀI 1.2</span>
+            <h3 class="lesson-title">Họ Điều Khiển AdapterView: ListView, GridView, Spinner &amp; AutoComplete</h3>
+          </div>
+
+          <div class="concept-box">
+            <h4>1. AdapterView là gì?</h4>
+            <p>
+              <code>AdapterView&lt;T extends Adapter&gt;</code> là một lớp cha trừu tượng kế thừa từ <code>ViewGroup</code>. Điểm đặc biệt nhất của AdapterView là: <strong>Bạn không thể thêm các View con bằng cách khai báo thẻ XML trực tiếp bên trong nó</strong> (như cách bạn đặt Button trong LinearLayout). Toàn bộ các View con hiển thị bên trong AdapterView đều do Adapter sinh ra lúc ứng dụng đang chạy!
+            </p>
+          </div>
+
+          <div class="concept-box">
+            <h4>2. So sánh các thành viên phổ biến trong họ AdapterView</h4>
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Widget</th>
+                    <th>Hình thức hiển thị</th>
+                    <th>Hướng tương tác</th>
+                    <th>Ứng dụng thực tế</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong><code>ListView</code></strong></td>
+                    <td>Danh sách các hàng (rows) xếp dọc theo 1 cột duy nhất.</td>
+                    <td>Cuộn dọc (Vertical scroll). Chạm vào một dòng để chọn.</td>
+                    <td>Hộp thư đến Gmail, Danh bạ điện thoại, Danh sách sinh viên.</td>
+                  </tr>
+                  <tr>
+                    <td><strong><code>GridView</code></strong></td>
+                    <td>Lưới 2 chiều gồm nhiều hàng và nhiều cột (cấu hình qua <code>numColumns</code>).</td>
+                    <td>Cuộn dọc dạng ô lưới.</td>
+                    <td>Thư viện ảnh Gallery, danh mục ứng dụng, bàn cờ caro.</td>
+                  </tr>
+                  <tr>
+                    <td><strong><code>Spinner</code></strong></td>
+                    <td>Hộp thả chọn (Dropdown Selector) tương tự thẻ <code>&lt;select&gt;</code> HTML.</td>
+                    <td>Chạm để bung menu xổ xuống, chọn 1 mục duy nhất.</td>
+                    <td>Chọn Tỉnh/Thành phố, chọn Lớp học, chọn Giới tính.</td>
+                  </tr>
+                  <tr>
+                    <td><strong><code>AutoCompleteTextView</code></strong></td>
+                    <td>Ô nhập văn bản EditText tích hợp danh sách gợi ý tự động xổ xuống.</td>
+                    <td>Gõ ký tự ➔ Lọc tức thì các từ khóa khớp từ Adapter.</td>
+                    <td>Thanh tìm kiếm Google, nhập tên quốc gia, tra cứu từ điển.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="task-item">
+            <input type="checkbox" id="task-1-2" class="task-checkbox" data-task-id="w4a-ch1-task-2">
+            <label for="task-1-2">Tôi đã nắm rõ đặc điểm và trường hợp sử dụng của 4 widget trong họ AdapterView.</label>
+          </div>
+        </article>
+
+        <!-- Lesson 1.3 -->
+        <article id="lesson-1-3" class="lesson-card">
+          <div class="lesson-header">
+            <span class="lesson-badge">BÀI 1.3</span>
+            <h3 class="lesson-title">Cây Phân Cấp Adapter: Từ Interface Gốc Đến BaseAdapter &amp; ArrayAdapter</h3>
+          </div>
+
+          <div class="concept-box">
+            <h4>1. Phân cấp kế thừa trong thư viện Android SDK</h4>
+            <div class="mermaid">
+classDiagram
+  class Adapter {
+    <<interface>>
+    +getCount() Int
+    +getItem(position) Any
+    +getItemId(position) Long
+    +getView(position, convertView, parent) View
+  }
+
+  class ListAdapter {
+    <<interface>>
+    +areAllItemsEnabled() Boolean
+    +isEnabled(position) Boolean
+  }
+
+  class SpinnerAdapter {
+    <<interface>>
+    +getDropDownView(position, convertView, parent) View
+  }
+
+  class BaseAdapter {
+    <<abstract>>
+    +notifyDataSetChanged()
+    +notifyDataSetInvalidated()
+    +registerDataSetObserver()
+  }
+
+  class ArrayAdapter_T {
+    +createFromResource()
+    +add(item)
+    +addAll(collection)
+    +remove(item)
+    +clear()
+  }
+
+  Adapter <|-- ListAdapter
+  Adapter <|-- SpinnerAdapter
+  ListAdapter <|.. BaseAdapter
+  SpinnerAdapter <|.. BaseAdapter
+  BaseAdapter <|-- ArrayAdapter_T
+            </div>
+          </div>
+
+          <div class="concept-box">
+            <h4>2. Bốn phương thức sinh tử mà mọi Custom Adapter đều dựa vào</h4>
+            <p>
+              Khi bạn tự viết Custom Adapter kế thừa <code>BaseAdapter</code> hoặc override <code>ArrayAdapter</code>, đây là 4 phương thức nền tảng mà hệ điều hành sẽ liên tục gọi:
+            </p>
+            <ul>
+              <li><strong><code>getCount(): Int</code>:</strong> Cho AdapterView biết có tổng cộng bao nhiêu item trong danh sách để tính toán thanh cuộn.</li>
+              <li><strong><code>getItem(position: Int): Any</code>:</strong> Lấy ra đối tượng dữ liệu tại vị trí chỉ số <code>position</code>.</li>
+              <li><strong><code>getItemId(position: Int): Long</code>:</strong> Trả về ID định danh duy nhất của phần tử (thường là ID database hoặc chính số <code>position.toLong()</code>).</li>
+              <li><strong><code>getView(position: Int, convertView: View?, parent: ViewGroup): View</code>:</strong> <strong>Phương thức quan trọng nhất!</strong> Tạo ra hoặc tái sử dụng View đại diện cho dòng dữ liệu tại <code>position</code> để hiển thị lên màn hình.</li>
+            </ul>
+          </div>
+
+          <div class="task-item">
+            <input type="checkbox" id="task-1-3" class="task-checkbox" data-task-id="w4a-ch1-task-3">
+            <label for="task-1-3">Tôi đã hiểu 4 hàm cốt lõi getCount, getItem, getItemId, getView trong BaseAdapter.</label>
+          </div>
+        </article>
+
+        <!-- Lesson 1.4 -->
+        <article id="lesson-1-4" class="lesson-card">
+          <div class="lesson-header">
+            <span class="lesson-badge">BÀI 1.4</span>
+            <h3 class="lesson-title">ArrayAdapter&lt;T&gt;: "Bộ Làm Đẹp Dữ Liệu" &amp; Hợp Đồng toString()</h3>
+          </div>
+
+          <div class="concept-box">
+            <h4>1. Tại sao slide bài giảng gọi ArrayAdapter là "A Data Beautifier"?</h4>
+            <p>
+              <code>ArrayAdapter&lt;T&gt;</code> là một triển khai có sẵn (concrete implementation) cực kỳ tiện lợi của <code>BaseAdapter</code>. Cơ chế hoạt động của nó được tóm gọn qua sơ đồ sau:
+            </p>
+            <div class="figure-card">
+              <img src="images/p1_array_adapter_flow.png" alt="Cơ chế ArrayAdapter Data Beautifier" class="figure-img">
+              <div class="figure-caption">Hình 1.2: Trích xuất Slide A08 p1 - Cơ chế gọi toString() và gán vào TextView của ArrayAdapter</div>
+            </div>
+            <ol>
+              <li>Nó tiếp nhận một mảng hoặc danh sách các đối tượng tùy ý <code>{ object1, object2, ..., objectN }</code> thuộc kiểu dữ liệu <code>T</code>.</li>
+              <li>Với mỗi đối tượng, nó tự động gọi phương thức <strong><code>object.toString()</code></strong> để sinh ra chuỗi văn bản đại diện.</li>
+              <li>Nó nạp tệp XML layout do bạn chỉ định, tìm đến thẻ <code>TextView</code> bên trong và gán chuỗi text vừa sinh vào đó.</li>
+            </ol>
+          </div>
+
+          <div class="concept-box">
+            <h4>2. Cảnh báo lỗi kinh điển: Hợp đồng toString() trên Custom Object</h4>
+            <div class="alert-box danger">
+              <strong>Lỗi tai hại thường gặp:</strong> Giả sử bạn tạo lớp <code>class Student(val id: String, val name: String, val gpa: Double)</code> rồi truyền trực tiếp danh sách <code>List&lt;Student&gt;</code> vào <code>ArrayAdapter</code> mặc định.
+              <br>Khi chạy app, màn hình ListView sẽ hiển thị các dòng kỳ quặc như: <code>com.example.Student@4f2a1b9</code>!
+              <br><em>Nguyên nhân:</em> Do bạn không ghi đè phương thức <code>toString()</code> của lớp Student, nên Java/Kotlin sẽ sử dụng hàm <code>toString()</code> mặc định của lớp Object in ra mã băm vùng nhớ trong RAM!
+              <br><strong>Giải pháp:</strong> Bắt buộc phải override hàm <code>toString()</code> trong Model class hoặc tự viết Custom Adapter!
+            </div>
+            <div class="code-wrapper">
+              <button class="copy-code-btn" title="Copy code">Copy</button>
+              <pre><code class="language-kotlin">// Khai báo Model Class tuân thủ Hợp đồng toString():
+data class Student(
+    val id: String,
+    val name: String,
+    val className: String
+) {
+    // ArrayAdapter sẽ gọi hàm này để lấy chuỗi hiển thị lên từng dòng!
+    override fun toString(): String {
+        return "$id - $name ($className)"
+    }
+}</code></pre>
+            </div>
+          </div>
+
+          <div class="task-item">
+            <input type="checkbox" id="task-1-4" class="task-checkbox" data-task-id="w4a-ch1-task-4">
+            <label for="task-1-4">Tôi đã hiểu cơ chế tự động gọi toString() của ArrayAdapter và cách override để tránh lỗi in mã băm.</label>
+          </div>
+        </article>
+
+        <!-- Lab 01 -->
+        <div id="lab-01" class="lab-card">
+          <div class="lab-header">
+            <span class="lab-badge">LAB THỰC HÀNH 01</span>
+            <h3 class="lab-title">Ràng Buộc Đối Tượng Tùy Biến Vào ListView Bằng Hợp Đồng toString()</h3>
+          </div>
+
+          <div class="lab-section">
+            <h4>Mục tiêu bài lab:</h4>
+            <p>Tạo một Model class <code>CourseItem</code> gồm Mã môn học, Tên môn học và Số tín chỉ. Hiển thị danh sách 5 môn học lên ListView sử dụng <code>ArrayAdapter</code> chuẩn của Android kết hợp layout có sẵn <code>android.R.layout.simple_list_item_1</code> mà không cần viết Custom Adapter riêng.</p>
+          </div>
+
+          <button class="solution-toggle-btn">
+            <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+            Xem Giải Pháp Chi Tiết &amp; Phân Tích Mã Nguồn
+          </button>
+          
+          <div class="solution-body">
+            <h5>Mã nguồn Kotlin hoàn chỉnh:</h5>
+            <div class="code-wrapper">
+              <button class="copy-code-btn" title="Copy code">Copy</button>
+              <pre><code class="language-kotlin">data class CourseItem(
+    val code: String,
+    val name: String,
+    val credits: Int
+) {
+    override fun toString(): String {
+        return "[$code] $name • $credits Tín chỉ"
+    }
+}
+
+class CourseListActivity : AppCompatActivity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setContentView(R.layout.activity_course_list)
+
+        val listView = findViewById&lt;ListView&gt;(R.id.coursesListView)
+        val tvSelected = findViewById&lt;TextView&gt;(R.id.tvSelectedCourse)
+
+        val courseList = arrayListOf(
+            CourseItem("CSC13002", "Lập trình Thiết bị Di động", 4),
+            CourseItem("CSC10007", "Hệ điều hành", 4),
+            CourseItem("CSC10008", "Mạng máy tính", 4),
+            CourseItem("CSC13005", "Kiến trúc phần mềm", 3),
+            CourseItem("CSC10003", "Cấu trúc dữ liệu & Giải thuật", 4)
+        )
+
+        // Khởi tạo ArrayAdapter với layout built-in simple_list_item_1
+        val adapter = ArrayAdapter(
+            this,
+            android.R.layout.simple_list_item_1,
+            courseList
+        )
+
+        listView.adapter = adapter
+
+        // Bắt sự kiện khi click vào môn học
+        listView.setOnItemClickListener { parent, view, position, id ->
+            val chosenCourse = courseList[position]
+            tvSelected.text = "Bạn đã chọn: ${chosenCourse.name} (${chosenCourse.code})"
+        }
+    }
+}</code></pre>
+            </div>
+            <h5>Phân tích kỹ thuật:</h5>
+            <p>
+              Nhờ hàm <code>toString()</code> được override trả về <code>"[$code] $name • $credits Tín chỉ"</code>, ArrayAdapter tự động định dạng và gán chuỗi đẹp mắt này vào TextView bên trong <code>simple_list_item_1</code> mà bạn không phải tạo tệp layout XML dòng mới.
+            </p>
+          </div>
+        </div>
+
+        <!-- Quiz 01 -->
+        <div id="quiz-01" class="quiz-card" data-correct="2" data-explanation="ArrayAdapter&lt;T&gt; khi làm việc với kiểu đối tượng tùy biến T sẽ tự động gọi phương thức object.toString() của từng đối tượng để lấy chuỗi văn bản hiển thị lên TextView của dòng tương ứng.">
+          <div class="quiz-header">
+            <span class="badge-quiz">KIỂM TRA NHANH 01</span>
+            <h4 class="quiz-question">Khi truyền một danh sách các đối tượng tùy biến (Custom Objects) vào ArrayAdapter&lt;T&gt; mặc định của Android, phương thức nào trên đối tượng sẽ tự động được gọi để lấy nội dung text hiển thị?</h4>
+          </div>
+          <div class="quiz-options">
+            <div class="quiz-option"><span class="opt-letter">A</span> getText()</div>
+            <div class="quiz-option"><span class="opt-letter">B</span> getValue()</div>
+            <div class="quiz-option"><span class="opt-letter">C</span> toString()</div>
+            <div class="quiz-option"><span class="opt-letter">D</span> toFormattedString()</div>
+          </div>
+          <button class="quiz-submit-btn">Kiểm Tra Câu Trả Lời</button>
+          <div class="quiz-feedback" style="display: none;"></div>
+        </div>
+
+      </section>
